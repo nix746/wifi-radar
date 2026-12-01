@@ -21,7 +21,7 @@
 					"%DOC%"
 				],
 				"env": {
-					"TEXMF_OUTPUT_DIRECTORY": "%OUTDIR%"
+					"TEXMF_OUTPUT_DIRECTORY": "c:/Users/tymwo/Projects/MATLAB/WiFi Radar/thesis/build"
 				}
 			},
 			{
@@ -57,7 +57,7 @@
 					"%DOC%"
 				],
 				"env": {
-					"TEXMF_OUTPUT_DIRECTORY": "%OUTDIR%"
+					"TEXMF_OUTPUT_DIRECTORY": "c:/Users/tymwo/Projects/MATLAB/WiFi Radar/thesis/build"
 				}
 			},
 			{
