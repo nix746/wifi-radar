@@ -14,13 +14,13 @@ Dokument stanowi kompletny, śledzony plan pisania **Rozdziału 3** pracy dyplom
 | **3.1** | Środowisko symulacyjne MATLAB i wykorzystane pakiety narzędziowe | 1,2–1,5 str. | 1 tab. ([`tab_toolboxes_vs_custom.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_toolboxes_vs_custom.tex)), 0 rys., 0 list. | [x] Napisano | [x] Skorygowano (`sync_idx`) |
 | **3.2** | Ogólna architektura oprogramowania i przepływ danych | 1,5 str. | **Rys. 3.1** ([`fig_software_architecture.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tex/fig_software_architecture.tex)), 1 tab. ([`tab_software_modules.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_software_modules.tex)), 0 list. | [x] Napisano | [x] Skorygowano |
 | **3.3** | Implementacja nadajnika sygnału IEEE 802.11 | 0,8–1,0 str. | 0 rys., 0 tab., **0 list.** *(pominięty celowo)* | [x] Napisano | [ ] Do weryfikacji |
-| **3.4** | Implementacja modelu kanału propagacyjnego i celów ruchomych | 1,8–2,0 str. | 0 rys., 1 tab. (parametry TGn/TGax + RCS), **3 mikrolistingi** (`02_channel/01`–`03`) | [ ] Do napisania | [ ] Do weryfikacji |
+| **3.4** | Implementacja modelu kanału propagacyjnego i celów ruchomych | 1,8–2,0 str. | 0 rys., 1 tab. ([`tab_channel_tgax_rcs.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_channel_tgax_rcs.tex)), **3 mikrolistingi** (`02_channel/01`–`03`) | [x] Napisano | [ ] Do weryfikacji |
 | **3.5** | Implementacja odbiornika radarowego *(wprowadzenie + 3.5.1–3.5.4)* | **4,5–5,5 str.** | **3 rys.** (istniejące PNG), 1 tab. (Binary vs Coherent STC), **9 mikrolistingów** (`03_receiver/01`–`09`) | [ ] Do napisania | [ ] Do weryfikacji |
 | *3.5.1* | *Wyzwalanie ramki i demodulacja OFDM* | 0,8–1,0 str. | 0 rys., **1 mikrolisting** (`03_receiver/01`) | [ ] Do napisania | [ ] Do weryfikacji |
 | *3.5.2* | *Estymacja odpowiedzi kanału, tłumienie ech stałych i interpolacja luki DC* | 1,3–1,5 str. | **Rys. 3.2** (`rys_3_1_macierz_transmitancji_h.png`), **2 mikrolistingi** (`03_receiver/02`–`03`) | [ ] Do napisania | [ ] Do weryfikacji |
 | *3.5.3* | *Wyznaczanie mapy odległość–prędkość i kalibracja osi fizycznych* | 1,2–1,4 str. | **Rys. 3.3** (`rys_3_2_mapa_range_doppler.png`), **3 mikrolistingi** (`03_receiver/04`–`06`) | [ ] Do napisania | [ ] Do weryfikacji |
 | *3.5.4* | *Detekcja progowa CFAR, ekstrakcja celów (Binary/Coherent STC), PNFR i weryfikacja* | 1,5–1,8 str. | **Rys. 3.4** (`rys_3_3_etapy_przetwarzania.png`), 1 tab. (Binary vs Coherent), **3 mikrolistingi** (`03_receiver/07`–`09`) | [ ] Do napisania | [ ] Do weryfikacji |
-| **SUMA** | **Rozdział 3 (całość)** | **10,0–11,5 str.** | **4 rys., 4 tab., 12 mikrolistingów (0 + 3 + 9)** | **Postęp: 3/5** | **Do napisania: 3.4 i 3.5** |
+| **SUMA** | **Rozdział 3 (całość)** | **10,0–11,5 str.** | **4 rys., 4 tab., 12 mikrolistingów (0 + 3 + 9)** | **Postęp: 4/5** | **Do napisania: 3.5** |
 
 ---
 
@@ -34,6 +34,10 @@ Dokument stanowi kompletny, śledzony plan pisania **Rozdziału 3** pracy dyplom
 3. **Zasada zwartych mikrolistingów 1:1 z równaniami (bezpośrednio w 3.4 i 3.5):**
    - W tekście Rozdziału 3 nie wklejamy pełnych plików z kontrolą `nargin`, logami `fprintf` i obsługą diagnostyki. Zamiast tego w podrozdziałach **3.4** i **3.5** osadzamy przez `\inputminted{matlab}{...}` **12 oczyszczonych mikrolistingów (5–12 linii każdy)** z katalogu `thesis/listings/`, pogrupowanych w osobne foldery etapowe (`02_channel/` — 3 listingi, `03_receiver/` — 9 listingów; etap nadajnika `01_transmitter` pominięty celowo).
    - Każdy mikrolisting znajduje się tuż przy opisie odpowiadającego mu przekształcenia matematycznego i posiada własny podpis `\caption` oraz etykietę `\label{lst:...}` (z polską nazwą `Listing` skonfigurowaną w [`00_preambule.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tex/00_preambule.tex)).
+   - **Styl opisu mikrolistingów („co i dlaczego”, bez opowiadania składni):**
+     - Nie opisujemy oczywistych konstrukcji MATLAB-a widocznych wprost w kodzie (pętli `for`, `floor`, `zeros`, przelicznika `1e3`, zabezpieczenia `eps` ani dopisków o tym, jak dany fragment wygląda „w pełnym kodzie”).
+     - Wyjaśniamy **sens matematyczny i fizyczny każdej kluczowej operacji** w ciągu przyczynowo-skutkowym: *co zastosowano → dlaczego wybrano takie rozwiązanie → przed jakim błędem lub artefaktem ono chroni* (np. podział na `d_int` i `d_frac`, aby jednocześnie uniknąć kwantyzacji odległości i zawinięcia cyklicznego w FFT).
+     - Używamy krótkich, prostych zdań w formie bezosobowej czasu przeszłego; numery linii podajemy pomocniczo w nawiasach `(linie 3--4)` zamiast sztywnej wyliczanki *„W linii 1..., W linii 2...”*.
 4. **Wszystkie obiekty jawnie przywołane i zinterpretowane:**
    - Każdy z **4 rysunków** (`Rys. 3.1` schemat TikZ + `Rys. 3.2–3.4` z `thesis/img/ch3_impl/`), każda z **4 tabel** i każdy z **12 listingów** musi mieć jawne odwołanie `\ref{...}` oraz komentarz inżynierski w tekście.
 5. **Status pakietów narzędziowych MATLAB-a:**
