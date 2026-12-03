@@ -16,8 +16,8 @@ Dokument stanowi kompletny, śledzony plan pisania **Rozdziału 3** pracy dyplom
 | **3.3** | Implementacja nadajnika sygnału IEEE 802.11 | 0,8–1,0 str. | 0 rys., 0 tab., **0 list.** *(pominięty celowo)* | [x] Napisano | [ ] Do weryfikacji |
 | **3.4** | Implementacja modelu kanału propagacyjnego i celów ruchomych | 1,8–2,0 str. | 0 rys., 1 tab. ([`tab_channel_tgax_rcs.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_channel_tgax_rcs.tex)), **3 mikrolistingi** (`02_channel/01`–`03`) | [x] Napisano | [ ] Do weryfikacji |
 | **3.5** | Implementacja odbiornika radarowego *(wprowadzenie + 3.5.1–3.5.4)* | **4,5–5,5 str.** | **3 rys.** (istniejące PNG), 1 tab. (Binary vs Coherent STC), **9 mikrolistingów** (`03_receiver/01`–`09`) | [ ] Do napisania | [ ] Do weryfikacji |
-| *3.5.1* | *Wyzwalanie ramki i demodulacja OFDM* | 0,8–1,0 str. | 0 rys., **1 mikrolisting** (`03_receiver/01`) | [ ] Do napisania | [ ] Do weryfikacji |
-| *3.5.2* | *Estymacja odpowiedzi kanału, tłumienie ech stałych i interpolacja luki DC* | 1,3–1,5 str. | **Rys. 3.2** (`rys_3_1_macierz_transmitancji_h.png`), **2 mikrolistingi** (`03_receiver/02`–`03`) | [ ] Do napisania | [ ] Do weryfikacji |
+| *3.5.1* | *Wyzwalanie ramki i demodulacja OFDM* | 0,8–1,0 str. | 0 rys., **1 mikrolisting** (`03_receiver/01`) | [x] Napisano | [ ] Do weryfikacji |
+| *3.5.2* | *Estymacja odpowiedzi kanału, tłumienie ech stałych i interpolacja luki DC* | 1,3–1,5 str. | **Rys. 3.2** (`rys_3_1_macierz_transmitancji_h.png`), **2 mikrolistingi** (`03_receiver/02`–`03`) | [x] Napisano | [ ] Do weryfikacji |
 | *3.5.3* | *Wyznaczanie mapy odległość–prędkość i kalibracja osi fizycznych* | 1,2–1,4 str. | **Rys. 3.3** (`rys_3_2_mapa_range_doppler.png`), **3 mikrolistingi** (`03_receiver/04`–`06`) | [ ] Do napisania | [ ] Do weryfikacji |
 | *3.5.4* | *Detekcja progowa CFAR, ekstrakcja celów (Binary/Coherent STC), PNFR i weryfikacja* | 1,5–1,8 str. | **Rys. 3.4** (`rys_3_3_etapy_przetwarzania.png`), 1 tab. (Binary vs Coherent), **3 mikrolistingi** (`03_receiver/07`–`09`) | [ ] Do napisania | [ ] Do weryfikacji |
 | **SUMA** | **Rozdział 3 (całość)** | **10,0–11,5 str.** | **4 rys., 4 tab., 12 mikrolistingów (0 + 3 + 9)** | **Postęp: 4/5** | **Do napisania: 3.5** |
@@ -199,9 +199,9 @@ Wszystkie trzy wykresy w `thesis/img/ch3_impl/` dotyczą jednolitego scenariusza
 - **Odwołania do teorii:** Rozdział 1 (`\ref{subsec:wifi_signal}`), Rozdział 2 (`\ref{subsec:channel_estimation}`, `\ref{subsec:clutter_filtering}`).
 - **Treść:**
   - Omówienie [`lib/estimate_channel.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/estimate_channel.m) z **Listingiem `02_cfr_zf_and_mti.m`**:
-    1. Estymacja CFR metodą Zero-Forcing z regularyzacją $\varepsilon = 10^{-9}$ i maską `ifftshift(params.active_mask)`.
-    2. Wyznaczenie bezwymiarowego współczynnika wzmocnienia szumu $\zeta_{\mathrm{ZF}}$ w dB na aktywnych podnośnych `X_act` (wykorzystywanego w Eksperymencie E3, `\ref{subsec:sim_mcs_noise_enhancement}`).
-    3. Centrowanie osi częstotliwości (`fftshift`) i filtr MTI rzędu zerowego (`H_raw_shifted - mean(H_raw_shifted, 2)`).
+    1. Estymacja CFR z regularyzacją $\varepsilon = 10^{-9}$ i maską `ifftshift(params.active_mask)`.
+    2. Wyznaczenie bezwymiarowego współczynnika wzmocnienia szumu w dB na aktywnych podnośnych `X_act` (wykorzystywanego w Eksperymencie E3, `\ref{subsec:sim_mcs_noise_enhancement}`).
+    3. Centrowanie osi częstotliwości (`fftshift`) i filtr rzędu zerowego (`H_raw_shifted - mean(H_raw_shifted, 2)`).
   - Omówienie [`lib/interpolate_dc_nulls.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/interpolate_dc_nulls.m) z **Listingiem `03_dc_null_interpolation.m`**: wykrywanie spójnych luk wewnętrznych przez `diff(dc) > 1` i wektorowa interpolacja liniowa między skrajnymi aktywnymi podnośnymi (jednolita obsługa 802.11a oraz 802.11ax `CBW20`–`CBW160`, w tym podwójnych luk podkanałów).
   - **Prezentacja i interpretacja Rys. 3.2 (`rys_3_1_macierz_transmitancji_h.png`):** scenariusz referencyjny (`802.11ax, CBW80, MCS 0, Model-C`, pieszy $7{,}5\ \text{m}, -4{,}0\ \text{m/s}$, samochód $18{,}0\ \text{m}, +14{,}0\ \text{m/s}$); panel (a) `H_raw` zdominowany przez DPI i selektywne zaniki wielodrogowe; panel (b) `H_no_static` po filtracji MTI (usunięcie składowej stałej i odsłonięcie fazowo-amplitudowej modulacji celów ruchomych, przy nadal widocznej 5-podnośnej luce DC uzasadniającej krok interpolacji).
 
