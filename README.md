@@ -1,6 +1,6 @@
 # Wi-Fi Passive Radar
 
-Symulator pasywnego radaru bistatycznego (PBR) wykorzystujący sygnały standardów **IEEE 802.11a** oraz **IEEE 802.11ax (Wi-Fi 6)** w środowisku MATLAB.
+Symulator pasywnego radaru współlokowanego (monostatycznego) wykorzystujący sygnały standardów **IEEE 802.11a** oraz **IEEE 802.11ax (Wi-Fi 6)** w środowisku MATLAB.
 
 Projekt realizuje pełny łańcuch przetwarzania sygnałowego: syntezę ramek transmisyjnych, symulację kanału wielodrogowego TGax z celami ruchomymi, estymację odpowiedzi częstotliwościowej kanału przez dzielenie podnośnych, usuwanie echa stałego przez odejmowanie średniej czasowej, interpolację luki DC, dwuwymiarowy periodogram Range–Doppler oraz sekwencyjną detekcję i ekstrakcję celów algorytmami **Binary STC** i **Coherent STC** z progiem CFAR $\eta$ (wg M. Brauna, 2014).
 
