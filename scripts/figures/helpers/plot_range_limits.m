@@ -60,7 +60,7 @@ title(ax, title_str, 'FontSize', 12.5, 'FontWeight', 'bold', 'Interpreter', 'non
 if isfield(panel, 'title') && ~isempty(panel.title)
     subtitle(ax, panel.title, 'FontSize', 10.5, 'Interpreter', 'none');
 end
-xlabel(ax, 'Odległość bistatyczna [m]', 'FontSize', 10.5, 'FontWeight', 'bold');
+xlabel(ax, 'Odległość [m]', 'FontSize', 10.5, 'FontWeight', 'bold');
 ylabel(ax, 'Kontrast celu PNFR [dB]', 'FontSize', 10.5, 'FontWeight', 'bold');
 grid(ax, 'on');
 set(ax, 'GridAlpha', 0.25, 'Box', 'on', 'LineWidth', 1.0, 'FontSize', 10);
