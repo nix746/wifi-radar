@@ -1,7 +1,7 @@
 function fig = gen_fig_3_2_range_doppler(show_figure, save_png)
 % GEN_FIG_3_2_RANGE_DOPPLER
 % Experiment IMPL-2: Comparison of Baseline vs. Conditioned 2D Range-Doppler
-% periodograms for IEEE 802.11ax (CBW80, 80 MHz) in a multipath TGax
+% periodograms for IEEE 802.11ax (CBW40, 40 MHz, MCS 5) in a multipath TGax
 % Model-C channel with two moving targets (pedestrian and vehicle).
 %
 % Layout (2x2, unified unnormalized Per_F [dB] scale):
@@ -16,7 +16,7 @@ if nargin < 1 || isempty(show_figure), show_figure = true; end
 if nargin < 2 || isempty(save_png),    save_png    = true; end
 
 fprintf('=================================================================\n');
-fprintf('  Generating Fig. 3.2: Range-Doppler Map (Baseline vs Conditioned, CBW80)\n');
+fprintf('  Generating Fig. 3.2: Range-Doppler Map (Baseline vs Conditioned, CBW40, MCS 5)\n');
 fprintf('=================================================================\n');
 
 project_root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
@@ -24,17 +24,18 @@ addpath(project_root);
 init_paths();
 
 wifi_standard = '802.11ax';
-cbw           = 'CBW80';
+cbw           = 'CBW40';
+mcs           = 5;
 channel_model = 'Model-C';
 
 targets = [ ...
-    struct('range_m', 7.5,  'velocity_mps', -4.0,  'type', 'human'), ...
-    struct('range_m', 18.0, 'velocity_mps', +14.0, 'type', 'car') ...
+    struct('range_m', 16.0, 'velocity_mps', -4.0,  'type', 'human'), ...
+    struct('range_m', 12.0, 'velocity_mps', +14.0, 'type', 'car') ...
     ];
 
 % 1. Run transmitter, TGax channel, receiver, and Coherent STC interpreter
 rng(42);
-[waveform, fs, params, cfg] = step1_transmitter(wifi_standard, cbw, 0);
+[waveform, fs, params, cfg] = step1_transmitter(wifi_standard, cbw, mcs);
 
 rng(23); % Deterministic seed for reproducible TGax Model-C channel realization
 [rx_signal, fc, intrinsic_delay] = step2_channel(waveform, fs, channel_model, cfg, targets);
@@ -58,16 +59,16 @@ fprintf('  [Baseline]    Per_F [median, max] = [%.1f, %+.1f] dB\n', median(P_raw
 fprintf('  [Conditioned] Per_F [median, max] = [%.1f, %+.1f] dB\n', median(P_proc_dB(:)), max(P_proc_dB(:)));
 
 % 3. 2x2 figure with unified real Per_F [dB] scale across all panels
-fig = figure('Name', 'Figure 3.2 - Range-Doppler Map: Baseline vs Conditioned (CBW80)', ...
+fig = figure('Name', 'Figure 3.2 - Range-Doppler Map: Baseline vs Conditioned (CBW40, MCS 5)', ...
     'Color', 'white', 'Position', [60, 60, 1340, 960], 'Visible', 'off');
 tl = tiledlayout(fig, 2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-title(tl, sprintf('Periodogram Range-Doppler: bazowy oraz po usunięciu echa stałego, interpolacji DC i oknowaniu (802.11ax, %s)', cbw), ...
+title(tl, sprintf('Periodogram Range-Doppler: bazowy oraz po usunięciu echa stałego, interpolacji DC i oknowaniu (802.11ax, %s, MCS %d)', cbw, mcs), ...
     'FontSize', 12.5, 'FontWeight', 'bold', 'Interpreter', 'none');
 
 c_lims = [-45, 55];
 z_lims = [-45, 55];
 
-step_r = 8;
+step_r = 4;
 step_v = 4;
 idx_r  = 1:step_r:length(axis_range);
 idx_v  = 1:step_v:length(axis_velocity);
