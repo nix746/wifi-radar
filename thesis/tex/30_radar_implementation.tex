@@ -98,7 +98,7 @@ Ostatni etap modelu kanału obejmuje złożenie sygnału tła z~echami celów or
 
 Odbiornik radarowy podzielono na dwa moduły fasadowe w~katalogu \texttt{src/}. Moduł \texttt{step3\_\allowbreak receiver.m} realizuje przetwarzanie sygnałowe: synchronizację ramki, demodulację OFDM, estymację kanału, tłumienie ech stałych oraz wyznaczenie mapy odległość--prędkość. Moduł \texttt{step4\_\allowbreak interpreter.m} odpowiada za detekcję progową, iteracyjną ekstrakcję celów oraz ocenę kontrastu. Szczegóły implementacji obu modułów przedstawiono w~czterech kolejnych podrozdziałach, od~synchronizacji czasowej ramki aż po~weryfikację wyników.
 
-Wszystkie ilustracje pośrednich i~końcowych etapów przetwarzania w~niniejszym podrozdziale wygenerowano dla jednolitego scenariusza referencyjnego: standard IEEE~802.11ax, szerokość kanału \texttt{CBW80}, schemat modulacji i~kodowania \texttt{MCS~0}, profil propagacyjny \texttt{Model-C}, moc odniesienia $P_{\mathrm{rx}} = -50~\mathrm{dBm}$ oraz współczynnik szumów odbiornika $F = 7~\mathrm{dB}$. W~scenie umieszczono dwa cele ruchome: pieszego w~odległości $7{,}5~\mathrm{m}$ o~prędkości $-4{,}0~\mathrm{m/s}$ oraz samochód w~odległości $18{,}0~\mathrm{m}$ o~prędkości $+14{,}0~\mathrm{m/s}$.
+Ilustracje pośrednich etapów przetwarzania w~podrozdziałach~\ref{subsubsec:rx_channel_estimation} oraz~\ref{subsubsec:rx_range_doppler} wygenerowano dla jednolitego scenariusza referencyjnego: standard IEEE~802.11ax, szerokość kanału \texttt{CBW80}, schemat modulacji i~kodowania \texttt{MCS~0}, profil propagacyjny \texttt{Model-C}, moc odniesienia $P_{\mathrm{rx}} = -50~\mathrm{dBm}$ oraz współczynnik szumów odbiornika $F = 7~\mathrm{dB}$. W~scenie umieszczono dwa cele ruchome: pieszego w~odległości $7{,}5~\mathrm{m}$ o~prędkości $-4{,}0~\mathrm{m/s}$ oraz samochód w~odległości $18{,}0~\mathrm{m}$ o~prędkości $+14{,}0~\mathrm{m/s}$.
 
 \subsubsection{Synchronizacja czasowa i~demodulacja OFDM}
 \label{subsubsec:rx_demodulation}
@@ -204,3 +204,58 @@ Wpływ pełnego toru kondycjonowania na mapę odległość--prędkość dla scen
 Na panelu~a) rysunku~\ref{fig:impl_range_doppler} surowy periodogram bazowy zdominowany jest przez silny pik przesłuchu bezpośredniego w~punkcie $(0~\mathrm{m},\ 0~\mathrm{m/s})$, przekraczający $+50~\mathrm{dB}$. Okno prostokątne powoduje rozległy przeciek widmowy w~obu wymiarach. Tworzy on wyraźny grzbiet wzdłuż osi $v = 0~\mathrm{m/s}$ (statyczny clutter i~listki boczne w~odległości) oraz pas wysokiego tła przy $R = 0~\mathrm{m}$ wzdłuż całej osi prędkości. Na zbliżeniu~2D (panel~c) siatka listków bocznych o~poziomie $+10$ do $+50~\mathrm{dB}$ całkowicie zasłania oba cele ruchome.
 
 Zastosowanie filtracji MTI, interpolacji luki~DC oraz okna 2D Blackmana--Harrisa radykalnie poprawia obraz mapy. W~widoku~3D (panel~b) zniknęły oba grzbiety przecieku, a~tło opadło do płaskiej podłogi szumowej rzędu $-35$ do $-40~\mathrm{dB}$, ponad którą wybijają się izolowane piki ech ruchomych. Na zbliżeniu~2D (panel~d) naniesiono dodatkowo detekcje algorytmu Coherent~STC (czarne okręgi). Dla samochodu ($18{,}0~\mathrm{m},\ +14{,}0~\mathrm{m/s}$) maksimum mapy oraz estymata detektora pokrywają się dokładnie z~rzeczywistym położeniem obiektu. W~przypadku pieszego ($7{,}5~\mathrm{m},\ -4{,}0~\mathrm{m/s}$) uwidacznia się ograniczenie filtru MTI rzędu zerowego. Ponieważ prędkość celu jest mniejsza od rozdzielczości dopplerowskiej ramki ($\Delta v \approx 7{,}1~\mathrm{m/s}$), wycięcie w~$v = 0~\mathrm{m/s}$ tłumi część jego listka głównego. Skutkuje to lekkim przesunięciem maksimum w~stronę $-7~\mathrm{m/s}$ oraz powstaniem słabszego maksimum wtórnego po przeciwnej stronie zera (ok.~$+7~\mathrm{m/s}$). Szczegółową dekompozycję tego etapu oraz działanie detektora omówiono w~kolejnym podrozdziale.
+
+\subsubsection{Detekcja progowa, iteracyjna ekstrakcja celów i~ocena kontrastu}
+\label{subsubsec:rx_detection}
+
+Etap detekcji i~ekstrakcji celów zrealizowano w~module \texttt{src/step4\_\allowbreak interpreter.m}. Wybór konkretnej metody scentralizowano w~funkcji \texttt{lib/\allowbreak get\_\allowbreak detection\_\allowbreak algorithm.m}, obsługującej wariant z~maskowaniem binarnym (domyślny) oraz wariant z~odejmowaniem koherentnym. Oba detektory wyznaczają najpierw poziom szumu tła i~próg detekcji o~stałym prawdopodobieństwie fałszywego alarmu (CFAR, podrozdział~\ref{subsec:target_detection_extraction}), co przedstawiono na listingu~\ref{lst:rx_cfar}.
+
+\begin{listing}[H]
+    \inputminted{matlab}{listings/03_receiver/07_cfar_threshold.m}
+    \caption{Estymacja mocy szumu tła poza strefą prefiksu cyklicznego i~wyznaczenie progu CFAR (\texttt{lib/binary\_successive\_target\_cancellation.m})}
+    \label{lst:rx_cfar}
+\end{listing}
+
+Średnią moc szumu \texttt{sigma2\_hat} oszacowano w~strefie leżącej poza zasięgiem prefiksu cyklicznego \texttt{N\_max}, wolnej od silnych ech bezpośrednich (linie~1--5). Po obu stronach tego obszaru dodano pasmo ochronne o~szerokości głównego listka okna między jego pierwszymi zerami (\texttt{n\_guard}). Chroni to estymatę przed przeciekiem energii z~granicznych obiektów oraz przed zawinięciem widmowym od początku osi odległości. Zadane prawdopodobieństwo fałszywego alarmu dla całej ramki \texttt{p\_FA} (domyślnie $10^{-3}$) przeliczono na pojedynczą komórkę siatki przy użyciu funkcji \texttt{log1p} oraz \texttt{expm1} (linia~7). Zachowuje to precyzję numeryczną dla małych wartości prawdopodobieństwa i~zapobiega błędom zaokrągleń przed wyznaczeniem progu~\texttt{eta} (linia~8).
+
+Oba algorytmy pracują w~pętli iteracyjnego usuwania kolejnych obiektów (STC, ang.~\textit{Successive Target Cancellation}), wyszukując kolejne maksima na mapie mocy \texttt{Per\_F}. Gdy szczyt przekracza próg $\eta$, jego położenie precyzuje się przez dwuwymiarową interpolację paraboliczną (podrozdział~\ref{subsec:target_detection_extraction}), a~następnie przelicza na odległość, prędkość radialną i~przekrój odbicia celu z~uwzględnieniem zysku okna. Przed zapętleniem przy gęstych scenach chroni limit \texttt{max\_iter = 200}. Prostszy wariant z~maskowaniem binarnym w~\texttt{lib/binary\_\allowbreak successive\_\allowbreak target\_\allowbreak cancellation.m} pokazano na listingu~\ref{lst:rx_binary_stc}.
+
+\begin{listing}[H]
+    \inputminted{matlab}{listings/03_receiver/08_binary_stc_masking.m}
+    \caption{Wyszukiwanie szczytu na mapie i~maskowanie eliptyczne listka głównego w~wariancie binarnym (\texttt{lib/binary\_successive\_target\_cancellation.m})}
+    \label{lst:rx_binary_stc}
+\end{listing}
+
+W~każdej iteracji wykluczono z~wyszukiwania komórki oznaczone jako zamaskowane w~mapie logicznej \texttt{B} (linie~1--3). Po wykryciu celu wygaszono wokół jego maksimum obszar o~kształcie elipsy, której półosie odpowiadają połowie szerokości listka głównego między zerami (linie~5--10). Zastosowano przy tym okresowe zawijanie indeksów wzdłuż obu osi transformaty, dzięki czemu maska działa poprawnie również na brzegach mapy. Rozwiązanie to jest szybkie i~proste, lecz pozostawia listki boczne poza zamaskowaną elipsą, a~przy szerokim listku głównym może zasłaniać słabsze obiekty w~sąsiedztwie. Wariant z~koherentnym odejmowaniem ech (\texttt{lib/coherent\_\allowbreak successive\_\allowbreak target\_\allowbreak cancellation.m}) przedstawiono na listingu~\ref{lst:rx_coherent_stc}.
+
+\begin{listing}[H]
+    \inputminted{matlab}{listings/03_receiver/09_coherent_stc_subtraction.m}
+    \caption{Synteza repliki celu rzędu pierwszego i~koherentne odejmowanie od zespolonego periodogramu (\texttt{lib/coherent\_successive\_target\_cancellation.m})}
+    \label{lst:rx_coherent_stc}
+\end{listing}
+
+Przed dopisaniem nowego obiektu do listy wyników sprawdzono, czy bieżące maksimum nie leży wewnątrz węższej elipsy o~szerokości na poziomie $-3~\mathrm{dB}$ wokół już usuniętego celu, co pozwala odrzucić drobne pozostałości po niedokładnym dopasowaniu repliki. Dla separowalnego okna dwuwymiarowego wygenerowano jednowymiarowe wektory kierujące w~dziedzinie opóźnienia oraz czasu wolnego (linie~1--2). Gdy w~odbiorniku usunięto składową stałą (\texttt{mti\_applied}), z~wektora dopplerowskiego odjęto średnią czasową (linie~3--5), aby replika dokładnie odwzorowała tłumienie przy zerowej prędkości. Po przejściu do dziedziny periodogramu (linie~6--7) przeskalowano iloczyn zewnętrzny obu profili do zespolonej wartości szczytu i~odjęto go od macierzy \texttt{CPer\_F}, aktualizując mapę mocy \texttt{Per\_F} (linie~8--10). Zastąpienie pełnej dwuwymiarowej transformaty syntezą rzędu pierwszego przyspiesza obliczenia, a~koherentne odejmowanie usuwa zarówno listek główny, jak i~listki boczne silnego obiektu.
+
+Różnicę w~działaniu obu metod na jednowymiarowych przekrojach odległościowych pokazano na rysunku~\ref{fig:impl_stc_comparison} dla pary celów o~jednakowej prędkości radialnej ($8{,}0~\mathrm{m/s}$) w~kanale \texttt{Model-A} (\texttt{CBW40}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/ch4_sim/rys_4_5_porownanie_stc.png}
+    \caption{Porównanie przekrojów odległościowych obu wariantów ekstrakcji dla pieszego ($10{,}0~\mathrm{m}$) i~samochodu ($22{,}0~\mathrm{m}$) przy tej samej prędkości radialnej: a)~maskowanie binarne, b)~odejmowanie koherentne}
+    \label{fig:impl_stc_comparison}
+\end{figure}
+
+W~wariancie binarnym (panel~a) strefa maski po wykryciu pieszego obejmuje przedział od $0$ do ok.~$41~\mathrm{m}$, uniemożliwiając detekcję samochodu w~$22{,}0~\mathrm{m}$. W~wariancie koherentnym (panel~b) odjęcie repliki pieszego pozostawia nienaruszone maksimum samochodu (ok.~$+14~\mathrm{dB}$) wyraźnie powyżej progu~$\eta$ (ok.~$-28{,}5~\mathrm{dB}$), a~po drugim kroku poziom rezydualny spada poniżej tego progu. Szczegółową ocenę skuteczności detekcji w~warunkach dużej dynamiki mocy przeprowadzono w~podrozdziale~\ref{subsec:sim_clean_performance}.
+
+Działanie obu wariantów na pełnej dwuwymiarowej mapie odległość--prędkość zilustrowano dodatkowo za pomocą programu demonstracyjnego \texttt{run\_\allowbreak random\_\allowbreak demo.m} (802.11ax, \texttt{CBW40}, \texttt{MCS~5}, \texttt{Model-C}, ziarno~7), co przedstawiono na rysunku~\ref{fig:impl_demo_result}. Scena zawiera trzy obiekty: bliższy samochód ($27{,}0~\mathrm{m},\ +14{,}2~\mathrm{m/s}$), pieszego ($20{,}2~\mathrm{m},\ -3{,}4~\mathrm{m/s}$) oraz dalszy samochód ($38{,}8~\mathrm{m},\ +11{,}3~\mathrm{m/s}$), którego echo leży poniżej progu detekcji.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/ch3_impl/rys_3_4_demo_ekstrakcja_celow.png}
+    \caption{Ekstrakcja celów w~losowym scenariuszu wielocelowym (\texttt{run\_random\_demo.m}): a)~mapa przed ekstrakcją, b)~po maskowaniu binarnym, c)~po odejmowaniu koherentnym}
+    \label{fig:impl_demo_result}
+\end{figure}
+
+Maskowanie binarne (panel~b) wykryło wyłącznie bliższy samochód, ponieważ szeroka elipsa wykluczenia całkowicie przykryła słabsze echo pieszego. Odejmowanie koherentne (panel~c) usunęło listek główny i~listki boczne samochodu, odsłaniając pieszego oraz redukując oba piki do poziomu tła szumowego bez wygenerowania fałszywych alarmów.
+
+Jakość wyodrębnienia każdego celu oceniono w~funkcji \texttt{lib/compute\_\allowbreak pnfr.m} za pomocą stosunku mocy szczytu do poziomu tła (PNFR, ang.~\textit{Peak-to-Noise Floor Ratio}, podrozdział~\ref{subsec:target_detection_extraction}). Dla każdego wykrycia odszukano lokalne maksimum w~sąsiedztwie $\pm 1$~komórki wejściowego periodogramu, a~następnie podzielono je w~skali decybelowej przez średnią moc tła całej mapy z~wyłączeniem stref ochronnych (o~połowie szerokości listka głównego między zerami) wokół wszystkich wykrytych obiektów. Nieusunięte echa stałe lub wysokie listki boczne poza strefami ochronnymi podnoszą estymatę tła i~obniżają wartość PNFR, co stanowi obiektywne kryterium porównawcze w~badaniach z~rozdziału~\ref{sec:simulation_results}.
