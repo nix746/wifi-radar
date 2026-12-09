@@ -1,4 +1,4 @@
-function fig = plot_detection_vs_range(mc, styles, title_str, d_bp_m, ci_style)
+function fig = plot_detection_vs_range(mc, styles, title_str, d_bp_m, ci_style, x_lim)
 % PLOT_DETECTION_VS_RANGE Two-panel P_D(R) plot (Binary STC | Coherent STC) with
 % 95% Wilson confidence intervals for every target class.
 %
@@ -9,6 +9,7 @@ function fig = plot_detection_vs_range(mc, styles, title_str, d_bp_m, ci_style)
 %   title_str - Figure super-title (Polish)
 %   d_bp_m    - (Optional) TGax LoS/NLOS breakpoint distance [m] to mark (default: [])
 %   ci_style  - (Optional) 'errorbar' (default) or 'band' (shaded 95% Wilson band)
+%   x_lim     - (Optional) X-axis display limits [min, max] (default: [edges(1), edges(end)])
 %
 % Output:
 %   fig       - Invisible figure handle (shown/exported by save_thesis_figure)
@@ -23,6 +24,9 @@ end
 min_count = 3; % Bins with fewer samples are not plotted
 
 edges   = mc.bins.edges;
+if nargin < 6 || isempty(x_lim)
+    x_lim = [edges(1), edges(end)];
+end
 centers = mc.bins.centers;
 n_alg   = numel(mc.alg_names);
 n_cls   = numel(styles);
@@ -36,7 +40,7 @@ n_leg   = n_cls + double(has_dbp);
 h_leg   = gobjects(1, n_leg);
 
 fig_w = 1280;
-if edges(end) > 35
+if x_lim(2) > 35 || edges(end) > 35
     fig_w = 1340;
 end
 
@@ -96,20 +100,24 @@ for a = 1:n_alg
     end
     if has_dbp
         h_dbp = xline(ax, d_bp_m, ':k', 'LineWidth', 1.5, ...
-            'DisplayName', sprintf('Granica LoS/NLOS (d_BP = %g m)', d_bp_m));
+            'DisplayName', 'Granica LoS/NLOS');
         if a == 1
             h_leg(n_cls + 1) = h_dbp;
         end
     end
     hold(ax, 'off');
 
-    xlim(ax, [edges(1), edges(end)]);
+    xlim(ax, x_lim);
     ylim(ax, [0, 1.05]);
-    xticks(ax, edges);
+    if x_lim(1) == 0 && mod(x_lim(2), 5) == 0
+        xticks(ax, 0:5:x_lim(2));
+    else
+        xticks(ax, edges(edges >= x_lim(1) & edges <= x_lim(2)));
+    end
     yticks(ax, 0:0.2:1);
     title(ax, sprintf('%s) %s (%s)', letters(a), mc.alg_names{a}, mc.alg_desc{a}), ...
         'FontSize', 11, 'FontWeight', 'bold', 'Interpreter', 'none');
-    xlabel(ax, 'Odległość bistatyczna [m]', 'FontSize', 11, 'FontWeight', 'bold');
+    xlabel(ax, 'Odległość [m]', 'FontSize', 11, 'FontWeight', 'bold');
     ylabel(ax, 'Prawdopodobieństwo detekcji P_D', 'FontSize', 11, 'FontWeight', 'bold');
     grid(ax, 'on');
     set(ax, 'GridAlpha', 0.25, 'Layer', 'top', 'Box', 'on', 'LineWidth', 1.1, 'FontSize', 10.5);
