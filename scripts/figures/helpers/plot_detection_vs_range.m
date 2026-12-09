@@ -1,19 +1,23 @@
-function fig = plot_detection_vs_range(mc, styles, title_str, d_bp_m)
+function fig = plot_detection_vs_range(mc, styles, title_str, d_bp_m, ci_style)
 % PLOT_DETECTION_VS_RANGE Two-panel P_D(R) plot (Binary STC | Coherent STC) with
 % 95% Wilson confidence intervals for every target class.
 %
 % Inputs:
 %   mc        - Output struct of run_detection_monte_carlo
 %   styles    - Struct array (one per class, same order as mc.cfg.classes):
-%               label (Polish legend text), color [1x3], marker
+%               label (Polish legend text), color [1x3], marker, optional ls
 %   title_str - Figure super-title (Polish)
 %   d_bp_m    - (Optional) TGax LoS/NLOS breakpoint distance [m] to mark (default: [])
+%   ci_style  - (Optional) 'errorbar' (default) or 'band' (shaded 95% Wilson band)
 %
 % Output:
 %   fig       - Invisible figure handle (shown/exported by save_thesis_figure)
 
 if nargin < 4
     d_bp_m = [];
+end
+if nargin < 5 || isempty(ci_style)
+    ci_style = 'errorbar';
 end
 
 min_count = 3; % Bins with fewer samples are not plotted
@@ -25,32 +29,67 @@ n_cls   = numel(styles);
 bin_w   = mean(diff(edges));
 offsets = ((1:n_cls) - (n_cls + 1) / 2) * 0.07 * bin_w; % Avoid overlapping error bars
 letters = 'abcd';
+use_band = strcmpi(ci_style, 'band');
 
 has_dbp = ~isempty(d_bp_m) && isfinite(d_bp_m);
 n_leg   = n_cls + double(has_dbp);
 h_leg   = gobjects(1, n_leg);
 
-fig = figure('Name', title_str, 'Color', 'w', 'Position', [80, 100, 1280, 560], 'Visible', 'off');
+fig_w = 1280;
+if edges(end) > 35
+    fig_w = 1340;
+end
+
+fig = figure('Name', title_str, 'Color', 'w', 'Position', [80, 100, fig_w, 560], 'Visible', 'off');
 tl  = tiledlayout(fig, 1, n_alg, 'TileSpacing', 'compact', 'Padding', 'compact');
 title(tl, title_str, 'FontSize', 13.5, 'FontWeight', 'bold', 'Interpreter', 'none');
 
 for a = 1:n_alg
     ax = nexttile(tl, a);
     hold(ax, 'on');
-    for c = 1:n_cls
-        n  = reshape(mc.bins.n(a, c, :), 1, []);
-        pd = reshape(mc.bins.pd(a, c, :), 1, []);
-        lo = reshape(mc.bins.ci_lo(a, c, :), 1, []);
-        hi = reshape(mc.bins.ci_hi(a, c, :), 1, []);
-        sparse_bins = n < min_count;
-        pd(sparse_bins) = NaN;
-        lo(sparse_bins) = NaN;
-        hi(sparse_bins) = NaN;
 
-        h = errorbar(ax, centers + offsets(c), pd, pd - lo, hi - pd, ...
-            'Color', styles(c).color, 'Marker', styles(c).marker, ...
-            'MarkerFaceColor', styles(c).color, 'MarkerSize', 6.5, ...
-            'LineWidth', 1.8, 'CapSize', 6, 'DisplayName', styles(c).label);
+    if use_band
+        for c = 1:n_cls
+            [pd, lo, hi] = extract_valid_bins(mc.bins, a, c, min_count);
+            valid = ~isnan(pd) & ~isnan(lo) & ~isnan(hi);
+            d = diff([false, valid, false]);
+            seg_starts = find(d == 1);
+            seg_ends   = find(d == -1) - 1;
+            for s = 1:numel(seg_starts)
+                idx_seg = seg_starts(s):seg_ends(s);
+                if numel(idx_seg) >= 2
+                    x_seg  = centers(idx_seg);
+                    lo_seg = lo(idx_seg);
+                    hi_seg = hi(idx_seg);
+                    fill(ax, [x_seg, fliplr(x_seg)], [lo_seg, fliplr(hi_seg)], ...
+                        styles(c).color, 'FaceAlpha', 0.11, 'EdgeColor', 'none', ...
+                        'HandleVisibility', 'off');
+                else
+                    plot(ax, [centers(idx_seg), centers(idx_seg)], [lo(idx_seg), hi(idx_seg)], ...
+                        'Color', styles(c).color, 'LineWidth', 1.0, 'HandleVisibility', 'off');
+                end
+            end
+        end
+    end
+
+    for c = 1:n_cls
+        [pd, lo, hi] = extract_valid_bins(mc.bins, a, c, min_count);
+        ls = '-';
+        if isfield(styles(c), 'ls') && ~isempty(styles(c).ls)
+            ls = styles(c).ls;
+        end
+
+        if use_band
+            h = plot(ax, centers, pd, ...
+                'Color', styles(c).color, 'LineStyle', ls, 'Marker', styles(c).marker, ...
+                'MarkerFaceColor', styles(c).color, 'MarkerSize', 6.5, ...
+                'LineWidth', 1.9, 'DisplayName', styles(c).label);
+        else
+            h = errorbar(ax, centers + offsets(c), pd, pd - lo, hi - pd, ...
+                'Color', styles(c).color, 'LineStyle', ls, 'Marker', styles(c).marker, ...
+                'MarkerFaceColor', styles(c).color, 'MarkerSize', 6.5, ...
+                'LineWidth', 1.8, 'CapSize', 6, 'DisplayName', styles(c).label);
+        end
         if a == 1
             h_leg(c) = h;
         end
@@ -83,4 +122,15 @@ end
 leg = legend(h_leg, 'Orientation', 'horizontal', 'NumColumns', n_cols, ...
     'FontSize', 9.5, 'Interpreter', 'none');
 leg.Layout.Tile = 'south';
+end
+
+function [pd, lo, hi] = extract_valid_bins(bins, a, c, min_count)
+n  = reshape(bins.n(a, c, :), 1, []);
+pd = reshape(bins.pd(a, c, :), 1, []);
+lo = reshape(bins.ci_lo(a, c, :), 1, []);
+hi = reshape(bins.ci_hi(a, c, :), 1, []);
+sparse_bins = n < min_count;
+pd(sparse_bins) = NaN;
+lo(sparse_bins) = NaN;
+hi(sparse_bins) = NaN;
 end
