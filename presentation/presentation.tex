@@ -1,0 +1,302 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\definecolor{TextDark}{RGB}{25,25,25}
+\definecolor{MutedGray}{RGB}{100,100,100}
+\definecolor{AGHCrimson}{RGB}{167,25,48}
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=TextDark}
+\setbeamercolor{frametitle}{fg=TextDark}
+\setbeamercolor{item}{fg=AGHCrimson}
+\setbeamercolor{itemize item}{fg=AGHCrimson}
+\setbeamercolor{itemize subitem}{fg=AGHCrimson}
+\setbeamercolor{footline}{fg=MutedGray}
+
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\footnotesize\textbullet}}
+\setbeamertemplate{itemize subitem}{\textendash}
+
+\setbeamertemplate{frametitle}{%
+    \vspace{0.35em}%
+    \begin{beamercolorbox}[wd=\paperwidth,sep=0pt,leftskip=0.8cm,rightskip=0.8cm]{frametitle}%
+        {\usebeamerfont{frametitle}\bfseries\insertframetitle}%
+        \par\vspace{0.25em}%
+        {\color{AGHCrimson}\hrule height 0.4pt}%
+    \end{beamercolorbox}%
+}
+
+\setbeamertemplate{footline}{%
+    \leavevmode%
+    \hbox{%
+        \begin{beamercolorbox}[wd=0.78\paperwidth,ht=2.4ex,dp=1.2ex,leftskip=0.8cm]{footline}%
+            \scriptsize Radar pasywny wykorzystujący sygnał Wi-Fi
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=0.22\paperwidth,ht=2.4ex,dp=1.2ex,right,rightskip=0.8cm]{footline}%
+            \scriptsize \insertframenumber/\inserttotalframenumber
+        \end{beamercolorbox}%
+    }%
+    \vspace{0.2em}%
+}
+
+\newcommand{\figcap}[1]{{\footnotesize\color{MutedGray}#1}}
+\newcommand{\slidenote}[1]{{\small #1}}
+\newcommand{\eqdesc}[1]{{\scriptsize\color{MutedGray}\raggedright #1\par}}
+
+\title[Radar pasywny z sygnałem Wi-Fi]{Implementacja i~testowanie efektywności detekcji wybranego algorytmu radaru pasywnego używającego sygnału Wi-Fi}
+\author{Tymon Woźniak}
+\date{Kraków, 2026}
+
+\begin{document}
+
+% -------------------------------------------------------------------------
+% Slajd 1: Strona tytułowa
+% -------------------------------------------------------------------------
+\begin{frame}[plain]
+    \vspace{0.2cm}
+    \includegraphics[height=1.6cm]{../thesis/img/agh_nzw_a_pl_1w_wbr_cmyk-eps-converted-to.pdf}
+    \vspace{0.25cm}
+
+    {\small\color{MutedGray}
+    Wydział Informatyki, Elektroniki i~Telekomunikacji \\
+    Instytut Telekomunikacji i~Cyberbezpieczeństwa \textbullet{} Kierunek: Teleinformatyka}
+
+    \vfill
+    {\Large\bfseries\inserttitle\par}
+    \vfill
+
+    {\normalsize
+    \textbf{Autor:} Tymon Woźniak \\
+    \textbf{Opiekun:} prof.\ dr hab.\ inż.\ Tomasz Zieliński}
+
+    \vspace{0.35cm}
+    {\small\color{MutedGray} Kraków, 2026}
+    \vspace{0.2cm}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slajd 2: Cel pracy i założenia modelu
+% -------------------------------------------------------------------------
+\begin{frame}{Cel pracy i~założenia modelu}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.35\textwidth}
+            \small
+            \begin{itemize}
+                \setlength{\itemsep}{0.9em}
+                \item \textbf{Cel:} implementacja radaru pasywnego dla 802.11a/ax w~środowisku MATLAB oraz wyznaczenie granic detekcji.
+                \item \textbf{Założenia:} geometria współlokowana (Tx/Rx), stała moc nadawcza, kanał wielodrogowy TGax (LOS/NLOS).
+            \end{itemize}
+        \end{column}
+        \hfill
+        \begin{column}{0.63\textwidth}
+            \centering
+            \resizebox{!}{0.67\textheight}{\input{img/rys_model_kanalu.tex}}\\[0.2em]
+            \figcap{Rys.\ 1. Model toru sygnałowego: wielodrogowy kanał TGax, cele ruchome oraz szum odbiornika.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slajd 3: Potok przetwarzania sygnału
+% -------------------------------------------------------------------------
+\begin{frame}{Potok przetwarzania sygnału}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.35\textwidth}
+            \small
+            \begin{enumerate}
+                \setlength{\itemsep}{0.6em}
+                \item Estymacja transmitancji kanału
+                \item Przesunięcie zera DC na środek widma
+                \item Wycięcie składowej stałej
+                \item Liniowa interpolacja zerowych podnośnych 
+                \item Okienkowanie Blackmana-Harrisa
+                \item Obliczenie periodogramu 
+                \item Detekcja progowa
+            \end{enumerate}
+        \end{column}
+        \hfill
+        \begin{column}{0.63\textwidth}
+            \centering
+            \includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{img/rys_periodogram_bazowy_3d.png}\\[0.2em]
+            \figcap{Rys.\ 2. Periodogram bazowy przed przetwarzaniem (802.11ax, 80~MHz, \texttt{Model-C}).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slajd 4: Wynikowa mapa Range-Doppler
+% -------------------------------------------------------------------------
+\begin{frame}{Wynikowa mapa Range-Doppler}
+    \centering
+    \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{img/rys_mapa_range_doppler_wynikowa.png}\\[0.2em]
+    \figcap{Rys.\ 3. Mapa Range-Doppler po usunięciu echa stałego, interpolacji DC i~oknie Blackmana-Harrisa (802.11ax, 80~MHz, \texttt{Model-C}).}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slajd 5: Rozdzielczość odległościowa
+% -------------------------------------------------------------------------
+\begin{frame}{Rozdzielczość odległościowa}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.35\textwidth}
+            \small
+            \begin{itemize}
+                \setlength{\itemsep}{0.9em}
+                \item Separacja celów od pasma 40~MHz.
+                \item 160~MHz: spadek stosunku sygnału do szumu o~9,0~dB.
+            \end{itemize}
+            \vspace{0.8em}
+            {\small
+            \[
+                \Delta R = \frac{c}{2B}
+            \]}
+            \eqdesc{$\Delta R$ -- rozdzielczość odległościowa\\
+            $c$ -- prędkość światła\\
+            $B$ -- szerokość pasma kanału}
+        \end{column}
+        \hfill
+        \begin{column}{0.63\textwidth}
+            \centering
+            \includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{../thesis/img/ch4_sim/rys_4_1_przekroj_odleglosci_pasma.png}\\[0.2em]
+            \figcap{Rys.\ 4. Rozdzielczość odległościowa (20--160~MHz).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slajd 6: Rozdzielczość prędkościowa
+% -------------------------------------------------------------------------
+\begin{frame}{Rozdzielczość prędkościowa}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.40\textwidth}
+            \small
+            \begin{itemize}
+                \setlength{\itemsep}{0.9em}
+                \item Pojedyncza ramka (2,4--6~GHz): zbyt duża $\Delta v$ do separacji wolnych celów.
+                \item Poprawa $\Delta v$: dłuższy czas $T_{\mathrm{CPI}}$ (wiele ramek) lub pasmo 60~GHz.
+            \end{itemize}
+            \vspace{0.8em}
+            {\small
+            \[
+                \Delta v = \frac{\lambda}{2 T_{\mathrm{CPI}}}
+            \]}
+            \eqdesc{$\Delta v$ -- rozdzielczość prędkościowa\\
+            $\lambda$ -- długość fali nośnej\\
+            $T_{\mathrm{CPI}}$ -- czas integracji}
+        \end{column}
+        \hfill
+        \begin{column}{0.57\textwidth}
+            \centering
+            \footnotesize
+            \setlength{\tabcolsep}{6pt}
+            \begin{tabular}{@{}lcrr@{}}
+                \toprule
+                \textbf{Pasmo} & \textbf{$\lambda$} & \textbf{$\Delta v$} & \textbf{$\Delta v$} \\
+                & & {\scriptsize [m/s]} & {\scriptsize [km/h]} \\
+                \midrule
+                2,4~GHz & $12{,}5\ \text{cm}$ & $11{,}4$ & $41{,}0$ \\
+                5~GHz   & $6{,}0\ \text{cm}$  & $5{,}5$  & $19{,}7$ \\
+                6~GHz   & $5{,}0\ \text{cm}$  & $4{,}6$  & $16{,}4$ \\
+                \midrule
+                60~GHz  & $5{,}0\ \text{mm}$  & $0{,}46$ & $1{,}6$  \\
+                \bottomrule
+            \end{tabular}\\[0.6em]
+            \figcap{Tab.\ 1. Rozdzielczość prędkościowa $\Delta v$ dla maksymalnego czasu trwania pojedynczej ramki 802.11 ($T_{\mathrm{CPI}} = 5{,}48\ \text{ms}$).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slajd 7: Zasięg graniczny detekcji w środowisku biurowym
+% -------------------------------------------------------------------------
+\begin{frame}{Zasięg graniczny detekcji w~środowisku biurowym}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.35\textwidth}
+            \small
+            \begin{itemize}
+                \setlength{\itemsep}{0.6em}
+                \item Zwierzę (chód): $12{,}0\ \text{m}$
+                \item Pieszy: $16{,}3\ \text{m}$
+                \item Zwierzę (bieg): $19{,}4\ \text{m}$
+                \item Samochód (wolny): $25{,}6\ \text{m}$
+                \item Rowerzysta: $26{,}3\ \text{m}$
+                \item Samochód (szybki): $40{,}1\ \text{m}$
+            \end{itemize}
+        \end{column}
+        \hfill
+        \begin{column}{0.63\textwidth}
+            \centering
+            \includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{../thesis/img/ch4_sim/rys_4_6_zasieg_graniczny.png}\\[0.2em]
+            \figcap{Rys.\ 5. Zasięg graniczny kontrastu celu względem progu detekcji $12{,}7\ \text{dB}$ (802.11ax, 40~MHz, 64-QAM, \texttt{Model-C}).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slajd 8: Odsłanianie słabych celów: maskowanie binarne i odejmowanie koherentne
+% -------------------------------------------------------------------------
+\begin{frame}{Odsłanianie słabych celów: maskowanie binarne i~odejmowanie koherentne}
+    \centering
+    \includegraphics[height=0.65\textheight,keepaspectratio]{../thesis/img/ch4_sim/rys_4_5_porownanie_stc.png}\\[0.2em]
+    \figcap{Rys.\ 6. Porównanie maskowania binarnego i~odejmowania koherentnego (40~MHz, \texttt{Model-A}, próg adaptacyjny).}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slajd 9: Weryfikacja statystyczna Monte Carlo
+% -------------------------------------------------------------------------
+\begin{frame}{Weryfikacja statystyczna Monte Carlo}
+    \centering
+    \includegraphics[height=0.65\textheight,keepaspectratio]{../thesis/img/ch4_sim/rys_4_7_statystyka_otoczenie_wlan.png}\\[0.2em]
+    \figcap{Rys.\ 7. Prawdopodobieństwo detekcji $P_D(R)$ z~95\% przedziałami ufności Wilsona ($N = 120$, \texttt{Model-C}, losowe pasmo 20--160~MHz i~modulacje 0--8).}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slajd 10: Wnioski końcowe i kierunki rozwoju
+% -------------------------------------------------------------------------
+\begin{frame}{Wnioski końcowe i~kierunki rozwoju}
+    \begin{itemize}
+        \setlength{\itemsep}{1.1em}
+        \item \textbf{Niewystarczająca rozdzielczość radaru} dla zastosowań wewnątrzbudynkowych.
+        \item \textbf{Możliwe rozwiązania:}
+            \vspace{0.3em}
+            \begin{itemize}
+                \setlength{\itemsep}{0.45em}
+                \item przejście na badania w~sieciach komórkowych,
+                \item integracja wielu ramek.
+            \end{itemize}
+        \item \textbf{Docelowy rozwój projektu:}
+            \vspace{0.3em}
+            \begin{itemize}
+                \setlength{\itemsep}{0.45em}
+                \item śledzenie obiektów w~czasie i~przestrzeni 2D,
+                \item architektura bistatyczna.
+            \end{itemize}
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slajd 11: Zakończenie
+% -------------------------------------------------------------------------
+\begin{frame}[plain]
+    \centering
+    \vfill
+    {\Huge\bfseries Dziękuję za uwagę\par}
+    \vspace{0.6em}
+    {\color{AGHCrimson}\rule{0.35\textwidth}{0.6pt}\par}
+    \vspace{0.8em}
+    {\normalsize\color{MutedGray} Tymon Woźniak\par}
+    \vfill
+\end{frame}
+
+\end{document}

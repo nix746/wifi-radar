@@ -1,0 +1,80 @@
+\begin{tikzpicture}[
+    scale=1.0, transform shape,
+    >=Stealth,
+    blk/.style={draw=TextDark, rounded corners=2pt, line width=0.8pt,
+                align=center, font=\scriptsize, inner sep=3pt},
+    sum/.style={draw=TextDark, circle, line width=0.75pt,
+                inner sep=1pt, font=\scriptsize\bfseries}
+]
+    % Ramka: Nadajnik i odbiornik (urzadzenie wspollokowane po lewej)
+    \draw[TextDark!60, dashed, rounded corners=3pt, fill=black!2]
+        (-0.50, -3.85) rectangle (3.25, 1.95);
+    \node[font=\scriptsize, text=TextDark, anchor=base] at (1.375, 1.63) {\textbf{Punkt dostępowy}};
+
+    % Czesc nadawcza (gorna)
+    \node[blk, fill=white, inner sep=3.5pt, minimum width=1.95cm] (tx) at (0.70, 0.47) {\textbf{Sygnał}\\[-1pt]\textbf{802.11}};
+
+    % Czesc odbiorcza (dolna)
+    \node[sum, fill=white] (sum2) at (2.60, -1.72) {$+$};
+    \node[blk, fill=white, inner sep=3pt] (awgn) at (2.60, -0.75) {Szum\\[-1pt]AWGN};
+    \node[blk, fill=white, inner sep=3pt, minimum width=1.95cm] (sync) at (0.70, -1.72) {Synchronizacja};
+    \node[blk, fill=white, inner sep=3pt, minimum width=1.95cm] (dsp) at (0.70, -2.46) {Demodulacja};
+    \node[blk, fill=white, inner sep=3pt, minimum width=1.95cm] (proc) at (0.70, -3.31) {Przetwarzanie\\[-1pt]sygnału};
+
+    \draw[->, MutedGray, densely dashed, line width=0.7pt] (awgn.south) -- (sum2.north);
+    \draw[->, TextDark, line width=0.8pt] (sum2.west) -- (sync.east);
+    \draw[->, MutedGray, densely dashed, line width=0.7pt] (tx.south) -- (sync.north);
+    \draw[->, TextDark, line width=0.8pt] (sync.south) -- (dsp.north);
+    \draw[->, TextDark, line width=0.8pt] (dsp.south) -- (proc.north);
+
+    % Ramka: Kanal propagacyjny
+    \draw[MutedGray, dashed, rounded corners=3pt] (3.68, -3.85) rectangle (8.05, 1.95);
+    \node[font=\scriptsize, text=MutedGray, anchor=base] at (5.865, 1.63) {Kanał propagacyjny};
+
+    % Podstrefa: TGax
+    \draw[MutedGray!80, line width=0.65pt, rounded corners=2.5pt, fill=black!2]
+        (3.86, -1.14) rectangle (6.95, 1.32);
+    \node[font=\scriptsize, text=MutedGray, anchor=base west] at (3.96, 1.04) {\textbf{TGax}};
+
+    % Punkt rozgalezienia Tx -> TGax
+    \coordinate (split) at (4.06, 0.47);
+
+    % Galaz 1a: Przesluch bezposredni (pojedynczy box)
+    \draw[MutedGray, rounded corners=2pt, line width=0.85pt, fill=white]
+        (4.33, 0.12) rectangle (6.63, 0.82);
+    \node[font=\scriptsize, text=TextDark, align=center] at (5.48, 0.47)
+        {\textbf{Przesłuch}\\[-1pt]\textbf{bezpośredni}};
+
+    % Galaz 1b: Stos boxow - Skladowa wielodrogowa
+    \draw[MutedGray!55, rounded corners=2pt, line width=0.7pt, fill=black!4]
+        (4.49, -1.00) rectangle (6.79, -0.30);
+    \draw[MutedGray!75, rounded corners=2pt, line width=0.75pt, fill=black!2]
+        (4.41, -0.92) rectangle (6.71, -0.22);
+    \draw[MutedGray, rounded corners=2pt, line width=0.85pt, fill=white]
+        (4.33, -0.84) rectangle (6.63, -0.14);
+    \node[font=\scriptsize, text=TextDark, align=center] at (5.48, -0.49)
+        {\textbf{Składowa}\\[-1pt]\textbf{wielodrogowa}};
+
+    % Galaz 2: Stos boxow - Cel ruchomy
+    \draw[AGHCrimson!45, rounded corners=2pt, line width=0.7pt, fill=AGHCrimson!6]
+        (4.49, -2.28) rectangle (6.79, -1.58);
+    \draw[AGHCrimson!70, rounded corners=2pt, line width=0.75pt, fill=AGHCrimson!3]
+        (4.41, -2.20) rectangle (6.71, -1.50);
+    \draw[AGHCrimson, rounded corners=2pt, line width=0.9pt, fill=white]
+        (4.33, -2.12) rectangle (6.63, -1.42);
+    \node[font=\scriptsize, text=AGHCrimson, align=center] at (5.48, -1.77)
+        {\textbf{Cel ruchomy}};
+
+    % Sumator wewnatrz kanalu
+    \node[sum] (sum1) at (7.42, -0.49) {$+$};
+
+    % Polaczenia w kanale
+    \draw[->, TextDark, line width=0.8pt] (tx.east) -- (4.33, 0.47);
+    \draw[->, TextDark, line width=0.8pt] (split) |- (4.33, -0.49);
+    \draw[->, TextDark, line width=0.8pt] (6.63, 0.47) -| (sum1.north);
+    \draw[->, TextDark, line width=0.8pt] (6.79, -0.49) -- (sum1.west);
+    \draw[->, TextDark, line width=0.8pt] (6.79, -1.93) -| (sum1.south);
+
+    % Powrot z kanalu do odbiornika po lewej
+    \draw[->, TextDark, line width=0.8pt] (sum1.east) -- (7.82, -0.49) -- (7.82, -2.65) -| (sum2.south);
+\end{tikzpicture}%
