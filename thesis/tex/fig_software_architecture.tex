@@ -14,38 +14,37 @@
     },
     stageframe/.style={
         draw=blue!55!black, fill=blue!3, rounded corners=3pt,
-        line width=0.95pt
+        line width=0.95pt, align=center, inner sep=5pt,
+        minimum width=3.50cm, minimum height=25.5mm
     },
     % Style blokow wewnetrznych
     ctrlbox/.style={
         draw=black!50, fill=white, rounded corners=2pt,
         line width=0.6pt, align=center, inner sep=4pt,
-        minimum height=13.5mm
+        minimum height=11.5mm
     },
     libbox/.style={
         draw=blue!50!black, fill=white, rounded corners=2pt,
-        line width=0.65pt, align=center, inner sep=4.5pt
+        line width=0.65pt, align=center, inner sep=4pt,
+        minimum width=3.50cm, minimum height=17.5mm
     },
     tbbox/.style={
         draw=orange!75!black, fill=orange!10, rounded corners=2pt,
-        line width=0.8pt, dashed, align=center, inner sep=4.5pt
+        line width=0.8pt, dashed, align=center, inner sep=4pt,
+        minimum width=3.50cm, minimum height=16mm
     },
-    stagehdr/.style={
-        font=\sffamily\footnotesize\bfseries, text=blue!55!black,
-        anchor=north west, inner sep=0pt
-    },
-    ctrlhdr/.style={
+    hdr/.style={
         font=\sffamily\footnotesize\bfseries, text=black!75,
         anchor=north west, inner sep=0pt
     },
     dataflow/.style={
-        ->, line width=1.0pt, draw=blue!55!black
-    },
-    internalflow/.style={
-        ->, line width=0.75pt, draw=black!70
+        ->, line width=1.05pt, draw=blue!55!black
     },
     ctrlflow/.style={
         ->, line width=0.75pt, draw=black!55, densely dashed
+    },
+    impllink/.style={
+        -, line width=0.7pt, draw=black!45
     },
     edgelbl/.style={
         font=\sffamily\scriptsize, fill=white, inner sep=1.5pt,
@@ -54,201 +53,152 @@
 ]
 
 % =========================================================================
-% WARSTWA 0: STEROWANIE, EKSPERYMENTY I TESTY  [x: 0..18.0, y: 0..-2.25]
+% WARSTWA 1: STEROWANIE, EKSPERYMENTY I TESTY  [x: 0..18.80, y: 0..-2.00]
 % =========================================================================
-\draw[ctrlframe] (0, 0) rectangle (18.0, -2.25);
-\node[ctrlhdr] at (0.3, -0.20)
+\draw[ctrlframe] (0, 0) rectangle (18.80, -2.00);
+\node[hdr] at (0.30, -0.20)
     {Warstwa inicjalizacji, eksperymentów i~testów};
 
-\node[ctrlbox, text width=2.7cm, anchor=north west] (init) at (0.3, -0.68) {%
-    {\ttfamily\scriptsize init\_paths.m}\\[1pt]
+\node[ctrlbox, text width=3.9cm, anchor=north west] (init) at (0.30, -0.62) {%
+    {\ttfamily\scriptsize init\_paths.m}\\[2pt]
     {\scriptsize konfiguracja ścieżek}
 };
-\node[ctrlbox, text width=4.4cm, anchor=north west] (scripts) at (3.65, -0.68) {%
-    {\ttfamily\scriptsize scripts/run\_random\_demo.m}\\
-    {\ttfamily\scriptsize scripts/figures/*}\\[1pt]
-    {\scriptsize generacja rysunków pracy}
+\node[ctrlbox, text width=6.6cm, anchor=north west] (scripts) at (5.30, -0.62) {%
+    {\ttfamily\scriptsize scripts/}\\[2pt]
+    {\scriptsize demo, rysunki pracy, eksperymenty Monte Carlo}
 };
-\node[ctrlbox, text width=4.5cm, anchor=north west] (mc) at (8.6, -0.68) {%
-    {\ttfamily\scriptsize scripts/experiments/*}\\
-    {\ttfamily\tiny run\_detection\_monte\_carlo.m}\\
-    {\ttfamily\tiny run\_range\_limit\_sweep.m}
-};
-\node[ctrlbox, text width=3.85cm, anchor=north west] (tests) at (13.65, -0.68) {%
-    {\ttfamily\scriptsize tests/verify\_regression.m}\\[1pt]
-    {\scriptsize \textit{Golden Master} i~testy E2E}
+\node[ctrlbox, text width=5.15cm, anchor=north west] (tests) at (13.05, -0.62) {%
+    {\ttfamily\scriptsize tests/}\\[2pt]
+    {\scriptsize regresja \textit{Golden Master} i~testy E2E}
 };
 
-\draw[ctrlflow] (init.east) -- (scripts.west);
+\draw[ctrlflow] (init.east) -- (init.east -| scripts.west);
 
 % =========================================================================
-% ETAP 1: NADAJNIK (LEWA KOLUMNA)  [x: 0..7.0, y: -3.15..-9.55]
+% WARSTWA 2: POTOK SYMULACYJNY (src/)  [y: -3.70..-6.25]
+% 4 kolumny o szerokosci 3.50 cm, odstepy 1.60 cm -> lacznie 18.80 cm
+% Centra kolumn: 1.75, 6.85, 11.95, 17.05
 % =========================================================================
-\draw[stageframe] (0, -3.15) rectangle (7.0, -9.55);
-\node[stagehdr] at (0.3, -3.37)
-    {1. Nadajnik: {\ttfamily\footnotesize src/step1\_transmitter.m}};
-
-\node[libbox, text width=6.1cm, minimum height=16.5mm, anchor=north] (gwp) at (3.50, -3.85) {%
-    {\ttfamily\scriptsize lib/get\_wifi\_params.m}\\[2pt]
-    {\scriptsize parametry PHY 802.11a/ax, auto-skalowanie ramki,}\\
-    {\scriptsize maska aktywnych podnośnych, indeksy luk DC}
-};
-\node[tbbox, text width=6.1cm, minimum height=20.5mm, anchor=north] (wtx) at (3.50, -6.50) {%
-    \textbf{[WLAN Toolbox]}\\[2pt]
-    {\ttfamily\scriptsize wlanNonHTConfig} / {\ttfamily\scriptsize wlanHESUConfig}, {\ttfamily\scriptsize wlanHEOFDMInfo},\\
-    {\ttfamily\scriptsize wlanFieldIndices}, {\ttfamily\scriptsize wlanSampleRate}, {\ttfamily\scriptsize transmitTime},\\
-    {\ttfamily\scriptsize wlanWaveformGenerator}
+\node[stageframe, text width=3.15cm, anchor=north]
+    (s1) at (1.75, -3.70) {%
+    \textcolor{blue!55!black}{\textbf{1. Nadajnik}}\\[2pt]
+    {\ttfamily\scriptsize step1\_transmitter.m}\\[3pt]
+    {\scriptsize synteza ramki\\IEEE~802.11a/ax}
 };
 
-\draw[internalflow] (gwp.south) -- (wtx.north);
-
-% =========================================================================
-% ETAP 2: KANAL PROPAGACYJNY (PRAWA KOLUMNA)  [x: 9.45..18.0, y: -3.15..-9.55]
-% =========================================================================
-\draw[stageframe] (9.45, -3.15) rectangle (18.0, -9.55);
-\node[stagehdr] at (9.75, -3.37)
-    {2. Kanał: {\ttfamily\footnotesize src/step2\_channel.m}};
-
-\node[libbox, text width=3.85cm, minimum height=14mm, anchor=north west] (gcf) at (9.65, -3.85) {%
-    {\ttfamily\scriptsize lib/get\_carrier\_frequency.m}\\[1pt]
-    {\scriptsize mapowanie pasma na $f_c$}
-};
-\node[libbox, text width=3.45cm, minimum height=14mm, anchor=north east] (ct) at (17.80, -3.85) {%
-    {\ttfamily\scriptsize lib/configure\_targets.m}\\[1pt]
-    {\scriptsize opóźnienia, Doppler, RCS}\\
-    {\tiny ({\ttfamily get\_tgax\_propagation\_params})}
-};
-\node[tbbox, text width=7.85cm, minimum height=13.5mm, anchor=north] (wch) at (13.725, -5.60) {%
-    \textbf{[WLAN Toolbox]} {\ttfamily\scriptsize wlanTGaxChannel} {\scriptsize (Model-A/B/C/E: DPI + clutter)}\\[1pt]
-    {\scriptsize + autorska synteza celów ruchomych (opóźnienie ułamkowe FFT + Doppler)}
-};
-\node[tbbox, text width=7.85cm, minimum height=11mm, anchor=north] (ctb) at (13.725, -7.70) {%
-    \textbf{[Communications Toolbox]} {\ttfamily\scriptsize awgn()}\\[1pt]
-    {\scriptsize szum termiczny zakotwiczony względem mocy nominalnej}
+\node[stageframe, text width=3.15cm, anchor=north]
+    (s2) at (6.85, -3.70) {%
+    \textcolor{blue!55!black}{\textbf{2. Kanał}}\\[2pt]
+    {\ttfamily\scriptsize step2\_channel.m}\\[3pt]
+    {\scriptsize model TGax,\\echa celów, AWGN}
 };
 
-\draw[internalflow] (gcf.south) -- (gcf.south |- wch.north);
-\draw[internalflow] (ct.south) -- (ct.south |- wch.north);
-\draw[internalflow] (wch.south) -- (ctb.north);
+\node[stageframe, text width=3.15cm, anchor=north]
+    (s3) at (11.95, -3.70) {%
+    \textcolor{blue!55!black}{\textbf{3. Odbiornik DSP}}\\[2pt]
+    {\ttfamily\scriptsize step3\_receiver.m}\\[3pt]
+    {\scriptsize demodulacja OFDM,\\ZF/MTI, mapa $R$--$v$}
+};
+
+\node[stageframe, text width=3.15cm, anchor=north]
+    (s4) at (17.05, -3.70) {%
+    \textcolor{blue!55!black}{\textbf{4. Detekcja}}\\[2pt]
+    {\ttfamily\scriptsize step4\_interpreter.m}\\[3pt]
+    {\scriptsize CFAR, detektory\\Binary/Coherent STC}
+};
 
 % =========================================================================
-% ETAP 3: ODBIORNIK - PRZETWARZANIE SYGNALU  [x: 0..18.0, y: -10.55..-15.55]
+% PRZEPLYW DANYCH MIEDZY WARSTWAMI I ETAPAMI
 % =========================================================================
-\draw[stageframe] (0, -10.55) rectangle (18.0, -15.55);
-\node[stagehdr] at (0.3, -10.77)
-    {3. Odbiornik -- przetwarzanie sygnału: {\ttfamily\footnotesize src/step3\_receiver.m}};
-
-\node[libbox, text width=5.45cm, minimum height=18.5mm, anchor=north west] (wsync) at (0.3, -11.28) {%
-    {\ttfamily\scriptsize step3\_receiver.m} {\scriptsize (wyzwalacz sprzętowy)}\\[2pt]
-    {\scriptsize wspólny zegar Tx--Rx ({\ttfamily sync\_idx})}\\
-    {\scriptsize odcięcie preambuły w~torach Tx i~Rx}
-};
-\node[libbox, text width=3.95cm, minimum height=18.5mm, anchor=north west] (demod) at (6.38, -11.28) {%
-    {\ttfamily\scriptsize lib/demodulate.m}\\[2pt]
-    {\scriptsize usunięcie CP + kolumnowe FFT}\\
-    {\scriptsize (tor Rx i~odniesienia Tx)}
-};
-\node[libbox, text width=6.4cm, minimum height=18.5mm, anchor=north east] (est) at (17.7, -11.28) {%
-    {\ttfamily\scriptsize lib/estimate\_channel.m}\\[2pt]
-    {\scriptsize estymacja ZF, filtr MTI ($-\mathrm{mean}$), $\zeta_{\mathrm{ZF}}$}\\
-    {\scriptsize wywołuje: {\ttfamily lib/interpolate\_dc\_nulls.m}}
-};
-
-% Drugi rzad Etapu 3 (jednakowa wysokosc -> 100% pozioma strzalka w lewo)
-\node[libbox, text width=7.7cm, minimum height=16.5mm, anchor=north east] (rdm) at (17.7, -13.62) {%
-    {\ttfamily\scriptsize lib/compute\_range\_doppler\_map.m}\\[1pt]
-    {\scriptsize \textcolor{orange!75!black}{\textbf{[Signal Processing Toolbox]}} {\ttfamily blackmanharris} (okno 2D)}\\
-    {\scriptsize + 2D IFFT/FFT z~dopełnianiem zerami ($4\times$ ZP)}
-};
-\node[libbox, text width=6.6cm, minimum height=16.5mm, anchor=north west] (ax) at (0.3, -13.62) {%
-    {\ttfamily\scriptsize lib/calculate\_physical\_axes.m}\\[2pt]
-    {\scriptsize kalibracja osi fizycznych $(R, v)$}\\
-    {\scriptsize i~złożenie struktury wyjściowej {\ttfamily radar\_data}}
-};
-
-\draw[internalflow] (wsync.east) -- (demod.west);
-\draw[internalflow] (demod.east) -- (est.west);
-\draw[internalflow] (est.south) -- (est.south |- rdm.north);
-\draw[internalflow] (rdm.west) -- (ax.east);
-
-% =========================================================================
-% ETAP 4: ODBIORNIK - DETEKCJA I EKSTRAKCJA  [x: 0..18.0, y: -16.45..-20.65]
-% =========================================================================
-\draw[stageframe] (0, -16.45) rectangle (18.0, -20.65);
-\node[stagehdr] at (0.3, -16.67)
-    {4. Odbiornik -- detekcja i~ekstrakcja celów: {\ttfamily\footnotesize src/step4\_interpreter.m}};
-
-\node[libbox, text width=4.35cm, minimum height=19.5mm, anchor=west] (reg) at (0.3, -18.80) {%
-    {\ttfamily\scriptsize lib/get\_detection\_algorithm.m}\\[2pt]
-    {\scriptsize centralny rejestr detektorów}\\
-    {\scriptsize ({\ttfamily 'binary'} / {\ttfamily 'coherent'})}
-};
-\node[libbox, text width=6.5cm, minimum height=13.2mm, anchor=north west] (bstc) at (6.35, -17.18) {%
-    {\ttfamily\scriptsize lib/binary\_successive\_target\_cancellation.m}\\[1pt]
-    {\scriptsize próg CFAR + maskowanie elipsą \textit{null-to-null}}
-};
-\node[libbox, text width=6.5cm, minimum height=13.2mm, anchor=south west] (cstc) at (6.35, -20.42) {%
-    {\ttfamily\scriptsize lib/coherent\_successive\_target\_cancellation.m}\\[1pt]
-    {\scriptsize próg CFAR + Krok 4 (rezydua) + replika rank-1 / 2D-FFT}
-};
-\node[libbox, text width=3.15cm, minimum height=19.5mm, anchor=east] (pnfr) at (17.7, -18.80) {%
-    {\ttfamily\scriptsize lib/compute\_pnfr.m}\\[2pt]
-    {\scriptsize wyznaczenie kontrastu}\\
-    {\scriptsize PNFR wykrytych celów}
-};
-
-\draw[internalflow] (reg.east) -- ++(0.32, 0) |- (bstc.west)
-    node[edgelbl, pos=0.73, above=2.5pt, fill=blue!3] {{\ttfamily\scriptsize 'binary'}};
-\draw[internalflow] (reg.east) -- ++(0.32, 0) |- (cstc.west)
-    node[edgelbl, pos=0.73, below=2.5pt, fill=blue!3] {{\ttfamily\scriptsize 'coherent'}};
-\draw[internalflow] (bstc.east) -- ++(0.45, 0) |- ([yshift=2.2mm]pnfr.west);
-\draw[internalflow] (cstc.east) -- ++(0.45, 0) |- ([yshift=-2.2mm]pnfr.west);
-
-% =========================================================================
-% POLACZENIA MIEDZYETAPOWE (PRZEPLYW DANYCH)
-% =========================================================================
-% Warstwa sterujaca -> Etap 1
-\draw[dataflow] (3.50, -2.25) -- (3.50, -3.15)
-    node[edgelbl, midway, right=3pt] {parametry scenariusza ({\ttfamily standard}, {\ttfamily cbw}, {\ttfamily mcs}, {\ttfamily targets})};
+% Sterowanie -> Etap 1
+\draw[dataflow] (0.65, -2.00) -- (0.65, -3.70)
+    node[edgelbl, midway, right=2pt, align=left] {parametry\\scenariusza};
 
 % Etap 1 -> Etap 2
-\draw[dataflow] (7.0, -6.30) -- (9.45, -6.30)
-    node[edgelbl, midway, above=2.5pt] {{\ttfamily waveform}, {\ttfamily fs},\\ {\ttfamily params}, {\ttfamily cfg}};
-
-% Etap 1 -> Etap 3 (tor odniesienia Tx w ukladzie wspollokowanym)
-\draw[dataflow] (3.50, -9.55) -- (3.50, -10.55)
-    node[edgelbl, midway, right=3pt] {{\ttfamily waveform}, {\ttfamily fs}, {\ttfamily params} (sygnał odniesienia Tx)};
+\draw[dataflow] (s1.east) -- (s1.east -| s2.west)
+    node[edgelbl, midway, above=3pt] {{\ttfamily waveform}};
 
 % Etap 2 -> Etap 3 (tor odbiorczy Rx)
-\draw[dataflow] (13.725, -9.55) -- (13.725, -10.55)
-    node[edgelbl, midway, right=3pt] {{\ttfamily signal}, {\ttfamily fc}, ({\ttfamily intrinsic\_delay})};
+\draw[dataflow] (s2.east) -- (s2.east -| s3.west)
+    node[edgelbl, midway, above=3pt] {{\ttfamily signal}}
+    node[edgelbl, midway, below=3pt] {(tor Rx)};
+
+% Etap 1 -> Etap 3 (tor odniesienia Tx w ukladzie wspollokowanym)
+\draw[dataflow] (2.75, -3.70) -- (2.75, -2.78) -- (11.95, -2.78) -- (11.95, -3.70);
+\node[edgelbl] at (7.35, -2.78)
+    {{\ttfamily waveform}, {\ttfamily params} (tor odniesienia Tx -- układ współlokowany)};
 
 % Etap 3 -> Etap 4
-\draw[dataflow] (9.0, -15.55) -- (9.0, -16.45)
-    node[edgelbl, midway, right=3pt] {{\ttfamily radar\_data} ({\ttfamily CPer\_F}, {\ttfamily Per\_F}, {\ttfamily W}, {\ttfamily H\_*}, osie $R, v$)};
+\draw[dataflow] (s3.east) -- (s3.east -| s4.west)
+    node[edgelbl, midway, above=3pt] {{\ttfamily radar\_data}}
+    node[edgelbl, midway, below=3pt] {(osie $R, v$)};
 
-% Etap 4 -> Warstwa sterujaca (petla powrotna po prawej krawedzi)
-\draw[dataflow] (18.0, -18.80) -- (18.65, -18.80) -- (18.65, -1.125) -- (18.0, -1.125);
-\node[edgelbl, rotate=90, anchor=south] at (18.65, -9.96)
-    {{\ttfamily targets}, {\ttfamily CPer\_F}, {\ttfamily Per\_F}, {\ttfamily eta}, {\ttfamily pnfr}, {\ttfamily diag\_info}};
+% Etap 4 -> Sterowanie (wyniki)
+\draw[dataflow] (17.05, -3.70) -- (17.05, -2.00)
+    node[edgelbl, midway, left=2pt, align=right] {{\ttfamily targets},\\{\ttfamily pnfr}, {\ttfamily eta}};
+
+% =========================================================================
+% WARSTWA 3: PODZIAL IMPLEMENTACJI (lib/ vs pakiety MATLAB)
+% =========================================================================
+% Rzad lib/ [y: -6.75..-8.50]
+\node[libbox, text width=3.15cm, anchor=north] (l1) at (1.75, -6.75) {%
+    {\ttfamily\footnotesize\bfseries lib/}\\[3pt]
+    {\scriptsize konfiguracja PHY\\i~siatki OFDM}
+};
+\node[libbox, text width=3.15cm, anchor=north] (l2) at (6.85, -6.75) {%
+    {\ttfamily\footnotesize\bfseries lib/}\\[3pt]
+    {\scriptsize częstotliwość nośna,\\geometria i~RCS celów}
+};
+\node[libbox, text width=3.15cm, anchor=north] (l3) at (11.95, -6.75) {%
+    {\ttfamily\footnotesize\bfseries lib/}\\[3pt]
+    {\scriptsize demodulacja, ZF/MTI,\\luka DC, mapa $R$--$v$, osie}
+};
+\node[libbox, text width=3.15cm, anchor=north] (l4) at (17.05, -6.75) {%
+    {\ttfamily\footnotesize\bfseries lib/}\\[3pt]
+    {\scriptsize rejestr detektorów,\\Binary/Coherent STC, PNFR}
+};
+
+% Rzad pakietow MATLAB (Toolbox) [y: -8.95..-10.55]
+\node[tbbox, text width=3.15cm, anchor=north] (t1) at (1.75, -8.95) {%
+    \textbf{WLAN Toolbox}\\[2pt]
+    {\scriptsize synteza 802.11a/ax}
+};
+\node[tbbox, text width=3.15cm, anchor=north] (t2) at (6.85, -8.95) {%
+    \textbf{WLAN + Comm.}\\\textbf{Toolbox}\\[2pt]
+    {\scriptsize kanał TGax, szum AWGN}
+};
+\node[tbbox, text width=3.15cm, anchor=north] (t3) at (11.95, -8.95) {%
+    \textbf{Signal Proc. Toolbox}\\[2pt]
+    {\scriptsize wyłącznie okno 2D}
+};
+
+% Polaczenia pionowe etap -> lib/ -> toolbox
+\draw[impllink] (s1.south) -- (l1.north);
+\draw[impllink] (s2.south) -- (l2.north);
+\draw[impllink] (s3.south) -- (l3.north);
+\draw[impllink] (s4.south) -- (l4.north);
+
+\draw[impllink] (l1.south) -- (t1.north);
+\draw[impllink] (l2.south) -- (t2.north);
+\draw[impllink] (l3.south) -- (t3.north);
 
 % =========================================================================
 % LEGENDA
 % =========================================================================
-\draw[ctrlframe]  (0.35, -21.35) rectangle (0.95, -21.00);
-\node[anchor=west, font=\sffamily\scriptsize] at (1.08, -21.175) {Warstwa sterująca i~testowa};
+\draw[ctrlframe] (0.55, -11.45) rectangle (1.15, -11.10);
+\node[anchor=west, font=\sffamily\scriptsize] at (1.28, -11.275) {Warstwa sterująca i~testowa};
 
-\draw[stageframe] (6.10, -21.35) rectangle (6.70, -21.00);
-\node[anchor=west, font=\sffamily\scriptsize] at (6.83, -21.175) {Fasada potoku ({\ttfamily src/})};
+\draw[stageframe, minimum width=0pt, minimum height=0pt, inner sep=0pt] (6.25, -11.45) rectangle (6.85, -11.10);
+\node[anchor=west, font=\sffamily\scriptsize] at (6.98, -11.275) {Fasada potoku ({\ttfamily src/})};
 
-\draw[libbox, minimum height=0pt, inner sep=0pt] (10.25, -21.35) rectangle (10.85, -21.00);
-\node[anchor=west, font=\sffamily\scriptsize] at (10.98, -21.175) {Kod autorski DSP ({\ttfamily lib/})};
+\draw[libbox, minimum width=0pt, minimum height=0pt, inner sep=0pt] (10.45, -11.45) rectangle (11.05, -11.10);
+\node[anchor=west, font=\sffamily\scriptsize] at (11.18, -11.275) {Biblioteka DSP ({\ttfamily lib/})};
 
-\draw[tbbox, minimum height=0pt, inner sep=0pt] (14.80, -21.35) rectangle (15.40, -21.00);
-\node[anchor=west, font=\sffamily\scriptsize] at (15.53, -21.175) {Pakiet MATLAB (Toolbox)};
+\draw[tbbox, minimum width=0pt, minimum height=0pt, inner sep=0pt] (15.05, -11.45) rectangle (15.65, -11.10);
+\node[anchor=west, font=\sffamily\scriptsize] at (15.78, -11.275) {Pakiet MATLAB (Toolbox)};
 
 \end{tikzpicture}%
 }
-\caption{Schemat blokowy architektury oprogramowania symulatora radaru pasywnego IEEE~802.11 oraz przepływu danych między modułami autorskimi i~pakietami narzędziowymi MATLAB.}
+\caption{Schemat blokowy architektury oprogramowania symulatora radaru pasywnego IEEE~802.11 oraz przepływu danych między warstwami kodu i~pakietami narzędziowymi MATLAB.}
 \label{fig:software_architecture}
 \end{figure}
