@@ -95,7 +95,7 @@ for m = 1:numel(models)
     clim(ax_l, c_lims);
     xlim(ax_l, v_lim);
     ylim(ax_l, [0, 25]);
-    ylabel(ax_l, 'Odległość bistatyczna [m]', 'FontSize', 10, 'Interpreter', 'none');
+    ylabel(ax_l, 'Odległość [m]', 'FontSize', 10, 'Interpreter', 'none');
     if m == 3
         xlabel(ax_l, 'Prędkość radialna [m/s]', 'FontSize', 10, 'Interpreter', 'none');
     end

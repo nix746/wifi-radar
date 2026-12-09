@@ -94,7 +94,7 @@ ylim([-55, 35]);
 
 title('Wpływ szerokości pasma na rozdzielczość odległościową', ...
     'FontSize', 12, 'FontWeight', 'bold', 'Interpreter', 'none');
-xlabel('Odległość bistatyczna [m]', 'FontSize', 11, 'Interpreter', 'none');
+xlabel('Odległość [m]', 'FontSize', 11, 'Interpreter', 'none');
 ylabel('Moc periodogramu [dB]', 'FontSize', 11, 'Interpreter', 'none');
 
 leg = legend('Location', 'northeast', 'FontSize', 10, 'Interpreter', 'none');

@@ -264,7 +264,7 @@ if show_cbar
 end
 title(ax, panel_title, 'FontSize', 11, 'FontWeight', 'bold', 'Interpreter', 'none');
 xlabel(ax, 'Prędkość radialna [m/s]', 'Interpreter', 'none');
-ylabel(ax, 'Odległość bistatyczna [m]', 'Interpreter', 'none');
+ylabel(ax, 'Odległość [m]', 'Interpreter', 'none');
 grid(ax, 'on');
 box(ax, 'on');
 end

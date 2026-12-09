@@ -1,7 +1,7 @@
 function fig = gen_fig_3_1_channel_matrix_h(show_figure, save_png)
 % GEN_FIG_3_1_CHANNEL_MATRIX_H
 % Experiment IMPL-1: Channel transfer matrix H(k,l) in the time-frequency domain.
-% Figure 3.1 for Chapter 3 of the thesis (IEEE 802.11ax, CBW80, TGax Model-C):
+% Figure 3.1 for Chapter 3 of the thesis (IEEE 802.11ax, CBW40, MCS 5, TGax Model-C):
 %   (a) Direct channel estimate before static echo removal (DPI crosstalk and multipath fading)
 %   (b) Transfer matrix after static echo removal (slow-time mean subtraction)
 %
@@ -11,7 +11,7 @@ if nargin < 1 || isempty(show_figure), show_figure = true; end
 if nargin < 2 || isempty(save_png),    save_png    = true; end
 
 fprintf('=================================================================\n');
-fprintf('  Generating Fig. 3.1: Channel matrix H (802.11ax, CBW80)\n');
+fprintf('  Generating Fig. 3.1: Channel matrix H (802.11ax, CBW40, MCS 5)\n');
 fprintf('=================================================================\n');
 
 % 1. Initialize paths and deterministic seed
@@ -21,16 +21,17 @@ init_paths();
 rng(42);
 
 wifi_standard = '802.11ax';
-cbw           = 'CBW80';
+cbw           = 'CBW40';
+mcs           = 5;
 channel_model = 'Model-C';
 
 % 2. Run transmitter, TGax channel, and receiver pipeline
-[waveform, fs, params, cfg] = step1_transmitter(wifi_standard, cbw, 0);
+[waveform, fs, params, cfg] = step1_transmitter(wifi_standard, cbw, mcs);
 
 rng(23); % Deterministic seed for reproducible TGax Model-C channel realization
 targets = [ ...
-    struct('range_m', 7.5,  'velocity_mps', -4.0,  'type', 'human'), ...
-    struct('range_m', 18.0, 'velocity_mps', +14.0, 'type', 'car') ...
+    struct('range_m', 16.0, 'velocity_mps', -4.0,  'type', 'human'), ...
+    struct('range_m', 12.0, 'velocity_mps', +14.0, 'type', 'car') ...
     ];
 [rx_signal, fc, intrinsic_delay] = step2_channel(waveform, fs, channel_model, cfg, targets);
 
@@ -51,16 +52,16 @@ fprintf('  Total power after static removal:  %+.2f dB (drop of %.2f dB)\n', tot
 k_range   = (-Nfft/2) : (Nfft/2 - 1);
 H_raw_dB  = 20 * log10(abs(H_raw) + 1e-9);
 H_proc_dB = 20 * log10(abs(H_proc) + 1e-9);
-c_lims    = [-40, 8];
+c_lims    = [-42, 10];
 
 fprintf('  H_raw_dB [median, max]:  [%.1f, %.1f] dB\n', median(H_raw_dB(:)), max(H_raw_dB(:)));
 fprintf('  H_proc_dB [median, max]: [%.1f, %.1f] dB\n', median(H_proc_dB(:)), max(H_proc_dB(:)));
 
 % 4. Two-panel plot with unified color scale
-fig = figure('Name', 'Figure 3.1 - Channel Transfer Matrix H(k,l) (CBW80)', ...
+fig = figure('Name', 'Figure 3.1 - Channel Transfer Matrix H(k,l) (CBW40, MCS 5)', ...
     'Color', 'white', 'Position', [100, 100, 1240, 540], 'Visible', 'off');
 tl = tiledlayout(fig, 1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-title(tl, 'Macierz transmitancji H(k,l) w dziedzinie czas-częstotliwość (802.11ax, CBW80)', ...
+title(tl, 'Macierz transmitancji H(k,l) w dziedzinie czas-częstotliwość (802.11ax, CBW40, MCS 5)', ...
     'FontSize', 14, 'FontWeight', 'bold', 'Interpreter', 'none');
 
 sym_axis = 1:n_symbols;
