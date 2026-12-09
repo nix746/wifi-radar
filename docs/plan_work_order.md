@@ -245,7 +245,7 @@ flowchart TD
 - [ ] 1. Podrozdział 3.1: Środowisko symulacyjne MATLAB i wykorzystane pakiety narzędziowe (WLAN Toolbox, Communications Toolbox, Signal Processing Toolbox dla `blackmanharris`, wkład własny bez Radar Toolboxa, `tab:toolboxes_vs_custom`).
 - [ ] 2. Podrozdział 3.2: Ogólna architektura oprogramowania i przepływ danych (schemat blokowy zależności TikZ **Rys. 3.1**, `src/` vs `lib/`, zasada DRY, tabela `tab:software_modules`, układ współlokowany z dwiema odizolowanymi antenami Tx/Rx).
 - [ ] 3. Podrozdział 3.3: Implementacja nadajnika sygnału IEEE 802.11 (`step1_transmitter.m`, `get_wifi_params.m` — zwięźle, akcent na konfigurację i skalowanie czasu ramki).
-- [ ] 4. Podrozdział 3.4: Implementacja modelu kanału propagacyjnego i celów ruchomych (`step2_channel.m`, `configure_targets.m`, `get_carrier_frequency.m`, TGax A/B/C/E, opóźnienia ułamkowe, zakotwiczenie szumu `awgn` do `clutter_signal` oraz **jawne doprecyzowanie braku ray-tracingu 3D i modelu SIC jako świadomego uproszczenia**).
+- [ ] 4. Podrozdział 3.4: Implementacja modelu kanału propagacyjnego i celów ruchomych (`step2_channel.m`, `configure_targets.m`, `get_carrier_frequency.m`, TGax A/B/C/E, opóźnienia ułamkowe, zakotwiczenie szumu `awgn` do `clutter_signal` oraz **jawne doprecyzowanie braku ray-tracingu 3D, modelu SIC i przyjęcia deterministycznego dwunachyleniowego tłumienia ścieżki TGax bez losowego *shadow fadingu* jako świadomego uproszczenia**).
 - [ ] 5. Podrozdział 3.5: Implementacja odbiornika radarowego (podrozdziały `3.5.1` synchronizacja *leading-edge* + `demodulate.m`; `3.5.2` `estimate_channel.m` + `interpolate_dc_nulls.m` z **Rys. 3.2**; `3.5.3` `compute_range_doppler_map.m` + `calculate_physical_axes.m` z **Rys. 3.3–3.4**; `3.5.4` `step4_interpreter.m`, `get_detection_algorithm.m`, Binary/Coherent STC, `compute_pnfr.m`, testy `verify_regression.m` oraz odesłanie do Dodatku A), z odniesieniami do Rozdziałów 1 i 2.
 
 ---
@@ -271,8 +271,9 @@ flowchart TD
 ---
 
 ### Krok 13: Domknięcie i weryfikacja końcowa
-- [ ] 1. Wstęp (`05_introduction.tex`, nienumerowany) i Wnioski końcowe (`50_conclusion.tex`, nienumerowane — w tym ograniczenia uproszczenia braku ray-tracingu 3D i fizycznego toru SIC).
-- [ ] 2. Dodatki (`60_appendices.tex` — wybrane listingi kodu MATLAB i instrukcja uruchomienia).
-- [ ] 3. Program pracy (`03_MasterThesisOutline.tex`).
-- [ ] 4. Synchronizacja bibliografii Zotero -> `thesis/bibliography.bib` i usunięcie `\nocite{*}`.
-- [ ] 5. Pełna kompilacja `pdflatex` + `bibtex` (`thesis/main.pdf`) bez ostrzeżeń.
+- [ ] 1. Wstęp (`05_introduction.tex`, nienumerowany — cel, motywacja, zakres badań symulacyjnych i układ pracy).
+- [ ] 2. Wnioski końcowe (`50_conclusion.tex`, nienumerowane — podsumowanie wyników oraz zwięzła ocena skutków praktycznych uproszczeń z podrozdziału 3.4: brak ray-tracingu 3D, fizycznego toru SIC i losowego *shadow fadingu* w strefie NLOS, wraz z kierunkami dalszych prac).
+- [ ] 3. Dodatki (`60_appendices.tex` — wybrane listingi kodu MATLAB i instrukcja uruchomienia).
+- [ ] 4. Program pracy (`03_MasterThesisOutline.tex`).
+- [ ] 5. Synchronizacja bibliografii Zotero -> `thesis/bibliography.bib` i usunięcie `\nocite{*}`.
+- [ ] 6. Pełna kompilacja `pdflatex` + `bibtex` (`thesis/main.pdf`) bez ostrzeżeń.
