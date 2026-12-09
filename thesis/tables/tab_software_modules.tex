@@ -14,7 +14,7 @@
         \hline
         \texttt{step2\_\allowbreak channel.m} & Kanał TGax (DPI i~echa stałe), synteza ech celów ruchomych, szum termiczny wg budżetu mocy & \texttt{waveform}, \texttt{fs}, \texttt{model}, \texttt{cfg}, \texttt{targets}, \texttt{p\_rx\_dBm}, \texttt{nf\_dB} $\rightarrow$ \texttt{signal}, \texttt{fc}, \texttt{intrinsic\_delay} & \ref{subsec:pbr_fundamentals} \\
         \hline
-        \texttt{step3\_\allowbreak receiver.m} & Wyzwalanie ramki, demodulacja, estymacja i~kondycjonowanie transmitancji, mapa odległość--prędkość & \texttt{signal}, \texttt{waveform}, \texttt{fs}, \texttt{fc}, \texttt{params}, \texttt{k\_pri}, \texttt{sync\_idx} $\rightarrow$ \texttt{radar\_data} & \ref{subsec:ofdm_modulation}, \ref{subsec:channel_estimation}--\ref{subsec:range_doppler_map} \\
+        \texttt{step3\_\allowbreak receiver.m} & Synchronizacja czasowa ramki, demodulacja, estymacja i~kondycjonowanie transmitancji, mapa odległość--prędkość & \texttt{signal}, \texttt{waveform}, \texttt{fs}, \texttt{fc}, \texttt{params}, \texttt{k\_pri}, \texttt{sync\_idx} $\rightarrow$ \texttt{radar\_data} & \ref{subsec:ofdm_modulation}, \ref{subsec:channel_estimation}--\ref{subsec:range_doppler_map} \\
         \hline
         \texttt{step4\_\allowbreak interpreter.m} & Wybór detektora, progowanie CFAR, ekstrakcja celów, metryka PNFR & \texttt{radar\_data}, \texttt{p\_FA}, \texttt{stc\_method} $\rightarrow$ \texttt{targets}, \texttt{CPer\_F}, \texttt{Per\_F}, \texttt{eta}, \texttt{pnfr}, \texttt{diag\_info} & \ref{subsec:target_detection_extraction} \\
         \hline
