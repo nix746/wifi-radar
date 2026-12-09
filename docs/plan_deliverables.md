@@ -100,7 +100,7 @@ W badaniach uwzględnia się fundamentalne zależności sprzężone parametrów 
 2. **Długość symbolu OFDM $T_{\mathrm{sym}}$ (802.11a vs ax)**: 4-krotnie dłuższy symbol w ax ($13{,}6\ \mu\text{s}$ vs $4{,}0\ \mu\text{s}$) zwiększa odporność na wielodrogowość, lecz 4-krotnie obniża prędkość jednoznaczną $v_{\mathrm{unamb}}$ ($\pm 16{,}7\ \text{m/s}$ w ax vs $\pm 56{,}8\ \text{m/s}$ w a).
 3. **Brama anomalii prędkości**: W scenariuszach wnętrzowych/biurowych wykrycia o $|v| > 100\ \text{km/h}$ ($27{,}78\ \text{m/s}$) traktowane są jako niefizyczne anomalie i odrzucane.
 4. **Rząd modulacji MCS i zjawisko Noise Enhancement**: Wyższe rzędy modulacji (16-QAM, 64-QAM, 1024-QAM) niosą zmienną energię symboli. Dzielenie przez małe wartości w Zero-Forcing podbija wariancję tła szumowego ($\zeta_{\text{ZF}} = \text{mean}(1/|\tilde{X}|^2) > 0\ \text{dB}$), co obniża kontrast celu (PNFR).
-5. **Clutter wielodrogowy i filtr MTI**: Zgodnie z równaniem bistatycznym bezpośredni przesłuch DPI oraz odbicia stacjonarne są silniejsze od echa ruchomego celu o $30\text{--}50\ \text{dB}$; filtr MTI w czasie wolnym wycina składową stałą ($f_D = 0$).
+5. **Clutter wielodrogowy i filtr MTI**: Zgodnie z równaniem radiolokacji bezpośredni przesłuch DPI oraz odbicia stacjonarne są silniejsze od echa ruchomego celu o $30\text{--}50\ \text{dB}$; filtr MTI w czasie wolnym wycina składową stałą ($f_D = 0$).
 6. **Luka DC**: Zerowanie podnośnych stałoprądowych wokół częstotliwości środkowej wywołuje oscylacje sinc wzdłuż osi odległości; interpolacja liniowa likwiduje ten wyciek widmowy.
 
 ### 4.3. Reprezentatywna triada modeli kanału TGax
@@ -216,7 +216,7 @@ Poniższe reguły są bezwzględnie wiążące podczas pisania i redagowania tek
    - Wykresy w pracy dyplomowej są wizualizacją zjawisk fizycznych i wyników przetwarzania sygnałów, a nie miejscem na notatki.
    - **Bezwzględny zakaz umieszczania na wykresach bloków tekstu**, ramek opisowych (`annotation('textbox')`) czy wielolinijkowych komentarzy.
    - **Krótkie, techniczne tytuły podpaneli**: zwięzłe etykiety wariantów (np. `title('a) Przed MTI')`, `title('b) Po MTI')`, `title('a) Standard 802.11a')`, `title('b) Standard 802.11ax')`).
-   - Podpisy osi i etykiety paska kolorów: krótkie i precyzyjne z jednostką w nawiasie kwadratowym (np. `Numer symbolu OFDM (czas wolny)`, `Indeks podnośnej k (częstotliwość)`, `Moc transmitancji [dB]`, `Prędkość radialna [m/s]`, `Odległość bistatyczna [m]`).
+   - Podpisy osi i etykiety paska kolorów: krótkie i precyzyjne z jednostką w nawiasie kwadratowym (np. `Numer symbolu OFDM (czas wolny)`, `Indeks podnośnej k (częstotliwość)`, `Moc transmitancji [dB]`, `Prędkość radialna [m/s]`, `Odległość [m]`).
    - **Wszelkie objaśnienia, dyskusje, parametry scenariusza i interpretacje wyników należą do tekstu rozdziału w LaTeX oraz podpisu pod rysunkiem (`\caption{...}`)**, a nie do grafiki!
 4. **100% język polski**: Tytuły, podpisy osi wraz z jednostkami w nawiasach kwadratowych `[...]`, etykiety pasków barwnych (`colorbar`) i legendy muszą być całkowicie w języku polskim.
 5. **Eksport w wysokiej rozdzielczości**: Grafiki zapisywane wyłącznie funkcją `exportgraphics(fig, out_file, 'Resolution', 300)`.
