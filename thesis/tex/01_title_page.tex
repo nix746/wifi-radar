@@ -17,36 +17,47 @@
     \newcommand{\reviewer}{#1}
 }
 
+\newcommand{\setInstitute}[1]{
+    \newcommand{\institute}{#1}
+}
+
+\newcommand{\setTitleEn}[1]{
+    \newcommand{\titleEn}{#1}
+}
+
 \makeatletter
 \renewcommand{\maketitle}{\begin{titlepage}
-        \includegraphics[height=37.5mm]{img/agh_nzw_a_pl_1w_wbr_cmyk}\\
-        \rule{30mm}{0pt}
-        {\large \textsf{\department}}\\
-        \rule{\textwidth}{3pt}\\
-        \rule[2ex]
-        {\textwidth}{1pt}\\
-        \vspace{7ex}
-        \begin{center}
-            {\LARGE \bf \textsf{Praca inżynierska}}\\
-            \vspace{13ex}
-            % --------------------------- IMIE I~NAZWISKO -------------------------------
-            {\bf \Large \textsf{\@author}}\\
-            \vspace{3ex}
-            {\sf\small kierunek studiów:} {\bf\small \textsf{\faculty}}\\
-            \vspace{1.5ex}
-            \ifx\major\undefined\else\ifx\major\empty\else
-                {\sf\small specjalność:} {\bf\small \textsf{\major}}\\
-                \vspace{1.5ex}
+    \fontencoding{T1}\sffamily
+    \begin{center}
+        \includegraphics[trim=0 0 258bp 0, clip, height=5.2cm]{img/agh_nzw_a_pl_1w_wbr_cmyk}\\[1.2ex]
+        \includegraphics[trim=68bp 0 0 90bp, clip, width=0.92\textwidth]{img/agh_nzw_a_pl_1w_wbr_cmyk}\\[0.8ex]
+        {\normalsize\bfseries\MakeUppercase{\department}}\\[2ex]
+        \ifx\institute\undefined\else\ifx\institute\empty\else
+            {\normalsize INSTYTUT \textit{\institute}}\\
+        \fi\fi
+        \vspace{5ex}
+        {\LARGE Projekt dyplomowy}\\
+        \vspace{5ex}
+        {\Large\itshape
+            \@title
+            \ifx\titleEn\undefined\else\ifx\titleEn\empty\else
+                \\[1.5ex]
+                \titleEn
             \fi\fi
-            \vspace{8ex}
-            %% ------------------------ TYTUL PRACY --------------------------------------
-            {\bf \huge \textsf{\@title}}\\
-            \vspace{14ex}
-            %% ------------------------ OPIEKUN PRACY ------------------------------------
-            {\Large Opiekun: \bf \textsf{\supervisor}}\\
-            \vspace{22ex}
-            {\large \bf \textsf{Kraków, \@date}}
-        \end{center}
-    \end{titlepage}%
+        }
+    \end{center}
+    \vfill
+    \noindent
+    \begin{tabular}{@{}p{4.8cm}p{\dimexpr\textwidth-4.8cm\relax}@{}}
+        Autor: & \textit{\@author} \\
+        Kierunek studiów: & \textit{\faculty} \\
+        Opiekun pracy: & \textit{\supervisor} \\
+    \end{tabular}
+    \vspace{5ex}
+    \begin{center}
+        {\normalsize Kraków, \@date}
+    \end{center}
+    \vspace*{2.5cm}
+\end{titlepage}%
 }
 \makeatother
