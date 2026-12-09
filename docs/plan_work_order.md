@@ -139,7 +139,7 @@ flowchart TD
   - Wyeliminowanie przesłuchu bezpośredniego DPI przez MTI, tłumienie listków bocznych przez okno 2D Blackmana–Harrisa oraz ekstrakcja obu celów przez Coherent STC ($p_{\text{FA}} = 10^{-3}$, 17 iteracji, 12 odrzuconych rezyduów; $\text{PNFR}_1 = 52{,}6\ \text{dB}$, $\text{PNFR}_2 = 41{,}2\ \text{dB}$).
 - [x] 4. **Weryfikacja czytelności i estetyki (wzorzec z commita `dd69b70`)**:
   - Nadrzędny tytuł główny `sgtitle(..., 'Interpreter', 'none')`, krótkie techniczne tytuły podpaneli `a) ...`–`d) ...`,
-  - Osie: „Prędkość radialna [m/s]”, „Odległość bistatyczna [m]”, pasek kolorów: „Moc znormalizowana [dB]”, 100% język polski, `exportgraphics` 300 DPI.
+  - Osie: „Prędkość radialna [m/s]”, „Odległość [m]”, pasek kolorów: „Moc znormalizowana [dB]”, 100% język polski, `exportgraphics` 300 DPI.
 - [x] 5. **Prezentacja i zatwierdzenie przez Użytkownika**.
 
 ---
@@ -158,7 +158,7 @@ flowchart TD
 - [x] 4. **Weryfikacja czytelności i estetyki (wzorzec z commita `dd69b70`)**:
   - **Tytuł główny**: `title('Wpływ szerokości pasma na rozdzielczość odległościową', 'FontSize', 12, 'FontWeight', 'bold', 'Interpreter', 'none')`,
   - **Minimalizm tekstu**: Brak rozwlekłych komentarzy i ramek tekstowych na wykresie.
-  - Oś X: „Odległość bistatyczna [m]”, oś Y: „Moc znormalizowana [dB]”, zróżnicowane kolory, `box on`, 100% język polski, `exportgraphics` 300 DPI.
+  - Oś X: „Odległość [m]”, oś Y: „Moc znormalizowana [dB]”, zróżnicowane kolory, `box on`, 100% język polski, `exportgraphics` 300 DPI.
 - [x] 5. **Prezentacja i zatwierdzenie przez Użytkownika**.
 
 ---
@@ -204,7 +204,7 @@ flowchart TD
   - Stłumienie składowej stacjonarnej ($v = 0\ \text{m/s}$) przy $R = 10{,}0\ \text{m}$ o $7{,}8\ \text{dB}$ w `Model-C` oraz $40{,}5\ \text{dB}$ w `Model-E`,
   - Odsłonięcie celu spod clutteru: wzrost SCR z $-9{,}8\ \text{dB}$ do $+3{,}4\ \text{dB}$ (`Model-C`) oraz z $-4{,}0\ \text{dB}$ do $+1{,}3\ \text{dB}$ (`Model-E`).
 - [x] 4. **Weryfikacja czytelności i estetyki**:
-  - Siatka 3x2, oś X: „Prędkość radialna [m/s]”, oś Y: „Odległość bistatyczna [m]”, wspólny colorbar po prawej stronie, znaczniki celu, `exportgraphics` 300 DPI.
+  - Siatka 3x2, oś X: „Prędkość radialna [m/s]”, oś Y: „Odległość [m]”, wspólny colorbar po prawej stronie, znaczniki celu, `exportgraphics` 300 DPI.
 - [x] 5. **Prezentacja i zatwierdzenie przez Użytkownika**.
 
 ---
