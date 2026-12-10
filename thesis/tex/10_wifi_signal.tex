@@ -4,11 +4,11 @@
 
 % ------------------------------------------------------------------------
 % Rozdział 1: Sygnał 802.11
-% 1.1 Warstwa fizyczna standardu IEEE 802.11 (ewolucja standardów, formaty ramek Non-HT i HE-SU)
-% 1.2 Model matematyczny sygnału OFDM (podnośne, prefiks cykliczny CP, parametry symbolu)
+% 1.1 Warstwa fizyczna IEEE 802.11 (ewolucja standardów, formaty ramek Non-HT i HE-SU)
+% 1.2 Model sygnału OFDM (podnośne, prefiks cykliczny CP, parametry symbolu)
 % ------------------------------------------------------------------------
 
-\subsection{Warstwa fizyczna standardu IEEE 802.11}
+\subsection{Warstwa fizyczna IEEE 802.11}
 \label{subsec:wifi_signal}
 
 Sieci WLAN zgodne z~rodziną standardów IEEE 802.11 pracują w~nielicencjonowanych pasmach 2,4, 5 i~6~GHz, a~ich punkty dostępowe są rozmieszczone gęsto w~budynkach i~przestrzeni miejskiej. Z~punktu widzenia radaru pasywnego jest to szerokopasmowy iluminator okazjonalny o~małej mocy, przydatny przede wszystkim w~scenariuszach krótkozasięgowych \cite{colone2014,sorbianWykorzystanieSieciWifi2025}. W~pracy rozważono dwie warstwy fizyczne: Non-HT standardu IEEE 802.11a \cite{1999} oraz HE-SU standardu IEEE 802.11ax \cite{2021}. Obie wykorzystują modulację OFDM (podrozdział~\ref{subsec:ofdm_modulation}), lecz różnią się parametrami siatki czas--częstotliwość, zestawionymi w~tabeli~\ref{tab:wifi_params}. Pominięto warstwę MAC, kodowanie kanałowe i~przeplot, ponieważ odbiornik radarowy operuje bezpośrednio na symbolach konstelacji przypisanych do podnośnych.
@@ -35,13 +35,13 @@ Rozkład podnośnych w~paśmie na przykładzie kanału 20~MHz przedstawiono na r
 
 Alokacja podnośnych przenosi się bezpośrednio na właściwości wyznaczanej mapy odległość--prędkość:
 \begin{itemize}
-    \item Pasma ochronne ograniczają efektywnie zajęte pasmo (w~kanale 20~MHz do ok.~16,6~MHz w~802.11a oraz 19,1~MHz w~802.11ax), co determinuje rozdzielczość odległościową (podrozdział~\ref{subsec:pbr_fundamentals}).
+    \item Pasma ochronne ograniczają efektywnie zajęte pasmo (w~kanale 20~MHz do ok.~16,6~MHz w~802.11a oraz 19,1~MHz w~802.11ax), co determinuje rozdzielczość odległościową (podrozdział~\ref{subsec:sim_bandwidth_resolution}).
     \item Wyzerowane podnośne DC tworzą nieciągłość (dziurę) wewnątrz widma, co po transformacji Fouriera podnosi tło listków bocznych w~osi odległości \cite{braun2014}. Zjawisko to kompensuje się za pomocą wielopunktowej interpolacji liniowej brakujących podnośnych na podstawie sąsiednich podnośnych aktywnych (podrozdział~\ref{subsec:clutter_filtering}).
     \item Zmienna amplituda punktów konstelacji QAM w~polu danych powoduje wzmocnienie szumu estymaty kanału przy dzieleniu odebranych podnośnych przez podnośne wzorcowe, co szczegółowo przeanalizowano w~podrozdziale~\ref{subsec:channel_estimation} i~zbadano w~podrozdziale~\ref{subsec:sim_mcs_noise_enhancement}.
-    \item Czterokrotnie mniejszy odstęp podnośnych w~802.11ax wydłuża czas trwania symbolu z~4,0 do 13,6~$\mu$s. Zwiększa to zasięg jednoznaczny, lecz proporcjonalnie obniża maksymalną jednoznaczną prędkość radaru (podrozdział~\ref{subsec:pbr_fundamentals}).
+    \item Czterokrotnie mniejszy odstęp podnośnych w~802.11ax wydłuża czas trwania symbolu z~4,0 do 13,6~$\mu$s. Zwiększa to zasięg jednoznaczny, lecz proporcjonalnie obniża maksymalną jednoznaczną prędkość radaru (podrozdział~\ref{subsec:sim_doppler_aliasing}).
 \end{itemize}
 
-\subsection{Model matematyczny sygnału OFDM}
+\subsection{Model sygnału OFDM}
 \label{subsec:ofdm_modulation}
 
 W~modulacji OFDM strumień danych dzieli się na wiele równoległych podstrumieni i~wysyła jednocześnie na gęsto rozmieszczonych podnośnych. Aby sąsiednie podnośne nie zakłócały się nawzajem, ich odstęp częstotliwościowy musi być odwrotnością czasu trwania części użytecznej symbolu: $\Delta f = 1/T_u$. Ponieważ każdy symbol w~czasie użytecznym jest ograniczony oknem prostokątnym o~długości $T_u$, widmo pojedynczej podnośnej o~częstotliwości środkowej $k\Delta f$ ma kształt przesuniętej funkcji interpolującej $\mathrm{sinc}((f - k\Delta f)T_u)$. Miejsca zerowe tej funkcji przypadają w~odstępach będących wielokrotnościami $1/T_u = \Delta f$, a~więc dokładnie na częstotliwościach środkowych wszystkich pozostałych podnośnych \cite{zielinski2007}. W~rezultacie podnośne pozostają wzajemnie ortogonalne i~nie wnoszą do siebie zakłóceń (ang. \textit{Inter-Carrier Interference}, ICI).

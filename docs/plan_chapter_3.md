@@ -11,15 +11,15 @@ Dokument stanowi kompletny, śledzony plan pisania **Rozdziału 3** pracy dyplom
 
 | Podrozdział | Tytuł docelowy | Limit stron | Rysunki / Tabele / Listingi | Status redakcji | Status weryfikacji |
 | :---: | :--- | :---: | :--- | :---: | :---: |
-| **3.1** | Środowisko symulacyjne MATLAB i wykorzystane pakiety narzędziowe | 1,2–1,5 str. | 1 tab. ([`tab_toolboxes_vs_custom.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_toolboxes_vs_custom.tex)), 0 rys., 0 list. | [x] Napisano | [x] Skorygowano (`sync_idx`) |
-| **3.2** | Ogólna architektura oprogramowania i przepływ danych | 1,5 str. | **Rys. 3.1** ([`fig_software_architecture.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tex/fig_software_architecture.tex)), 1 tab. ([`tab_software_modules.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_software_modules.tex) — zwarty Wariant T1), 0 list. | [x] Napisano | [x] Zweryfikowano |
-| **3.3** | Implementacja nadajnika sygnału IEEE 802.11 | 0,8–1,0 str. | 0 rys., 0 tab., **0 list.** *(pominięty celowo)* | [x] Napisano | [ ] Do weryfikacji |
-| **3.4** | Implementacja modelu kanału propagacyjnego i celów ruchomych | 1,8–2,0 str. | 0 rys., 1 tab. ([`tab_channel_tgax_rcs.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_channel_tgax_rcs.tex)), **3 mikrolistingi** (`02_channel/01`–`03`) | [x] Napisano | [ ] Do weryfikacji |
-| **3.5** | Implementacja przetwarzania sygnału w odbiorniku *(wprowadzenie + 3.5.1–3.5.3)* | **3,0–3,8 str.** | **2 rys.** (`rys_3_1_macierz_transmitancji_h.png`, `rys_3_2_mapa_range_doppler.png`), 0 tab., **6 mikrolistingów** (`03_receiver/01`–`06`) | [x] Napisano | [x] Zweryfikowano |
-| *3.5.1* | *Synchronizacja czasowa i demodulacja OFDM* | 0,8–1,0 str. | 0 rys., **1 mikrolisting** (`03_receiver/01`) | [x] Napisano | [x] Zweryfikowano |
-| *3.5.2* | *Estymacja odpowiedzi kanału, tłumienie ech stałych i interpolacja luki DC* | 1,3–1,5 str. | **Rys. 3.2** (`rys_3_1_macierz_transmitancji_h.png`), **2 mikrolistingi** (`03_receiver/02`–`03`) | [x] Napisano | [x] Zweryfikowano |
-| *3.5.3* | *Wyznaczanie mapy odległość–prędkość i kalibracja osi fizycznych* | 1,2–1,4 str. | **Rys. 3.3** (`rys_3_2_mapa_range_doppler.png`), **3 mikrolistingi** (`03_receiver/04`–`06`) | [x] Napisano | [x] Zweryfikowano |
-| **3.6** | Implementacja detekcji progowej, ekstrakcji celów i oceny kontrastu | **1,5–1,8 str.** | **Rys. 3.4** (`rys_3_4_demo_ekstrakcja_celow.png`), 0 tab., **3 mikrolistingi** (`03_receiver/07`–`09`) | [x] Napisano | [x] Zweryfikowano |
+| **3.1** | Środowisko i narzędzia MATLAB | 1,2–1,5 str. | 1 tab. ([`tab_toolboxes_vs_custom.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_toolboxes_vs_custom.tex)), 0 rys., 0 list. | [x] Napisano | [x] Skorygowano (`sync_idx`) |
+| **3.2** | Architektura oprogramowania | 1,5 str. | **Rys. 3.1** ([`fig_software_architecture.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tex/fig_software_architecture.tex)), 1 tab. ([`tab_software_modules.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_software_modules.tex) — zwarty Wariant T1), 0 list. | [x] Napisano | [x] Zweryfikowano |
+| **3.3** | Nadajnik sygnału IEEE 802.11 | 0,8–1,0 str. | 0 rys., 0 tab., **0 list.** *(pominięty celowo)* | [x] Napisano | [ ] Do weryfikacji |
+| **3.4** | Model kanału i celów ruchomych | 1,8–2,0 str. | 0 rys., 1 tab. ([`tab_channel_tgax_rcs.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_channel_tgax_rcs.tex)), **3 mikrolistingi** (`02_channel/01`–`03`) | [x] Napisano | [ ] Do weryfikacji |
+| **3.5** | Przetwarzanie sygnału w odbiorniku *(wprowadzenie + 3.5.1–3.5.3)* | **3,0–3,8 str.** | **2 rys.** (`rys_3_1_macierz_transmitancji_h.png`, `rys_3_2_mapa_range_doppler.png`), 0 tab., **6 mikrolistingów** (`03_receiver/01`–`06`) | [x] Napisano | [x] Zweryfikowano |
+| *3.5.1* | *Synchronizacja i demodulacja OFDM* | 0,8–1,0 str. | 0 rys., **1 mikrolisting** (`03_receiver/01`) | [x] Napisano | [x] Zweryfikowano |
+| *3.5.2* | *Estymacja kanału, MTI i luka DC* | 1,3–1,5 str. | **Rys. 3.2** (`rys_3_1_macierz_transmitancji_h.png`), **2 mikrolistingi** (`03_receiver/02`–`03`) | [x] Napisano | [x] Zweryfikowano |
+| *3.5.3* | *Mapa odległość–prędkość i kalibracja osi* | 1,2–1,4 str. | **Rys. 3.3** (`rys_3_2_mapa_range_doppler.png`), **3 mikrolistingi** (`03_receiver/04`–`06`) | [x] Napisano | [x] Zweryfikowano |
+| **3.6** | Detekcja i ekstrakcja celów | **1,5–1,8 str.** | **Rys. 3.4** (`rys_3_4_demo_ekstrakcja_celow.png`), 0 tab., **3 mikrolistingi** (`03_receiver/07`–`09`) | [x] Napisano | [x] Zweryfikowano |
 | **SUMA** | **Rozdział 3 (całość)** | **10,0–12,0 str.** | **4 rys., 3 tab., 12 mikrolistingów (0 + 3 + 9)** | **Postęp: 6/6** | **Do weryfikacji: 3.3–3.4** |
 
 ---
@@ -134,28 +134,28 @@ Rysunki **3.2–3.4** dotyczą jednolitego scenariusza referencyjnego (**802.11a
 
 ## 4. Szczegółowy Plan Redakcji Podrozdziałów (Krok po Kroku)
 
-### Podrozdział 3.1: Środowisko symulacyjne MATLAB i wykorzystane pakiety narzędziowe *(napisano, zweryfikowano)*
+### Podrozdział 3.1: Środowisko i narzędzia MATLAB *(napisano, zweryfikowano)*
 - **Docelowa objętość:** 1,2–1,5 strony.
 - **Obiekty:** 1 tabela (`tab:toolboxes_vs_custom` w [`thesis/tables/tab_toolboxes_vs_custom.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_toolboxes_vs_custom.tex)), 0 listingów.
 - **Zakres:** MATLAB R2024b, `init_paths.m`, `rng(seed, 'twister')`, podział na **WLAN Toolbox** (synteza ramek + `wlanTGaxChannel`), **Communications Toolbox** (`awgn`), **Signal Processing Toolbox** (`blackmanharris`) oraz własną implementację całego toru radarowego w `src/` i `lib/` (z wyzwalaczem sprzętowym `sync_idx`).
 
 ---
 
-### Podrozdział 3.2: Ogólna architektura oprogramowania i przepływ danych *(napisano, zweryfikowano)*
+### Podrozdział 3.2: Architektura oprogramowania *(napisano, zweryfikowano)*
 - **Docelowa objętość:** 1,5 strony.
 - **Obiekty:** **Rys. 3.1** (`\ref{fig:software_architecture}`), 1 tabela (`tab:software_modules` w [`thesis/tables/tab_software_modules.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_software_modules.tex) — zwarty Wariant T1 w 5 wierszach bez kolumn interfejsu i teorii), 0 listingów.
 - **Zakres:** dwupoziomowy podział `src/` + `lib/`, zasada DRY, udostępnianie macierzy pośrednich w `radar_data`, odzwierciedlenie geometrii współlokowanej (tor odniesienia `waveform` + wspólny zegar `sync_idx`).
 
 ---
 
-### Podrozdział 3.3: Implementacja nadajnika sygnału IEEE 802.11 *(napisano)*
+### Podrozdział 3.3: Nadajnik sygnału IEEE 802.11 *(napisano)*
 - **Docelowa objętość:** 0,8–1,0 strony.
 - **Obiekty:** 0 rysunków, 0 tabel, **0 listingów** *(celowo pominięte — nadajnik korzysta z gotowego `wlanWaveformGenerator`, a autorska parametryzacja `get_wifi_params.m` opisana jest słownie)*.
 - **Zakres:** `step1_transmitter.m` + `get_wifi_params.m` (ujednolicenie 802.11a/ax, automatyczne skalowanie ładunku dla stałego czasu ramki $\approx 3{,}87\ \text{ms}$, maska `active_mask`, indeksy luk DC przez `setdiff` z obsługą podwójnej luki `CBW160`).
 
 ---
 
-### Podrozdział 3.4: Implementacja modelu kanału propagacyjnego i celów ruchomych *(do napisania)*
+### Podrozdział 3.4: Model kanału i celów ruchomych *(do napisania)*
 - **Docelowa objętość:** 1,8–2,0 strony.
 - **Obiekty:** 0 rysunków, **1 krótka tabela** (parametry modelu TGn/TGax z `get_tgax_propagation_params.m` + predefiniowane przekroje RCS), **3 mikrolistingi**:
   - `thesis/listings/02_channel/01_target_radar_equation.m` (`\label{lst:ch_target_radar_eq}`),
@@ -179,11 +179,11 @@ Rysunki **3.2–3.4** dotyczą jednolitego scenariusza referencyjnego (**802.11a
 
 ---
 
-### Podrozdział 3.5: Implementacja przetwarzania sygnału w odbiorniku *(napisano, zweryfikowano)*
+### Podrozdział 3.5: Przetwarzanie sygnału w odbiorniku *(napisano, zweryfikowano)*
 - **Docelowa objętość:** 3,0–3,8 strony.
 - **Akapit wprowadzający:** moduł przetwarzania sygnałowego [`src/step3_receiver.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/src/step3_receiver.m) w podrozdziałach `3.5.1`–`3.5.3` oraz odesłanie dla detekcji do podrozdziału `3.6`; jednolity scenariusz referencyjny (`802.11ax`, `CBW40`, `MCS 5`, `Model-C`, samochód $12{,}0\ \text{m}, +14{,}0\ \text{m/s}$ i pieszy $16{,}0\ \text{m}, -4{,}0\ \text{m/s}$).
 
-#### 3.5.1. Synchronizacja czasowa i demodulacja OFDM
+#### 3.5.1. Synchronizacja i demodulacja OFDM
 - **Docelowa objętość:** 0,8–1,0 strony.
 - **Obiekty:** 0 rysunków, **1 mikrolisting**: `thesis/listings/03_receiver/01_ofdm_demodulation.m` (`\label{lst:rx_demodulation}`).
 - **Odwołania do teorii:** Rozdział 1 (`\ref{subsec:wifi_signal}`, `\ref{subsec:ofdm_modulation}`, `\eqref{eq:ofdm_discrete_ifft}`, `\eqref{eq:ofdm_symbol_duration}`).
@@ -191,7 +191,7 @@ Rysunki **3.2–3.4** dotyczą jednolitego scenariusza referencyjnego (**802.11a
   - Współlokowane wyzwalanie sprzętowe (`sync_idx` kompensujące opóźnienie filtru `wlanTGaxChannel`, `payload_start_rx = sync_idx + params.payload_start`) i odcięcie preambuły w obu torach (`y_cut`, `x_cut`).
   - Ręczna demodulacja w [`lib/demodulate.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/demodulate.m) + **Listing `01_ofdm_demodulation.m`**: wyznaczenie liczby pełnych symboli, przekształcenie do macierzy `(n_fft + n_cp) x n_syms`, odrzucenie prefiksu cyklicznego CP, kolumnowe `fft` i wyrównanie liczby kolumn `n_symbols = min(n_symbols_rx, n_symbols_tx)`.
 
-#### 3.5.2. Estymacja odpowiedzi kanału, tłumienie ech stałych i interpolacja luki DC
+#### 3.5.2. Estymacja kanału, MTI i luka DC
 - **Docelowa objętość:** 1,3–1,5 strony.
 - **Obiekty:** **Rys. 3.2** ([`rys_3_1_macierz_transmitancji_h.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_1_macierz_transmitancji_h.png), `\label{fig:impl_channel_matrix}`), **2 mikrolistingi**:
   - `thesis/listings/03_receiver/02_cfr_zf_and_mti.m` (`\label{lst:rx_cfr_mti}`),
@@ -202,7 +202,7 @@ Rysunki **3.2–3.4** dotyczą jednolitego scenariusza referencyjnego (**802.11a
   - Omówienie [`lib/interpolate_dc_nulls.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/interpolate_dc_nulls.m) z **Listingiem `03_dc_null_interpolation.m`**: wykrywanie spójnych luk wewnętrznych przez `diff(dc) > 1` i wektorowa interpolacja liniowa między skrajnymi aktywnymi podnośnymi (jednolita obsługa 802.11a oraz 802.11ax `CBW20`–`CBW160`, w tym podwójnych luk podkanałów).
   - **Prezentacja i interpretacja Rys. 3.2 (`rys_3_1_macierz_transmitancji_h.png`):** scenariusz referencyjny (`802.11ax, CBW40, MCS 5, Model-C`, samochód $12{,}0\ \text{m}, +14{,}0\ \text{m/s}$, pieszy $16{,}0\ \text{m}, -4{,}0\ \text{m/s}$); panel (a) `H_raw` zdominowany przez DPI i kanał wielodrogowy (do $+8{,}6\ \text{dB}$, mediana $+3{,}6\ \text{dB}$); panel (b) `H_no_static` po odjęciu średniej czasowej (spadek mocy o ponad $35\ \text{dB}$ do mediany $-32{,}2\ \text{dB}$, ziarnistość szumu od 64-QAM i wyraźna 5-podnośna luka DC przy $k = 0$ przed interpolacją).
 
-#### 3.5.3. Wyznaczanie mapy odległość–prędkość i kalibracja osi fizycznych
+#### 3.5.3. Mapa odległość–prędkość i kalibracja osi
 - **Docelowa objętość:** 1,2–1,4 strony.
 - **Obiekty:** **Rys. 3.3** ([`rys_3_2_mapa_range_doppler.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_2_mapa_range_doppler.png), `\label{fig:impl_range_doppler}`), **3 mikrolistingi**:
   - `thesis/listings/03_receiver/04_window_2d_blackman_harris.m` (`\label{lst:rx_window_2d}`),
@@ -217,7 +217,7 @@ Rysunki **3.2–3.4** dotyczą jednolitego scenariusza referencyjnego (**802.11a
 
 ---
 
-### Podrozdział 3.6: Implementacja detekcji progowej, ekstrakcji celów i oceny kontrastu *(napisano, zweryfikowano)*
+### Podrozdział 3.6: Detekcja i ekstrakcja celów *(napisano, zweryfikowano)*
 - **Docelowa objętość:** 1,5–1,8 strony.
 - **Obiekty:** **Rys. 3.4** ([`rys_3_4_demo_ekstrakcja_celow.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_4_demo_ekstrakcja_celow.png), `\label{fig:impl_demo_result}`), **0 tabel**, **3 mikrolistingi**:
   - `thesis/listings/03_receiver/07_cfar_threshold.m` (`\label{lst:rx_cfar}`),
