@@ -4,15 +4,15 @@
 
 % ------------------------------------------------------------------------
 % Rozdział 3: Opis oprogramowania
-% 3.1 Środowisko symulacyjne MATLAB i wykorzystane pakiety narzędziowe
-% 3.2 Ogólna architektura oprogramowania i przepływ danych
-% 3.3 Implementacja nadajnika sygnału IEEE 802.11
-% 3.4 Implementacja modelu kanału propagacyjnego i celów ruchomych
-% 3.5 Implementacja przetwarzania sygnału w odbiorniku (3.5.1-3.5.3)
-% 3.6 Implementacja detekcji progowej, ekstrakcji celów i oceny kontrastu
+% 3.1 Środowisko i narzędzia MATLAB
+% 3.2 Architektura oprogramowania
+% 3.3 Nadajnik sygnału IEEE 802.11
+% 3.4 Model kanału i celów ruchomych
+% 3.5 Przetwarzanie sygnału w odbiorniku (3.5.1-3.5.3)
+% 3.6 Detekcja i ekstrakcja celów
 % ------------------------------------------------------------------------
 
-\subsection{Środowisko symulacyjne MATLAB i~wykorzystane pakiety narzędziowe}
+\subsection{Środowisko i~narzędzia MATLAB}
 \label{subsec:matlab_environment_toolboxes}
 
 Symulator zaimplementowano w~środowisku obliczeniowym MATLAB, wydanie R2024b. Środowisko to wybrano ze względu na wektorowe operacje na zespolonych macierzach podwójnej precyzji, odpowiadające strukturze danych OFDM ($N_{\mathrm{FFT}} \times M$) oraz periodogramów ($N_{\mathrm{per}} \times M_{\mathrm{per}}$). Pozwoliło to zrealizować transformaty Fouriera (\texttt{fft}, \texttt{ifft}) i~operacje macierzowe bez zagnieżdżonych pętli.
@@ -30,7 +30,7 @@ W~projekcie rozdzielono gotowe pakiety narzędziowe firmy MathWorks od autorskie
 
 \input{tables/tab_toolboxes_vs_custom}
 
-\subsection{Ogólna architektura oprogramowania i~przepływ danych}
+\subsection{Architektura oprogramowania}
 \label{subsec:software_architecture}
 
 Oprogramowanie zorganizowano w~architekturze dwupoziomowej. Poziom nadrzędny stanowią cztery fasady z~katalogu \texttt{src/}, odwzorowujące bloki fizyczne systemu: nadajnik (\texttt{step1\_\allowbreak transmitter}), kanał (\texttt{step2\_\allowbreak channel}), przetwarzanie odbiornika (\texttt{step3\_\allowbreak receiver}) oraz detekcję celów (\texttt{step4\_\allowbreak interpreter}). Fasady orkiestrują przepływ danych i~obsługują argumenty domyślne, delegując większość obliczeń numerycznych do bezstanowych funkcji w~bibliotece \texttt{lib/}, co umożliwiło ich niezależne testowanie i~wielokrotne użycie.
@@ -49,7 +49,7 @@ Zestawienie głównych plików symulatora w~podziale na etapy potoku podano w~ta
 
 \input{tables/tab_software_modules}
 
-\subsection{Implementacja nadajnika sygnału IEEE 802.11}
+\subsection{Nadajnik sygnału IEEE 802.11}
 \label{subsec:transmitter_implementation}
 
 Moduł nadajnika (\texttt{step1\_\allowbreak transmitter.m}) generuje zespolony przebieg pasma podstawowego za pomocą funkcji \texttt{wlanWaveform\allowbreak Generator} z~pakietu WLAN Toolbox. Zapewnia to zgodność preambuł, kodowania, pilotów i~mapowania podnośnych ze standardami IEEE~802.11a oraz 802.11ax (podrozdział~\ref{subsec:wifi_signal}, tabela~\ref{tab:wifi_params}). Funkcja przyjmuje nazwę standardu, szerokość kanału \texttt{cbw} (domyślnie \texttt{CBW20}), indeks \texttt{mcs} (domyślnie~0) oraz opcjonalną długość ładunku \texttt{psdu\_length}. Na podstawie losowego ciągu bitów (\texttt{randi}) syntetyzuje wektor \texttt{waveform} i~zwraca go wraz z~częstotliwością próbkowania \texttt{fs}, strukturą \texttt{params} oraz obiektem konfiguracyjnym \texttt{cfg}.
@@ -60,7 +60,7 @@ Gdy argument \texttt{psdu\_length} zostanie pominięty, długość ładunku (\te
 
 Funkcja \texttt{get\_wifi\_\allowbreak params.m} wyznacza ponadto metadane siatki OFDM dla odbiornika: indeks początku pola danych \texttt{payload\_start} (z~\texttt{wlanFieldIndices}), binarną maskę aktywnych podnośnych \texttt{active\_mask} oraz indeksy wewnętrznych luk DC \texttt{dc\_indices} w~dziedzinie wycentrowanej (\texttt{fftshift}). W~802.11a maska i~indeks DC (33) są stałe, natomiast w~802.11ax wyznaczane są dynamicznie na podstawie \texttt{Active\allowbreak Frequency\allowbreak Indices} operacją \texttt{setdiff}. Dzięki temu \texttt{dc\_indices} obejmuje automatycznie zarówno centralną lukę DC (3, 5 lub 23~podnośne), jak i~obie 5-podnośne luki podkanałów 80~MHz w~trybie \texttt{CBW160}.
 
-\subsection{Implementacja modelu kanału propagacyjnego i~celów ruchomych}
+\subsection{Model kanału i~celów ruchomych}
 \label{subsec:channel_implementation}
 
 Moduł kanału (\texttt{step2\_\allowbreak channel.m}) odwzorowuje propagację fali między nadajnikiem, otoczeniem a~odbiornikiem. W~pracy nie zaimplementowano geometrycznego symulatora śledzenia promieni (\textit{ray-tracingu}~3D) ani elektromagnetycznego modelu sprzężenia międzyantenowego i~analogowego układu tłumienia interferencji własnej (SIC). Zamiast tego zastosowano dwugałęziowy model addytywny. Pierwsza gałąź generuje resztkowy przesłuch bezpośredni (DPI) i~statyczny clutter za pomocą statystycznego kanału wielodrogowego \texttt{wlanTGaxChannel}. Druga gałąź syntetyzuje deterministyczne echa celów ruchomych. Takie rozdzielenie pozwala niezależnie kontrolować warunki propagacyjne tła oraz fizyczne parametry badanych obiektów. Świadomym ograniczeniem tego podejścia jest pominięcie kątów nadejścia i~odejścia fali (AoA/AoD), wzajemnego przesłaniania celów (\textit{shadowing}) oraz odbić wielokrotnych między obiektami. Ponadto dla tłumienia ścieżki celów przyjęto deterministyczny, dwuodcinkowy model TGax (odpowiadający średniemu tłumieniu środowiska) z~pominięciem losowej składowej przesłaniania (\textit{shadow fading}), która w~rzeczywistych warunkach wprowadzałaby dodatkowy rozrzut zasięgu detekcji w~strefie NLOS. Skutki tych uproszczeń omówiono we wnioskach końcowych (rozdział~\ref{sec:conclusion}).
@@ -94,14 +94,14 @@ Ostatni etap modelu kanału obejmuje złożenie sygnału tła z~echami celów or
     \label{lst:ch_thermal_noise}
 \end{listing}
 
-\subsection{Implementacja przetwarzania sygnału w~odbiorniku}
+\subsection{Przetwarzanie sygnału w~odbiorniku}
 \label{subsec:receiver_implementation}
 
 Przetwarzanie sygnałowe w~odbiorniku zrealizowano w~module \texttt{step3\_\allowbreak receiver.m}. Obejmuje ono synchronizację czasową ramki, demodulację OFDM, estymację odpowiedzi kanału, tłumienie ech stałych, interpolację luki~DC oraz wyznaczenie mapy odległość--prędkość wraz z~kalibracją osi fizycznych. Kolejne etapy tego bloku opisano w~trzech podrozdziałach (\ref{subsubsec:rx_demodulation}--\ref{subsubsec:rx_range_doppler}), natomiast końcowy moduł detekcji i~ekstrakcji celów (\texttt{step4\_\allowbreak interpreter.m}) przedstawiono w~podrozdziale~\ref{subsec:detection_implementation}.
 
 Ilustracje pośrednich etapów przetwarzania w~podrozdziałach~\ref{subsubsec:rx_channel_estimation} oraz~\ref{subsubsec:rx_range_doppler} wygenerowano dla jednolitego scenariusza referencyjnego: standard IEEE~802.11ax, szerokość kanału \texttt{CBW40}, schemat modulacji i~kodowania \texttt{MCS~5}, profil propagacyjny \texttt{Model-C}, moc odniesienia $P_{\mathrm{rx}} = -50~\mathrm{dBm}$ oraz współczynnik szumów odbiornika $F = 7~\mathrm{dB}$. W~scenie umieszczono dwa cele ruchome: samochód w~odległości $12{,}0~\mathrm{m}$ o~prędkości $+14{,}0~\mathrm{m/s}$ oraz pieszego w~odległości $16{,}0~\mathrm{m}$ o~prędkości $-4{,}0~\mathrm{m/s}$. Ten sam zestaw parametrów radiowych i~kanałowych wykorzystano również w~scenariuszu wielocelowym w~podrozdziale~\ref{subsec:detection_implementation}.
 
-\subsubsection{Synchronizacja czasowa i~demodulacja OFDM}
+\subsubsection{Synchronizacja i~demodulacja OFDM}
 \label{subsubsec:rx_demodulation}
 
 W~układzie współlokowanym nadajnik i~odbiornik współdzielą jeden zegar (podrozdział~\ref{subsec:pbr_fundamentals}). Pozwoliło to pominąć estymację początku ramki na podstawie preambuły (podrozdział~\ref{subsec:wifi_signal}) i~zastosować synchronizację czasową ze znanym przesunięciem \texttt{sync\_idx}. Kompensuje ono stałe opóźnienie filtru kanału \texttt{wlanTGaxChannel} (\texttt{intrinsic\_\allowbreak delay} z~\texttt{step2\_\allowbreak channel.m}, domyślnie~0). Początek pola danych w~torze odebranym wyznaczono jako \texttt{payload\_\allowbreak start\_rx = sync\_idx + \allowbreak params.\allowbreak payload\_\allowbreak start}. Następnie odcięto preambułę w~obu torach, tworząc wyrównane wektory \texttt{y\_cut} oraz \texttt{x\_cut}. Zapobiegło to stałemu błędowi odległości i~przesunięciu fazy między sygnałem odniesienia a~odebranym.
@@ -116,7 +116,7 @@ Oba wektory zdemodulowano wspólną funkcją \texttt{demodulate.m}, której kluc
 
 W~funkcji odrzucono nadmiarowe próbki niepełnego symbolu końcowego, ułożono wektor w~kolumny kolejnych symboli OFDM (zgodnie z~\eqref{eq:ofdm_symbol_duration}) i~usunięto prefiks cykliczny (linie~1--6; podrozdział~\ref{subsec:ofdm_modulation}). Następnie wykonano kolumnową transformatę \texttt{fft} długości \texttt{n\_fft}, odwrotną do syntezy~\eqref{eq:ofdm_discrete_ifft} (linia~7). Na koniec w~\texttt{step3\_\allowbreak receiver.m} przycięto macierze \texttt{F\_rx} oraz \texttt{F\_tx} do wspólnej liczby kolumn \texttt{n\_symbols = min(n\_symbols\_rx, n\_symbols\_tx)}. Chroni to dalsze obliczenia przed niezgodnością wymiarów, gdy przesunięcie \texttt{sync\_idx} skraca wektor odebrany względem wzorcowego.
 
-\subsubsection{Estymacja odpowiedzi kanału, tłumienie ech stałych i~interpolacja luki DC}
+\subsubsection{Estymacja kanału, MTI i~luka DC}
 \label{subsubsec:rx_channel_estimation}
 
 Zdemodulowane macierze podnośnych \texttt{F\_rx} oraz \texttt{F\_tx} przekazano do funkcji \texttt{estimate\_\allowbreak channel.m}. Wyznacza ona częstotliwościową odpowiedź kanału, tłumi stacjonarne echa tła oraz wypełnia wewnętrzne luki zerowych podnośnych~DC. Kluczowy fragment obliczeń przedstawiono na listingu~\ref{lst:rx_cfr_mti}.
@@ -156,7 +156,7 @@ Pozostawienie zer w~wewnętrznej luce~DC wprowadza nieciągłość widma wewnąt
 
 Posortowany wektor indeksów \texttt{dc} podzielono na spójne bloki pustych podnośnych, wykrywając miejsca, w~których kolejne indeksy różnią się o~więcej niż jeden (linie~1--2). Dla każdej znalezionej luki wyznaczono indeksy dwóch najbliższych aktywnych podnośnych bezpośrednio po obu jej stronach: \texttt{idx\_left} oraz \texttt{idx\_right} (linie~5--7). Brakujące wartości zastąpiono równomierną interpolacją liniową między tymi dwoma skrajnymi wierszami (linie~9--11). Operację wykonano wektorowo dla wszystkich symboli OFDM jednocześnie. Dynamiczne wyszukiwanie granic luk na podstawie \texttt{params.dc\_indices} (podrozdział~\ref{subsec:wifi_signal}) ujednoliciło obsługę wszystkich trybów pracy: pojedynczej podnośnej w~802.11a, centralnych luk o~szerokości 3, 5 lub 23~podnośnych w~802.11ax oraz podwójnych luk podkanałów 80~MHz w~trybie \texttt{CBW160}.
 
-\subsubsection{Wyznaczanie mapy odległość--prędkość i~kalibracja osi fizycznych}
+\subsubsection{Mapa odległość--prędkość i~kalibracja osi}
 \label{subsubsec:rx_range_doppler}
 
 Oczyszczoną macierz transmitancji \texttt{H\_shifted} przekazano do funkcji \texttt{compute\_\allowbreak range\_\allowbreak doppler\_\allowbreak map.m}. Realizuje ona oknowanie dwuwymiarowe oraz obliczenie zespolonego i~rzeczywistego periodogramu (podrozdział~\ref{subsec:range_doppler_map}). Konstrukcję okna 2D Blackmana--Harrisa przedstawiono na listingu~\ref{lst:rx_window_2d}.
@@ -206,7 +206,7 @@ Na panelu~a) rysunku~\ref{fig:impl_range_doppler} surowy periodogram bazowy zdom
 
 Usunięcie ech stałych, interpolacja luki~DC oraz zastosowanie okna 2D Blackmana--Harrisa radykalnie poprawiają obraz mapy. W~widoku~3D (panel~b) zniknęły oba grzbiety przecieku, a~tło opadło do płaskiej podłogi szumowej (mediana $-37{,}4~\mathrm{dB}$), ponad którą wybija się wyraźny pik do $+12{,}6~\mathrm{dB}$. Na zbliżeniu~2D (panel~d) naniesiono dodatkowo wykrycia detektora z~koherentnym odejmowaniem ech (czarne okręgi, oznaczone w~legendzie jako \textit{Coherent STC} i~omówione w~podrozdziale~\ref{subsec:detection_implementation}). Detektor wskazał wyłącznie dwa rzeczywiste cele bez fałszywych alarmów. Dla samochodu ($12{,}0~\mathrm{m},\ +14{,}0~\mathrm{m/s}$) maksimum mapy oraz estymata detektora ($12{,}0~\mathrm{m},\ +13{,}9~\mathrm{m/s}$) pokrywają się dokładnie z~rzeczywistym położeniem obiektu. W~przypadku pieszego ($16{,}0~\mathrm{m},\ -4{,}0~\mathrm{m/s}$) uwidacznia się ograniczenie filtracji przez odjęcie średniej czasowej. Ponieważ prędkość celu jest mniejsza od rozdzielczości dopplerowskiej ramki ($\Delta v \approx 7{,}2~\mathrm{m/s}$), wycięcie przy $v = 0~\mathrm{m/s}$ tłumi część jego listka głównego i~przesuwa wykryte maksimum do ok.~$-7{,}1~\mathrm{m/s}$. Automatyczną detekcję oraz porównanie algorytmów ekstrakcji celów omówiono w~kolejnym podrozdziale.
 
-\subsection{Implementacja detekcji progowej, ekstrakcji celów i~oceny kontrastu}
+\subsection{Detekcja i~ekstrakcja celów}
 \label{subsec:detection_implementation}
 
 Etap detekcji i~ekstrakcji celów zrealizowano w~module \texttt{step4\_\allowbreak interpreter.m}. Wybór konkretnej metody scentralizowano w~funkcji \texttt{get\_\allowbreak detection\_\allowbreak algorithm.m}, obsługującej wariant z~maskowaniem binarnym (\textit{Binary STC}, domyślny) oraz wariant z~odejmowaniem koherentnym (\textit{Coherent STC}). Oba detektory wyznaczają najpierw poziom szumu tła i~próg detekcji o~stałym prawdopodobieństwie fałszywego alarmu (CFAR, podrozdział~\ref{subsec:target_detection_extraction}), co przedstawiono na listingu~\ref{lst:rx_cfar}.
