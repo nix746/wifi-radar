@@ -242,31 +242,31 @@ flowchart TD
 ---
 
 ### Krok 10b: Redakcja Rozdziału 3 w LaTeX (`thesis/tex/30_radar_implementation.tex`) wg `docs/plan_chapter_3.md`
-- [ ] 1. Podrozdział 3.1: Środowisko symulacyjne MATLAB i wykorzystane pakiety narzędziowe (WLAN Toolbox, Communications Toolbox, Signal Processing Toolbox dla `blackmanharris`, wkład własny bez Radar Toolboxa, `tab:toolboxes_vs_custom`).
-- [ ] 2. Podrozdział 3.2: Ogólna architektura oprogramowania i przepływ danych (schemat blokowy zależności TikZ **Rys. 3.1**, `src/` vs `lib/`, zasada DRY, tabela `tab:software_modules`, układ współlokowany z dwiema odizolowanymi antenami Tx/Rx).
-- [ ] 3. Podrozdział 3.3: Implementacja nadajnika sygnału IEEE 802.11 (`step1_transmitter.m`, `get_wifi_params.m` — zwięźle, akcent na konfigurację i skalowanie czasu ramki).
-- [ ] 4. Podrozdział 3.4: Implementacja modelu kanału propagacyjnego i celów ruchomych (`step2_channel.m`, `configure_targets.m`, `get_carrier_frequency.m`, TGax A/B/C/E, opóźnienia ułamkowe, zakotwiczenie szumu `awgn` do `clutter_signal` oraz **jawne doprecyzowanie braku ray-tracingu 3D, modelu SIC i przyjęcia deterministycznego dwunachyleniowego tłumienia ścieżki TGax bez losowego *shadow fadingu* jako świadomego uproszczenia**).
-- [ ] 5. Podrozdział 3.5: Implementacja odbiornika radarowego (podrozdziały `3.5.1` synchronizacja *leading-edge* + `demodulate.m`; `3.5.2` `estimate_channel.m` + `interpolate_dc_nulls.m` z **Rys. 3.2**; `3.5.3` `compute_range_doppler_map.m` + `calculate_physical_axes.m` z **Rys. 3.3–3.4**; `3.5.4` `step4_interpreter.m`, `get_detection_algorithm.m`, Binary/Coherent STC, `compute_pnfr.m`, testy `verify_regression.m` oraz odesłanie do Dodatku A), z odniesieniami do Rozdziałów 1 i 2.
+- [ ] 1. Podrozdział 3.1: Środowisko i narzędzia MATLAB (WLAN Toolbox, Communications Toolbox, Signal Processing Toolbox dla `blackmanharris`, wkład własny bez Radar Toolboxa, `tab:toolboxes_vs_custom`).
+- [ ] 2. Podrozdział 3.2: Architektura oprogramowania (schemat blokowy zależności TikZ **Rys. 3.1**, `src/` vs `lib/`, zasada DRY, tabela `tab:software_modules`, układ współlokowany z dwiema odizolowanymi antenami Tx/Rx).
+- [ ] 3. Podrozdział 3.3: Nadajnik sygnału IEEE 802.11 (`step1_transmitter.m`, `get_wifi_params.m` — zwięźle, akcent na konfigurację i skalowanie czasu ramki).
+- [ ] 4. Podrozdział 3.4: Model kanału i celów ruchomych (`step2_channel.m`, `configure_targets.m`, `get_carrier_frequency.m`, TGax A/B/C/E, opóźnienia ułamkowe, zakotwiczenie szumu `awgn` do `clutter_signal` oraz **jawne doprecyzowanie braku ray-tracingu 3D, modelu SIC i przyjęcia deterministycznego dwunachyleniowego tłumienia ścieżki TGax bez losowego *shadow fadingu* jako świadomego uproszczenia**).
+- [ ] 5. Podrozdział 3.5: Przetwarzanie sygnału w odbiorniku (`3.5.1` Synchronizacja i demodulacja OFDM — `demodulate.m`; `3.5.2` Estymacja kanału, MTI i luka DC — `estimate_channel.m`, `interpolate_dc_nulls.m`, **Rys. 3.2**; `3.5.3` Mapa odległość–prędkość i kalibracja osi — `compute_range_doppler_map.m`, `calculate_physical_axes.m`, **Rys. 3.3**) oraz Podrozdział 3.6: Detekcja i ekstrakcja celów (`step4_interpreter.m`, `get_detection_algorithm.m`, Binary/Coherent STC, `compute_pnfr.m`, **Rys. 3.4**, testy `verify_regression.m` oraz odesłanie do Dodatku A), z odniesieniami do Rozdziałów 1 i 2.
 
 ---
 
 ### Krok 11: Redakcja Rozdziału 4 w LaTeX (`thesis/tex/40_simulation_results.tex`)
 - [ ] 1. Podrozdział 4.1: Scenariusze testowe (**założenia geometrii monostatycznej z dwiema odizolowanymi antenami Tx/Rx, brak modelu ray-tracingu 3D jako świadome uproszczenie modelu tła, synchronizacja czasowa WLAN Toolbox z detekcją pierwszego czoła**, parametryzacja, stała moc AP 100 mW EIRP, degradacja szumowa 9 dB dla 160 MHz).
-- [ ] 2. Podrozdział 4.2: Eksperyment E1 — Wpływ pasma na rozdzielczość odległościową (Rysunek 4.1).
-- [ ] 3. Podrozdział 4.3: Eksperyment E2 — Porównanie standardów 802.11a i ax, aliasing Dopplera (Rysunek 4.2).
+- [ ] 2. Podrozdział 4.2: Rozdzielczość odległościowa a pasmo — Eksperyment E1 (Rysunek 4.1).
+- [ ] 3. Podrozdział 4.3: Długość symbolu a prędkość jednoznaczna — Eksperyment E2: porównanie standardów 802.11a i ax, aliasing Dopplera (Rysunek 4.2).
   - **Ważna uwaga metodologiczna (do jawnego opisania w tekście 4.3):** przy przetwarzaniu wewnątrz pojedynczej ciągłej ramki symbol po symbolu ($k_{\text{PRI}} = 1$) na paśmie $5{,}5\ \text{GHz}$ jednoznaczny zakres prędkości wynosi $\pm 1002{,}7\ \text{m/s}$ (802.11ax) i $\pm 3409{,}1\ \text{m/s}$ (802.11a), więc dla obiektów drogowych aliasing nie zachodzi. Zastosowanie $k_{\text{PRI}} = 60$ ($T_O = 240\ \mu\text{s}$ w 802.11a vs $816\ \mu\text{s}$ w 802.11ax) należy przedstawić wprost jako **celowe podpróbkowanie w czasie wolnym** (modelujące np. decymację kolumn dla wydłużenia CPI/redukcji kosztu FFT lub pracę z rzadszym PRI rzędu $\sim 0{,}8\ \text{ms}$ analogiczną do przetwarzania międzyramkowego), które pozwala w skali typowych prędkości samochodowych ($+20\ \text{m/s}$) zweryfikować granicę Nyquista–Shannona oraz $3{,}4$-krotne zawężenie okna jednoznacznego w 802.11ax. Nie sugerować, że pojedyncza niepodpróbkowana ramka 802.11ax aliasuje przy $72\ \text{km/h}$.
-- [ ] 4. Podrozdział 4.4: Eksperyment E3 — Wpływ rzędu modulacji MCS i wzmocnienie szumu ZF (Rysunek 4.3).
-- [ ] 5. Podrozdział 4.5: Eksperyment E4 — Tłumienie clutteru wielodrogowego TGax i MTI (Rysunek 4.4).
-- [ ] 6. Podrozdział 4.6: Eksperyment E5 — Skuteczność Binary STC i Coherent STC z progiem CFAR $\eta$ (Rysunek 4.5), zasięg graniczny $\text{PNFR}(R)$ dla 6 profili celów w `Model-C` (Rysunek 4.6, `rys_4_6_zasieg_graniczny.png`) oraz analiza Monte Carlo $P_D(R)$ i korelacji w otoczeniu WLAN `Model-C` z losowymi `CBW`/`MCS` (Rysunek 4.7, `rys_4_7_statystyka_otoczenie_wlan.png`).
+- [ ] 4. Podrozdział 4.4: Wpływ modulacji MCS na wzmocnienie szumu — Eksperyment E3 (Rysunek 4.3).
+- [ ] 5. Podrozdział 4.5: Tłumienie stacjonarnego clutteru — Eksperyment E4: TGax i MTI (Rysunek 4.4).
+- [ ] 6. Podrozdział 4.6: Skuteczność STC i zasięg detekcji — Eksperyment E5: Binary STC i Coherent STC z progiem CFAR $\eta$ (Rysunek 4.5), zasięg graniczny $\text{PNFR}(R)$ dla 6 profili celów w `Model-C` (Rysunek 4.6, `rys_4_6_zasieg_graniczny.png`) oraz analiza Monte Carlo $P_D(R)$ i korelacji w otoczeniu WLAN `Model-C` z losowymi `CBW`/`MCS` (Rysunek 4.7, `rys_4_7_statystyka_otoczenie_wlan.png`).
 
 ---
 
 ### Krok 12: Redakcja Rozdziału 2 w LaTeX (`thesis/tex/20_passive_radar.tex`) wg `docs/plan_chapter_2.md`
-- [ ] 1. Podrozdział 2.1 (dawny 2.3): Geometria pomiarowa i parametry radaru: konfiguracja współlokowana (geometria monostatyczna z dwiema odizolowanymi antenami Tx/Rx w trybie Full-Duplex, bilans mocy, DPI, clutter).
-- [ ] 2. Podrozdział 2.2 (dawny 2.4): Estymacja częstotliwościowej odpowiedzi kanału (paradygmat CFR vs funkcja CAF, estymatory ZF i MF, zjawisko *noise enhancement*).
-- [ ] 3. Podrozdział 2.3 (dawny 2.5): Tłumienie ech stałych i kompensacja luki DC (filtr MTI w czasie wolnym, interpolacja wielopunktowa nośnych DC).
-- [ ] 4. Podrozdział 2.4 (dawny 2.6): Wyznaczanie mapy odległość–prędkość (okno 2D Blackmana–Harrisa, IFFT/FFT, zero-padding 4x).
-- [ ] 5. Podrozdział 2.5 (dawny 2.7): Detekcja progowa CFAR i iteracyjna ekstrakcja celów (estymacja szumu ML, próg CFAR $\eta$, algorytmy Binary STC oraz Coherent STC, metryka PNFR).
+- [ ] 1. Podrozdział 2.1 (dawny 2.3): Geometria układu i bilans mocy (geometria monostatyczna z dwiema odizolowanymi antenami Tx/Rx w trybie Full-Duplex, bilans mocy, DPI, clutter).
+- [ ] 2. Podrozdział 2.2 (dawny 2.4): Estymacja odpowiedzi kanału (paradygmat CFR vs funkcja CAF, estymatory ZF i MF, zjawisko *noise enhancement*).
+- [ ] 3. Podrozdział 2.3 (dawny 2.5): Tłumienie ech stałych i luka DC (filtr MTI w czasie wolnym, interpolacja wielopunktowa nośnych DC).
+- [ ] 4. Podrozdział 2.4 (dawny 2.6): Mapa odległość–prędkość (okno 2D Blackmana–Harrisa, IFFT/FFT, zero-padding 4x).
+- [ ] 5. Podrozdział 2.5 (dawny 2.7): Detekcja CFAR i ekstrakcja celów (estymacja szumu ML, próg CFAR $\eta$, algorytmy Binary STC oraz Coherent STC, metryka PNFR).
 
 ---
 
