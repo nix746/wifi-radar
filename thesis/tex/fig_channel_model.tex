@@ -1,0 +1,68 @@
+% !TeX root = ../main.tex
+% Schemat blokowy modelu kanału propagacyjnego (Rys. 2)
+\begin{figure}[H]
+\centering
+\begingroup
+\sffamily
+\definecolor{TextDark}{RGB}{25,25,25}
+\definecolor{MutedGray}{RGB}{100,100,100}
+\definecolor{AGHCrimson}{RGB}{167,25,48}
+\begin{tikzpicture}[
+    >=Stealth,
+    sum/.style={draw=TextDark, circle, line width=0.75pt,
+                inner sep=1.2pt, font=\scriptsize\bfseries}
+]
+    % Ramka: Kanal propagacyjny (uklad poziomy)
+    \draw[MutedGray, dashed, rounded corners=3pt] (2.25, -1.78) rectangle (9.45, 0.92);
+    \node[font=\scriptsize, text=MutedGray, anchor=base] at (5.85, 0.66) {Kanał propagacyjny};
+
+    % Punkt rozgalezienia wejscia w kanale
+    \coordinate (split) at (2.62, 0.28);
+
+    % Wejscie z lewej strony (jedna linia)
+    \node[font=\scriptsize, text=TextDark, anchor=east] (in_lbl) at (1.95, 0.28) {Sygnał nadany};
+
+    % Galaz 1a: Przesluch bezposredni (pojedynczy box, jedna linia)
+    \draw[MutedGray, rounded corners=2pt, line width=0.8pt, fill=white]
+        (3.00, 0.04) rectangle (7.20, 0.52);
+    \node[font=\scriptsize, text=TextDark] at (5.10, 0.28)
+        {\textbf{Przesłuch bezpośredni}};
+
+    % Galaz 1b: Stos boxow - Skladowa wielodrogowa (jedna linia)
+    \draw[MutedGray!55, rounded corners=2pt, line width=0.65pt, fill=black!4]
+        (3.12, -0.82) rectangle (7.32, -0.34);
+    \draw[MutedGray!75, rounded corners=2pt, line width=0.7pt, fill=black!2]
+        (3.06, -0.76) rectangle (7.26, -0.28);
+    \draw[MutedGray, rounded corners=2pt, line width=0.8pt, fill=white]
+        (3.00, -0.70) rectangle (7.20, -0.22);
+    \node[font=\scriptsize, text=TextDark] at (5.10, -0.46)
+        {\textbf{Składowa wielodrogowa}};
+
+    % Galaz 2: Stos boxow - Cel ruchomy (jedna linia)
+    \draw[AGHCrimson!45, rounded corners=2pt, line width=0.65pt, fill=AGHCrimson!6]
+        (3.12, -1.58) rectangle (7.32, -1.10);
+    \draw[AGHCrimson!70, rounded corners=2pt, line width=0.7pt, fill=AGHCrimson!3]
+        (3.06, -1.52) rectangle (7.26, -1.04);
+    \draw[AGHCrimson, rounded corners=2pt, line width=0.85pt, fill=white]
+        (3.00, -1.46) rectangle (7.20, -0.98);
+    \node[font=\scriptsize, text=AGHCrimson] at (5.10, -1.22)
+        {\textbf{Cel ruchomy}};
+
+    % Sumator wewnatrz kanalu
+    \node[sum] (sum1) at (8.45, -0.46) {$+$};
+
+    % Wyjscie z prawej strony (jedna linia)
+    \node[font=\scriptsize, text=TextDark, anchor=west] (out_lbl) at (9.75, -0.46) {Sygnał odebrany};
+
+    % Polaczenia w kanale
+    \draw[->, TextDark, line width=0.75pt] (in_lbl.east) -- (3.00, 0.28);
+    \draw[->, TextDark, line width=0.75pt] (split) |- (3.00, -0.46);
+    \draw[->, TextDark, line width=0.75pt] (7.20, 0.28) -| (sum1.north);
+    \draw[->, TextDark, line width=0.75pt] (7.32, -0.46) -- (sum1.west);
+    \draw[->, TextDark, line width=0.75pt] (7.32, -1.28) -| (sum1.south);
+    \draw[->, TextDark, line width=0.75pt] (sum1.east) -- (out_lbl.west);
+\end{tikzpicture}%
+\endgroup
+\caption[Schemat blokowy modelu kanału propagacyjnego]{Schemat blokowy modelu kanału propagacyjnego}
+\label{fig:channel_model}
+\end{figure}
