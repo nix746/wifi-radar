@@ -4,24 +4,58 @@
 
 % ------------------------------------------------------------------------
 % Rozdział 2: Podstawy teoretyczne radaru pasywnego OFDM
-% 2.1 Geometria pomiarowa i parametry radaru: konfiguracja współlokowana (monostatyczna)
-% 2.2 Estymacja częstotliwościowej odpowiedzi kanału (CFR)
-% 2.3 Tłumienie ech stałych i kompensacja luki DC
-% 2.4 Wyznaczanie mapy odległość–prędkość (Range–Doppler)
-% 2.5 Detekcja progowa CFAR i iteracyjna ekstrakcja celów (Binary STC oraz Coherent STC)
+% 2.1 Geometria układu i bilans mocy
+% 2.2 Estymacja odpowiedzi kanału
+% 2.3 Tłumienie ech stałych i luka DC
+% 2.4 Mapa odległość–prędkość
+% 2.5 Detekcja CFAR i ekstrakcja celów
 % ------------------------------------------------------------------------
 
-\subsection{Geometria pomiarowa i parametry radaru: konfiguracja współlokowana (monostatyczna)}
+Radar pasywny nie emituje dedykowanego sygnału radarowego, lecz wykorzystuje istniejące w~otoczeniu transmisje radiowe jako tzw. iluminatory okazjonalne \cite{colone2014,sorbianWykorzystanieSieciWifi2025}. W~literaturze rozwijane są dwa główne podejścia do przetwarzania takich sygnałów w~paśmie Wi-Fi. Klasyczne radary pasywne bistatyczne (PBR, ang. \textit{Passive Bistatic Radar}) wykorzystują rozdzielone przestrzennie stacje nadawczą i~odbiorczą oraz wyznaczają odległość i~prędkość przez korelację w~dziedzinie czasu \cite{colone2014}. W~nowszych systemach zintegrowanej łączności i~detekcji (ISAC, ang. \textit{Integrated Sensing and Communication}) odbiornik umieszcza się przy punkcie dostępowym \cite{sturm2011a,braun2014}. Przetwarza on sygnał OFDM bezpośrednio w~dziedzinie podnośnych poprzez estymację częstotliwościowej odpowiedzi kanału (CFR, ang. \textit{Channel Frequency Response}). Takie podejście upraszcza obliczenia, eliminuje artefakty autokorelacji danych i~pozwala wykrywać obiekty na dystansach rzędu kilku lub kilkudziesięciu metrów \cite{diseglioReducingComputationalComplexity2022,wypich2026,zhuCommodityWiFiBasedWireless2024}.
+
+W~niniejszym rozdziale przedstawiono kompletny model matematyczny toru odbiorczego radaru pasywnego opartego na sygnale Wi-Fi. Podrozdział~\ref{subsec:pbr_fundamentals} opisuje geometrię układu współlokowanego, model kanału oraz bilans mocy. Kolejne części omawiają estymację odpowiedzi kanału (podrozdział~\ref{subsec:channel_estimation}), tłumienie ech stałych i~wypełnianie luki DC (podrozdział~\ref{subsec:clutter_filtering}), wyznaczanie mapy odległość--prędkość (podrozdział~\ref{subsec:range_doppler_map}) oraz detekcję progową i~iteracyjną ekstrakcję celów (podrozdział~\ref{subsec:target_detection_extraction}).
+
+\subsection{Geometria układu i~bilans mocy}
 \label{subsec:pbr_fundamentals}
 
-\subsection{Estymacja częstotliwościowej odpowiedzi kanału (CFR)}
+Czas pojedynczej ramki Wi-Fi (kilkaset $\mu\mathrm{s}$ do kilku $\mathrm{ms}$) wielokrotnie przekracza czas powrotu echa w~budynku ($100\text{--}700~\mathrm{ns}$), więc odbiór musi zachodzić równocześnie z~nadawaniem. W~pracy przyjęto dwa główne założenia projektowe. Po pierwsze, układ pracuje w~konfiguracji współlokowanej (monostatycznej z~dwiema rozdzielonymi antenami nadawczą i~odbiorczą Tx/Rx) w~trybie pełnego dupleksu (\textit{Full-Duplex}). Po drugie, pasywna izolacja międzyantenowa oraz analogowe tłumienie samoprzekłóceń (SIC, ang. \textit{Self-Interference Cancellation}) przed przetwornikiem analogowo-cyfrowym (ADC, ang. \textit{Analog-to-Digital Converter}) chronią odbiornik przed nasyceniem \cite{bharadia2013}. Dodatkowo wspólny zegar i~bezpośredni dostęp do nadanych symboli $X[k,l]$ eliminują szum kanału referencyjnego oraz błędy lokalnej demodulacji \cite{diseglioReducingComputationalComplexity2022,wypich2026}.
+
+Fala elektromagnetyczna pokonuje drogę do celu w~odległości $R_p$ i~z~powrotem, przebywając łączny dystans $2R_p$, co opóźnia odbite echo o~czas $\tau_p$. Jeżeli obiekt porusza się z~niezerową prędkością radialną $v_p$ (składową prędkości wzdłuż osi łączącej go z~radarem), zmieniająca się w~czasie droga propagacji powoduje skrócenie lub wydłużenie długości odbitej fali. Skutkuje to zmianą jej częstotliwości nośnej $f_c$ o~przesunięcie dopplerowskie $f_{D,p}$, przy czym dla ruchu prostopadłego do osi radaru składowa radialna wynosi $v_p = 0$ i~efekt ten nie występuje. Ponieważ ruch celu oddziałuje zarówno na falę padającą, jak i~odbitą, przesunięcie częstotliwości ulega podwojeniu i~pozwala odróżnić cele ruchome od nieruchomych ścian. Dla $p$-tego celu oba parametry opisują zależności \cite{braun2014,sturm2011a}:
+\begin{equation}
+    \tau_p = \frac{2 R_p}{c}, \qquad f_{D,p} = \frac{2 v_p f_c}{c},
+    \label{eq:two_way_delay_doppler}
+\end{equation}
+gdzie $c = 3 \cdot 10^8~\mathrm{m/s}$ oznacza prędkość światła w~próżni. Przyjęto konwencję, w~której dodatnia prędkość ($v_p > 0$) odpowiada zbliżaniu się obiektu do radaru i~daje dodatnie przesunięcie częstotliwości ($f_{D,p} > 0$). Na podstawie~\eqref{eq:two_way_delay_doppler} czasowo-zmienna odpowiedź impulsowa kanału $h(\tau, t)$ ma postać sumy trzech składników \cite{wypich2026}:
+\begin{equation}
+    h(\tau, t) = \alpha_0\,\delta(\tau) + \sum_{q=1}^{Q} \alpha_q\,\delta(\tau - \tau_q) + \sum_{p=1}^{P} \beta_p\, e^{-j 2\pi f_c \tau_p}\, e^{j 2\pi f_{D,p} t}\,\delta(\tau - \tau_p).
+    \label{eq:ltv_channel_impulse}
+\end{equation}
+W~zależności~\eqref{eq:ltv_channel_impulse} wyraz $\alpha_0$ reprezentuje resztkowy przesłuch bezpośredni (DPI, ang. \textit{Direct Path Interference}, $\tau = 0, f_D = 0$), który przedostaje się z~nadajnika do odbiornika mimo zastosowania izolacji i~SIC. Kolejna suma opisuje $Q$ nieruchomych odbić od ścian i~wyposażenia pomieszczenia o~amplitudach $\alpha_q$ i~opóźnieniach $\tau_q$ ($f_D = 0$). Ostatni składnik modeluje $P$ celów ruchomych o~amplitudach $\beta_p$. Czynnik $e^{-j 2\pi f_c \tau_p}$ odzwierciedla w~nim stałą fazę wynikającą z~drogi propagacji, natomiast czynnik $e^{j 2\pi f_{D,p} t}$ opisuje obrót fazy w~czasie wywołany ruchem obiektu. Strukturę modelu kanału propagacyjnego zilustrowano na rysunku~\ref{fig:channel_model}.
+
+\input{tex/fig_channel_model}
+
+W~warunkach widoczności bezpośredniej (LOS, ang. \textit{Line of Sight}) moc echa pojedynczego celu o~skutecznej powierzchni odbicia $\sigma_{\mathrm{RCS}}$ (RCS, ang. \textit{Radar Cross Section}) określa monostatyczne równanie radiolokacji \cite{skolnik2008,braun2014}:
+\begin{equation}
+    P_{\mathrm{target}} = \frac{P_{\mathrm{Tx}}\, G^2\, \lambda^2\, \sigma_{\mathrm{RCS}}}{(4\pi)^3\, R^4},
+    \label{eq:radar_equation_los}
+\end{equation}
+gdzie $P_{\mathrm{Tx}}$ to moc nadajnika, a~$\lambda = c/f_c$ jest długością fali. Kwadrat zysku antenowego $G^2$ we wzorze~\eqref{eq:radar_equation_los} wynika z~zastosowania jednakowych anten nadawczej i~odbiorczej ($G_{\mathrm{Tx}} = G_{\mathrm{Rx}} = G$). Czynnik $(4\pi)^3$ powstaje natomiast z~dwukrotnej rozbieżności sferycznej fali $(4\pi R^2)^2$ oraz efektywnej apertury odbiorczej $A_e = G\lambda^2/(4\pi)$. Spadek mocy z~czwartą potęgą odległości ($1/R^4$) sprawia, że moc odbitego echa gwałtownie maleje wraz ze wzrostem dystansu. Zasięg wykrywania ogranicza ponadto biały szum termiczny odbiornika. Ponieważ jego gęstość widmowa mocy jest stała w~częstotliwości, całkowita moc szumu $P_N$ trafiająca do odbiornika zależy wprost proporcjonalnie od szerokości odbieranego kanału $B$ \cite{sturm2011a,skolnik2008}:
+\begin{equation}
+    P_N = k_B\, T_0\, B\, F,
+    \label{eq:thermal_noise_power}
+\end{equation}
+gdzie $k_B = 1{,}380649 \cdot 10^{-23}~\mathrm{J/K}$ to stała Boltzmanna, $T_0 = 290~\mathrm{K}$ jest temperaturą odniesienia, a~$F$ to bezwymiarowy współczynnik szumów odbiornika w~skali liniowej. W~modelu szumu~\eqref{eq:thermal_noise_power} przyjęto współczynnik szumów równy $7~\mathrm{dB}$ (w~skali liniowej $F = 10^{7/10} \approx 5{,}01$). Wartość ta leży poniżej konserwatywnego założenia $10~\mathrm{dB}$ stosowanego w~budżecie czułości standardu IEEE~802.11 \cite{1999,2021}, co odpowiada typowemu nowoczesnemu odbiornikowi Wi-Fi.
+
+Zależności opisujące rozdzielczość odległościową i~prędkościową oraz granice jednoznaczności (w~tym aliasing Dopplera) dla parametrów sygnałów 802.11a i~802.11ax przedstawiono szczegółowo przy omawianiu eksperymentów w~rozdziale~\ref{sec:simulation_results} (podrozdziały~\ref{subsec:sim_bandwidth_resolution} i~\ref{subsec:sim_doppler_aliasing}). W~kolejnym podrozdziale (\ref{subsec:channel_estimation}) omówiono wyodrębnienie odpowiedzi kanału z~odebranych podnośnych OFDM.
+
+\subsection{Estymacja odpowiedzi kanału}
 \label{subsec:channel_estimation}
 
-\subsection{Tłumienie ech stałych i kompensacja luki DC}
+\subsection{Tłumienie ech stałych i~luka DC}
 \label{subsec:clutter_filtering}
 
-\subsection{Wyznaczanie mapy odległość--prędkość (Range--Doppler)}
+\subsection{Mapa odległość--prędkość}
 \label{subsec:range_doppler_map}
 
-\subsection{Detekcja progowa CFAR i iteracyjna ekstrakcja celów (Binary STC oraz Coherent STC)}
+\subsection{Detekcja CFAR i~ekstrakcja celów}
 \label{subsec:target_detection_extraction}
