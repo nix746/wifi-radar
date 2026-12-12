@@ -8,6 +8,8 @@
 % 1.2 Model sygnału OFDM (siatka symboli, IFFT, prefiks cykliczny CP)
 % ------------------------------------------------------------------------
 
+W~niniejszym rozdziale scharakteryzowano sygnał radiowy sieci bezprzewodowych Wi-Fi jako źródło oświetlenia dla radaru pasywnego. Podrozdział~\ref{subsec:wifi_signal} omawia parametry warstwy fizycznej standardów IEEE~802.11a oraz IEEE~802.11ax, budowę ramki i~alokację podnośnych. Podrozdział~\ref{subsec:ofdm_modulation} przedstawia zasadę modulacji OFDM, uzasadnia jej przydatność do pomiaru odległości i~prędkości oraz wprowadza jej dyskretny model matematyczny.
+
 \subsection{Warstwa fizyczna IEEE 802.11}
 \label{subsec:wifi_signal}
 
@@ -17,14 +19,7 @@ Sieci WLAN zgodne z~rodziną standardów IEEE~802.11 pracują w~nielicencjonowan
 
 Każda transmisja ma postać ramki PPDU (ang.~\textit{PHY Protocol Data Unit}), złożonej z~preambuły i~pola danych. Pola treningowe preambuły (tabela~\ref{tab:wifi_params}) zawierają znane sekwencje o~stałej amplitudzie ($|X_k| = 1$) i~nie wymagają demodulacji. Dają jednak tylko jedną estymatę kanału na pakiet, więc próbkowanie w~osi prędkości zależy od nieregularnych przerw między ramkami \cite{zhuCommodityWiFiBasedWireless2024}. Pole danych przenosi natomiast dziesiątki lub setki kolejnych symboli OFDM z~konstelacjami wynikającymi ze schematu MCS (ang.~\textit{Modulation and Coding Scheme}) -- od BPSK do 64-QAM w~802.11a oraz do 1024-QAM w~802.11ax \cite{1999,2021}. Zapewnia to gęste, równomierne próbkowanie czasu wolnego i~umożliwia przetwarzanie bezpośrednio w~dziedzinie symboli \cite{sturm2011a} kosztem konieczności poprawnej demodulacji sygnału odniesienia \cite{braun2014}. Ponieważ włączenie symboli danych wyraźnie poprawia wykrywalność celów względem samych pilotów \cite{wypich2026}, w~pracy wykorzystano pole danych.
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.92\textwidth]{img/ch2_theory/rys_2_1_alokacja_podnosnych.png}
-    \caption{Alokacja podnośnych w~polu danych: a)~802.11a, b)~802.11ax przy szerokości kanału 20~MHz, c)~powiększenie otoczenia podnośnej DC w~802.11ax. Podnośne zerowe zaznaczono krzyżykami na poziomie zera}
-    \label{fig:subcarrier_allocation}
-\end{figure}
-
-Rozkład podnośnych w~paśmie na przykładzie kanału 20~MHz pokazano na rysunku~\ref{fig:subcarrier_allocation}. Oprócz podnośnych danych i~pilotów śledzących fazę, na brzegach kanału pozostawiono puste pasma ochronne ograniczające emisję pozapasmową. Wyzerowano także podnośną centralną $k = 0$ (DC), a~w~802.11ax grupę od 3 do 23~podnośnych w~centrum pasma (w~kanale 160~MHz dodatkowo po 5~podnośnych w~środku obu podkanałów 80~MHz) \cite{2021}, co chroni dane przed zakłóceniem składową stałą odbiornika. Taki układ podnośnych przekłada się wprost na właściwości mapy odległość--prędkość:
+Zgodnie z~tabelą~\ref{tab:wifi_params} nie wszystkie podnośne w~kanale przenoszą dane użytkownika. Oprócz podnośnych danych i~pilotów śledzących fazę, na brzegach pasma pozostawiono puste pasma ochronne ograniczające emisję pozapasmową. Wyzerowano także podnośną centralną $k = 0$ (DC), a~w~802.11ax grupę od 3 do 23~podnośnych w~centrum pasma (w~kanale 160~MHz dodatkowo po 5~podnośnych w~środku obu podkanałów 80~MHz) \cite{2021}. Chroni to sygnał przed zakłóceniem składową stałą odbiornika. Taki układ podnośnych przekłada się wprost na właściwości mapy odległość--prędkość:
 \begin{itemize}
     \item pasma ochronne zawężają pasmo efektywne (w~20~MHz do ok.~16,6~MHz w~802.11a i~19,1~MHz w~802.11ax), ograniczając rozdzielczość odległościową (podrozdział~\ref{subsec:sim_bandwidth_resolution});
     \item wyzerowane podnośne DC tworzą dziurę w~widmie podnoszącą listki boczne odległości \cite{braun2014}, co kompensuje się interpolacją liniową (podrozdział~\ref{subsec:clutter_filtering});
@@ -35,18 +30,20 @@ Rozkład podnośnych w~paśmie na przykładzie kanału 20~MHz pokazano na rysunk
 \subsection{Model sygnału OFDM}
 \label{subsec:ofdm_modulation}
 
-W~modulacji OFDM strumień danych dzieli się na podstrumienie nadawane równolegle na gęstej siatce podnośnych o~odstępie $\Delta f = 1/T_u$, gdzie $T_u$ to czas części użytecznej symbolu. Prostokątne ograniczenie symbolu w~czasie $T_u$ nadaje widmu każdej podnośnej kształt funkcji $\mathrm{sinc}((f - k\Delta f)T_u)$, której zera wypadają na częstotliwościach sąsiednich podnośnych, co zapewnia ich wzajemną ortogonalność i~eliminuje zakłócenia międzykanałowe (ang.~\textit{Inter-Carrier Interference}, ICI) \cite{zielinski2007}.
+Modulacja OFDM (ang.~\textit{Orthogonal Frequency-Division Multiplexing}) dzieli szeroki kanał radiowy na wiele wąskich podnośnych nadawanych równolegle \cite{zielinski2007}. Szybki strumień danych rozdziela się na wolniejsze podstrumienie. Każdy podstrumień moduluje osobną podnośną za pomocą symboli konstelacji (np.~BPSK lub QAM). Podnośne są wzajemnie ortogonalne, gdy ich odstęp spełnia warunek $\Delta f = 1/T_u$, gdzie $T_u$ to czas części użytecznej symbolu. Maksimum widma jednej podnośnej wypada wtedy w~zerach widm pozostałych. Dzięki temu sąsiednie podnośne mogą na siebie zachodzić bez zakłóceń międzykanałowych (ICI, ang.~\textit{Inter-Carrier Interference}) \cite{zielinski2007}.
 
-Zespolone symbole konstelacji $X[k,l]$ tworzą dwuwymiarową siatkę w~dziedzinie podnośnej~$k$ oraz indeksu symbolu w~czasie wolnym $l \in \{0, 1, \dots, M-1\}$, gdzie $M$ to liczba symboli w~ramce. Przy częstotliwości próbkowania $f_s = N_{\mathrm{FFT}}\Delta f$ próbki części użytecznej $l$-tego symbolu generuje się za pomocą $N_{\mathrm{FFT}}$-punktowej odwrotnej dyskretnej transformaty Fouriera (IFFT) \cite{zielinski2007,braun2014}:
+Taka budowa sygnału dobrze sprawdza się w~radarze pasywnym \cite{sturm2011a}. Szerokie pasmo zajmowane łącznie przez wszystkie podnośne zapewnia wysoką rozdzielczość odległościową. Jednocześnie podział kanału na wąskie podnośne ułatwia kompensację zniekształceń wielodrogowych. Kolejne symbole OFDM nadaje się w~stałych odstępach czasu $T_{\mathrm{sym}}$, co tworzy równomierną siatkę próbkowania w~czasie wolnym. Ruch celu wywołuje przesunięcie dopplerowskie $f_D$, które objawia się regularnym obrotem fazy echa między kolejnymi symbolami \cite{braun2014}. Pozwala to wyznaczyć prędkość radialną celu bezpośrednio w~dziedzinie częstotliwości, bez kosztownej korelacji w~dziedzinie czasu \cite{sturm2011a}. Aby zachować ortogonalność podnośnych, przesunięcie dopplerowskie musi pozostać znacznie mniejsze od ich odstępu ($f_D \ll \Delta f$). Dla obiektów naziemnych i~odstępów stosowanych w~Wi-Fi warunek ten jest spełniony z~dużym zapasem \cite{braun2014}.
+
+Zespolone symbole modulacji $X[k,l]$ tworzą dwuwymiarową siatkę. Indeks $k$ numeruje podnośne, a~indeks $l \in \{0, 1, \dots, M-1\}$ oznacza kolejne symbole w~ramce złożonej z~$M$ symboli. Przy częstotliwości próbkowania $f_s = N_{\mathrm{FFT}}\Delta f$ próbki czasowe $l$-tego symbolu wyznacza się przez $N_{\mathrm{FFT}}$-punktową odwrotną dyskretną transformatę Fouriera (IFFT) \cite{zielinski2007}:
 \begin{equation}
-    s[n, l] = \frac{1}{\sqrt{N_{\mathrm{FFT}}}} \sum_{k=0}^{N_{\mathrm{FFT}}-1} X[k,l]\, e^{j \frac{2\pi k n}{N_{\mathrm{FFT}}}}, \qquad n \in \{0, 1, \dots, N_{\mathrm{FFT}}-1\},
+    s[n, l] = \frac{1}{\sqrt{N_{\mathrm{FFT}}}} \sum_{k=0}^{N_{\mathrm{FFT}}-1} X[k,l]\, e^{j \frac{2\pi k n}{N_{\mathrm{FFT}}}}, \qquad n \in \{0, 1, \dots, N_{\mathrm{FFT}}-1\}.
     \label{eq:ofdm_discrete_ifft}
 \end{equation}
-gdzie $1/\sqrt{N_{\mathrm{FFT}}}$ normalizuje energię, a~dla podnośnych spoza zbioru podnośnych aktywnych $\mathcal{K}_{\mathrm{act}}$ (pasm ochronnych i~luk~DC, $k \notin \mathcal{K}_{\mathrm{act}}$) przyjmuje się $X[k,l] = 0$.
+We wzorze~\eqref{eq:ofdm_discrete_ifft} indeks $n$ numeruje kolejne próbki czasowe części użytecznej symbolu, a~$j = \sqrt{-1}$ oznacza jednostkę urojoną. Czynnik wykładniczy $e^{j \frac{2\pi k n}{N_{\mathrm{FFT}}}}$ reprezentuje zespoloną falę nośną $k$-tej podnośnej o~częstotliwości $k\Delta f$ w~chwili próbki~$n$ \cite{zielinski2007}. Mnożenie przez $X[k,l]$ nakłada symbol modulacji na daną podnośną, a~sumowanie składa wszystkie podnośne w~sygnał czasowy. Współczynnik $1/\sqrt{N_{\mathrm{FFT}}}$ normalizuje energię symbolu. Dla podnośnych nieaktywnych ($k \notin \mathcal{K}_{\mathrm{act}}$, czyli pasm ochronnych i~luk~DC) przyjmuje się $X[k,l] = 0$.
 
-Na początek każdego symbolu dołącza się prefiks cykliczny (ang.~\textit{Cyclic Prefix}, CP) będący kopią ostatnich $N_{\mathrm{CP}}$ próbek z~\eqref{eq:ofdm_discrete_ifft}, co daje całkowity czas trwania symbolu:
+Na początek każdego symbolu dołącza się prefiks cykliczny (CP, ang.~\textit{Cyclic Prefix}) o~czasie trwania $T_{\mathrm{CP}}$. Stanowi on kopię ostatnich $N_{\mathrm{CP}}$ próbek z~\eqref{eq:ofdm_discrete_ifft}, co daje całkowity czas trwania symbolu:
 \begin{equation}
     T_{\mathrm{sym}} = T_u + T_{\mathrm{CP}} = \frac{N_{\mathrm{FFT}} + N_{\mathrm{CP}}}{f_s}.
     \label{eq:ofdm_symbol_duration}
 \end{equation}
-Prefiks cykliczny spełnia w~radarze pasywnym dwie kluczowe funkcje. Po pierwsze, chroni przed interferencją międzysymbolową (ISI), dopóki opóźnienia ech spełniają warunek $\tau_{\max} \le T_{\mathrm{CP}}$. Dla $T_{\mathrm{CP}} = 0{,}8~\mu$s daje to zasięg $\Delta R_{\mathrm{CP}} = c T_{\mathrm{CP}}/2 \approx 120~\mathrm{m}$, a~w~802.11ax prefiksy $1{,}6$ i~$3{,}2~\mu$s wydłużają go do $240$ i~$480~\mathrm{m}$ \cite{braun2014}. Po drugie, zamienia splot liniowy z~kanałem wielodrogowym na splot kołowy \cite{zielinski2007}. Po odrzuceniu prefiksu i~wykonaniu transformaty FFT wpływ kanału upraszcza się więc do mnożenia podnośnych przez zespoloną transmitancję $H[k,l]$ \cite{braun2014}.
+Rolę prefiksu cyklicznego w~ochronie przed interferencją międzysymbolową i~uproszczeniu modelu kanału rozwinięto w~rozdziale~\ref{sec:simulation_results} (podrozdział~\ref{subsec:sim_bandwidth_resolution}).
