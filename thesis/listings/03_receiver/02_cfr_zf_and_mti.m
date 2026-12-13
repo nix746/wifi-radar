@@ -9,4 +9,3 @@ zeta_dB = 10 * log10(mean(pwr_x) * mean(1 ./ (pwr_x + epsilon^2)));
 
 H_raw_shifted       = fftshift(H, 1);
 H_no_static_shifted = H_raw_shifted - mean(H_raw_shifted, 2);
-H_shifted           = interpolate_dc_nulls(H_no_static_shifted, params.dc_indices);
