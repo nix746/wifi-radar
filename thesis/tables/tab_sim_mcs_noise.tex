@@ -1,20 +1,20 @@
 \begin{table}[htbp]
     \centering
     \linespread{1.05}\selectfont
-    \caption[Wpływ rzędu modulacji (MCS) na wzmocnienie szumu~$\zeta$ i~kontrast PNFR]{Zestawienie współczynnika wzmocnienia szumu~$\zeta$ oraz kontrastu detekcji~PNFR w~funkcji konstelacji QAM dla indeksów MCS~0--11 (IEEE~802.11ax, $40~\mathrm{MHz}$, \texttt{Model-A}, $N = 10$~prób na MCS)}
+    \caption[Wpływ rzędu modulacji na wzmocnienie szumu~$\zeta$ i~kontrast PNFR]{Średni współczynnik wzmocnienia szumu~$\zeta$ oraz kontrast detekcji~PNFR w~funkcji konstelacji QAM dla indeksów MCS~0--11 (IEEE~802.11ax, $40~\mathrm{MHz}$, \texttt{Model-A}, $N = 10$~prób na MCS)}
     \label{tab:sim_mcs_noise}
     \small
     \renewcommand{\arraystretch}{1.15}
-    \setlength{\tabcolsep}{8pt}
+    \setlength{\tabcolsep}{6pt}
     \begin{tabular}{lccc}
         \toprule
-        \textbf{Modulacja} & \textbf{Indeksy MCS} & \textbf{Wzmocnienie szumu $\zeta$ [dB]} & \textbf{Kontrast PNFR [dB]} \\
+        \textbf{Modulacja} & \textbf{MCS} & \textbf{Wzmocnienie szumu $\zeta$ [dB]} & \textbf{Kontrast PNFR [dB]} \\
         \midrule
-        BPSK / QPSK & $0$--$2$   & $0{,}00$          & $65{,}13$--$65{,}14$ \\
-        16-QAM      & $3$--$4$   & $2{,}69$--$2{,}70$ & $62{,}41$--$62{,}47$ \\
-        64-QAM      & $5$--$7$   & $4{,}19$--$4{,}21$ & $60{,}94$--$60{,}96$ \\
-        256-QAM     & $8$--$9$   & $5{,}25$--$5{,}27$ & $59{,}88$--$59{,}89$ \\
-        1024-QAM    & $10$--$11$ & $6{,}14$          & $58{,}98$--$59{,}10$ \\
+        BPSK / QPSK & $0$--$2$   & $0{,}0$ & $65{,}1$ \\
+        16-QAM      & $3$--$4$   & $2{,}7$ & $62{,}4$ \\
+        64-QAM      & $5$--$7$   & $4{,}2$ & $60{,}9$ \\
+        256-QAM     & $8$--$9$   & $5{,}3$ & $59{,}9$ \\
+        1024-QAM    & $10$--$11$ & $6{,}1$ & $59{,}0$ \\
         \bottomrule
     \end{tabular}
 \end{table}

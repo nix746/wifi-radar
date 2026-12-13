@@ -5,20 +5,16 @@
     \label{tab:sim_signal_tradeoff}
     \small
     \renewcommand{\arraystretch}{1.2}
-    \setlength{\tabcolsep}{5pt}
-    \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.7cm}}
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.4cm}}
         \toprule
         \textbf{Parametr sygnału} & \textbf{Korzyść dla transmisji} & \textbf{Korzyść dla radaru} & \textbf{Ograniczenie radarowe} \\
         \midrule
-        \textbf{Pasmo $B$} ($20$--$160~\mathrm{MHz}$) & Wyższa przepływność (do $1992$ podnośnych) & Rozdzielczość $\Delta R_{\mathrm{act}}: 7{,}93 \to 0{,}96~\mathrm{m}$; zysk koherentny $+9{,}15~\mathrm{dB}$ & Szum $P_N$ wyższy o~$9{,}03~\mathrm{dB}$ (skompensowany zyskiem); podłoga z~luk~DC $-28{,}1~\mathrm{dB}$ ($160~\mathrm{MHz}$, ok.~$7~\mathrm{dB}$ ponad szum) \\
-        \addlinespace[4pt]
-        \textbf{Numerologia} (802.11a vs.~ax) & Większa odporność na wielodrogowość & $4\times$ większy zasięg jednoznaczny $R_{\mathrm{unamb}}$ ($480 \to 1920~\mathrm{m}$) & $3{,}4\times$ dłuższy symbol; spadek $v_{\max}$ z~$\pm 56{,}8$ do $\pm 16{,}7~\mathrm{m/s}$ ($k_{\mathrm{PRI}} = 60$) \\
-        \addlinespace[4pt]
-        \textbf{Prefiks $T_{\mathrm{CP}}$} ($0{,}8$--$3{,}2~\mu\mathrm{s}$) & Brak ISI przy dużym rozmyciu $\tau_{\mathrm{rms}}$ & Splot kołowy do $\Delta R_{\mathrm{CP}} \approx 120$--$480~\mathrm{m}$; strefa~$\Omega_N$ szumu & Wydłużenie $T_{\mathrm{sym}}$ (niższe $v_{\max}$) i~większy narzut czasowy \\
-        \addlinespace[4pt]
-        \textbf{Czas $T_{\mathrm{CPI}}$ i~okno~2D} ($M \approx 280$) & Krótka ramka ($3{,}87~\mathrm{ms}$), małe opóźnienie MAC & Tłumienie listków bocznych do $-92{,}1~\mathrm{dB}$ & Zgrubna oś prędkości ($\Delta v \approx 7{,}16~\mathrm{m/s}$) i~strata SNR ok.~$6{,}1~\mathrm{dB}$ \\
-        \addlinespace[4pt]
-        \textbf{Modulacja MCS} ($0$--$11$) & Wyższa sprawność widmowa (do 1024-QAM) & Brak (optymalne są stałoamplitudowe MCS~0--2) & Wzrost szumu $\zeta$ o~$6{,}14~\mathrm{dB}$ (zasięg NLOS krótszy o~ok.~$18\%$) \\
+        Szerokość pasma $B$ & Wyższa przepływność & Rozdzielczość $\Delta R < 1~\mathrm{m}$ & Podłoga luk~DC do $-28~\mathrm{dB}$ \\
+        Numerologia 802.11ax & Odporność na wielodrogowość & $4\times$ większy zasięg $R_{\mathrm{unamb}}$ & $3{,}4\times$ niższa prędkość $v_{\max}$ \\
+        Prefiks cykliczny $T_{\mathrm{CP}}$ & Brak zakłóceń ISI & Splot kołowy do $120$--$480~\mathrm{m}$ & Dłuższy symbol i~niższe $v_{\max}$ \\
+        Krótka ramka i~okno 2D & Małe opóźnienie MAC & Listki boczne $-92~\mathrm{dB}$ & Zgrubne $\Delta v \approx 7~\mathrm{m/s}$, strata $6~\mathrm{dB}$ \\
+        Wyższy indeks MCS & Wyższa sprawność widmowa & Brak & Szum wyższy o~$6~\mathrm{dB}$, zasięg $-18\%$ \\
         \bottomrule
     \end{tabular}
 \end{table}

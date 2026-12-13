@@ -1,18 +1,19 @@
 \begin{table}[htbp]
     \centering
     \linespread{1.05}\selectfont
-    \caption[Porównanie granic jednoznaczności w~IEEE~802.11a i~802.11ax]{Porównanie granic jednoznaczności odległościowej i~prędkościowej w~standardach IEEE~802.11a oraz 802.11ax ($f_c = 5{,}5~\mathrm{GHz}$, $T_{\mathrm{CP}} = 0{,}8~\mu\mathrm{s}$) wraz z~wynikiem eksperymentu z~rysunku~\ref{fig:sim_doppler_aliasing} ($v = +20{,}0~\mathrm{m/s}$, $k_{\mathrm{PRI}} = 60$)}
+    \caption[Porównanie granic jednoznaczności w~IEEE~802.11a i~802.11ax]{Porównanie granic jednoznaczności odległościowej i~prędkościowej w~standardach IEEE~802.11a oraz 802.11ax ($f_c = 5{,}5~\mathrm{GHz}$, $T_{\mathrm{CP}} = 0{,}8~\mu\mathrm{s}$) wraz z~odczytem prędkości dla $v = +20{,}0~\mathrm{m/s}$ i~$k_{\mathrm{PRI}} = 60$}
     \label{tab:sim_unambiguous_limits}
     \small
     \renewcommand{\arraystretch}{1.15}
-    \setlength{\tabcolsep}{4pt}
+    \setlength{\tabcolsep}{6pt}
     \begin{tabular}{lcccccc}
         \toprule
-        \textbf{Standard} & \textbf{$\Delta f$} & \textbf{$T_{\mathrm{sym}}$} & \textbf{$R_{\mathrm{unamb}}$} & \textbf{$v_{\max}$ ($k_{\mathrm{PRI}}=1$)} & \textbf{$v_{\max}$ ($k_{\mathrm{PRI}}=60$)} & \textbf{Odczyt $v$ (moc)} \\
-        & \textbf{[kHz]} & \textbf{[$\mu$s]} & \textbf{[m]} & \textbf{[m/s]} & \textbf{[m/s]} & \textbf{[m/s] ([dB])} \\
+        \textbf{Standard} & \textbf{$\Delta f$} & \textbf{$T_{\mathrm{sym}}$} & \textbf{$R_{\mathrm{unamb}}$} & \multicolumn{2}{c}{\textbf{$v_{\max}$ [m/s]}} & \textbf{Odczyt $\hat{v}$} \\
+        \cmidrule(lr){5-6}
+        & \textbf{[kHz]} & \textbf{[$\mu$s]} & \textbf{[m]} & \textbf{$k_{\mathrm{PRI}} = 1$} & \textbf{$k_{\mathrm{PRI}} = 60$} & \textbf{[m/s]} \\
         \midrule
-        802.11a  & $312{,}5$  & $4{,}0$  & $480$  & $\pm 3409{,}1$ & $\pm 56{,}82$ & $+20{,}00$ ($+19{,}6$) \\
-        802.11ax & $78{,}125$ & $13{,}6$ & $1920$ & $\pm 1002{,}7$ & $\pm 16{,}71$ & $-13{,}41$ ($+20{,}9$) \\
+        802.11a  & $312{,}5$  & $4{,}0$  & $480$  & $\pm 3409$ & $\pm 56{,}8$ & $+20{,}0$ \\
+        802.11ax & $78{,}125$ & $13{,}6$ & $1920$ & $\pm 1003$ & $\pm 16{,}7$ & $-13{,}4$ \\
         \bottomrule
     \end{tabular}
 \end{table}

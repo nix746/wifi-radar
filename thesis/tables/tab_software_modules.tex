@@ -4,35 +4,28 @@
     \caption{Zestawienie głównych plików symulatora w~podziale na etapy potoku i~warstwy oprogramowania}
     \label{tab:software_modules}
     \footnotesize
-    \begin{tabular}{|p{3.0cm}|p{3.8cm}|p{7.5cm}|}
-        \hline
-        \textbf{Etap / Warstwa} & \textbf{Fasada (\texttt{src/})} & \textbf{Funkcje (\texttt{lib/})} \\
-        \hline
+    \renewcommand{\arraystretch}{1.15}
+    \setlength{\tabcolsep}{8pt}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Etap} & \textbf{Fasada w~\texttt{src/}} & \textbf{Funkcje w~\texttt{lib/}} \\
+        \midrule
         1.~Nadajnik & \texttt{step1\_transmitter.m} & \texttt{get\_wifi\_params.m} \\
-        \hline
+        \midrule
         2.~Kanał & \texttt{step2\_channel.m} & \texttt{get\_carrier\_frequency.m} \\
-        \cline{3-3}
                  &                          & \texttt{get\_tgax\_propagation\_params.m} \\
-        \cline{3-3}
                  &                          & \texttt{configure\_targets.m} \\
-        \hline
+        \midrule
         3.~Odbiornik & \texttt{step3\_receiver.m} & \texttt{demodulate.m} \\
-        \cline{3-3}
-                           &                             & \texttt{estimate\_channel.m} \\
-        \cline{3-3}
-                           &                             & \texttt{interpolate\_dc\_nulls.m} \\
-        \cline{3-3}
-                           &                             & \texttt{compute\_range\_doppler\_map.m} \\
-        \cline{3-3}
-                           &                             & \texttt{calculate\_physical\_axes.m} \\
-        \hline
+                     &                            & \texttt{estimate\_channel.m} \\
+                     &                            & \texttt{interpolate\_dc\_nulls.m} \\
+                     &                            & \texttt{compute\_range\_doppler\_map.m} \\
+                     &                            & \texttt{calculate\_physical\_axes.m} \\
+        \midrule
         4.~Detekcja & \texttt{step4\_interpreter.m} & \texttt{get\_detection\_algorithm.m} \\
-        \cline{3-3}
-                    &                                & \texttt{binary\_successive\_target\_cancellation.m} \\
-        \cline{3-3}
-                    &                                & \texttt{coherent\_successive\_target\_cancellation.m} \\
-        \cline{3-3}
-                    &                                & \texttt{compute\_pnfr.m} \\
-        \hline
+                    &                               & \texttt{binary\_successive\_target\_cancellation.m} \\
+                    &                               & \texttt{coherent\_successive\_target\_cancellation.m} \\
+                    &                               & \texttt{compute\_pnfr.m} \\
+        \bottomrule
     \end{tabular}
 \end{table}
