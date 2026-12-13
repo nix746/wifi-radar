@@ -1,0 +1,43 @@
+\begin{table}[htbp]
+    \centering
+    \linespread{1.05}\selectfont
+    \caption[Zestawienie statystyk detekcji Monte Carlo z~zasięgiem granicznym]{Zestawienie statystyk detekcji Monte Carlo ($N = 240$~prób, \texttt{Model-C}) z~teoretycznym zasięgiem granicznym $R_{\max}$}
+    \label{tab:sim_mc_summary}
+    \small
+    \renewcommand{\arraystretch}{1.18}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{lccccccc}
+        \toprule
+        \textbf{Klasa celu ($N$)} & \textbf{$R_{\max}$} & \textbf{$P_D$} & \textbf{95\% CI} & \textbf{$R_{50}$} & \textbf{$R_{80}$} & \textbf{$\mathrm{RMSE}_R$} & \textbf{$\mathrm{RMSE}_v$} \\
+        & \textbf{[m]} & \textbf{[\%]} & \textbf{[\%]} & \textbf{[m]} & \textbf{[m]} & \textbf{[m]} & \textbf{[m/s]} \\
+        \midrule
+        \multicolumn{8}{l}{\textit{a) Maskowanie binarne (Binary STC)}} \\
+        Samochód szybki ($235$) & $37{,}3$ & $57{,}0$ & $[50{,}6;\, 63{,}2]$ & $38{,}1$ & $11{,}0$ & $1{,}12$ & $1{,}91$ \\
+        Samochód wolny ($244$) & $24{,}4$ & $20{,}9$ & $[16{,}3;\, 26{,}4]$ & $12{,}5$ & --- & $0{,}62$ & $5{,}39$ \\
+        Rowerzysta ($346$) & $25{,}3$ & $33{,}2$ & $[28{,}5;\, 38{,}4]$ & $21{,}5$ & --- & $1{,}10$ & $2{,}03$ \\
+        Pieszy ($583$) & $15{,}3$ & $12{,}0$ & $[9{,}6;\, 14{,}9]$ & $4{,}8$ & --- & $0{,}50$ & $6{,}18$ \\
+        Zwierzę ($346$) & $11{,}4$--$18{,}7$ & $12{,}4$ & $[9{,}4;\, 16{,}3]$ & $5{,}8$ & --- & $0{,}54$ & $3{,}74$ \\
+        \midrule
+        \addlinespace[4pt]
+        \multicolumn{8}{l}{\textit{b) Odejmowanie koherentne (Coherent STC)}} \\
+        Samochód szybki ($235$) & $37{,}3$ & $66{,}8$ & $[60{,}6;\, 72{,}5]$ & $38{,}9$ & $32{,}1$ & $1{,}09$ & $1{,}37$ \\
+        Samochód wolny ($244$) & $24{,}4$ & $31{,}1$ & $[25{,}7;\, 37{,}2]$ & $24{,}6$ & --- & $1{,}43$ & $5{,}23$ \\
+        Rowerzysta ($346$) & $25{,}3$ & $41{,}9$ & $[36{,}8;\, 47{,}2]$ & $24{,}9$ & $17{,}9$ & $1{,}14$ & $1{,}57$ \\
+        Pieszy ($583$) & $15{,}3$ & $19{,}6$ & $[16{,}5;\, 23{,}0]$ & $13{,}6$ & --- & $1{,}34$ & $6{,}00$ \\
+        Zwierzę ($346$) & $11{,}4$--$18{,}7$ & $22{,}5$ & $[18{,}5;\, 27{,}2]$ & $13{,}3$ & $3{,}0$ & $1{,}43$ & $3{,}72$ \\
+        \bottomrule
+    \end{tabular}
+    \par\vspace{8pt}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Metryki ramkowe (metoda)} & \textbf{Detekcje} & \textbf{FA} & \textbf{Iteracje} & \textbf{$P_{\mathrm{FA}}(K = 0)$} \\
+        & \textbf{[/ramkę]} & \textbf{[/ramkę]} & \textbf{(odrzucone)} & \\
+        \midrule
+        Maskowanie binarne (\textit{Binary STC}) & $2{,}41$ & $0{,}69$ & $2{,}4$ ($0{,}0$) & $0{,}0\%$ \\
+        Odejmowanie koherentne (\textit{Coherent STC}) & $5{,}01$ & $2{,}64$ & $32{,}6$ ($27{,}6$) & $0{,}0\%$ \\
+        \bottomrule
+    \end{tabular}
+    \par\vspace{4pt}
+    {\footnotesize\raggedright Zapis ,,---'' oznacza $P_D < 80\%$ już w~pierwszym przedziale odległości (dla wolnego samochodu w~\textit{Coherent STC} $P_D$ przekracza lokalnie $88\%$ w~przedziale $10$--$15~\mathrm{m}$).\par}
+\end{table}

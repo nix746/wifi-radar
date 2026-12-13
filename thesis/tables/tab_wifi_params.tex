@@ -1,25 +1,31 @@
 \begin{table}[htbp]
     \centering
+    \linespread{1.05}\selectfont
     \caption[Parametry warstwy fizycznej IEEE 802.11a i~802.11ax istotne dla przetwarzania radarowego]{Parametry warstwy fizycznej IEEE 802.11a i~802.11ax istotne dla przetwarzania radarowego \cite{1999,2021}}
     \label{tab:wifi_params}
-    \small
-    \begin{tabular}{|l|c|c|}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{4.8cm}|c|c|c|c|c|}
         \hline
-        \textbf{Parametr} & \textbf{802.11a (Non-HT)} & \textbf{802.11ax (HE-SU)} \\
+        \textbf{Parametr} & \textbf{802.11a} & \multicolumn{4}{c|}{\textbf{802.11ax (HE-SU)}} \\
+        \cline{2-6}
+        & \textbf{20~MHz} & \textbf{20~MHz} & \textbf{40~MHz} & \textbf{80~MHz} & \textbf{160~MHz} \\
         \hline
-        Pasma częstotliwości & 5~GHz & 2,4 / 5 / 6~GHz \\
-        Szerokości kanału & 20~MHz & 20 / 40 / 80 / 160~MHz \\
-        Rozmiar FFT $N_{\mathrm{FFT}}$ & 64 & 256 / 512 / 1024 / 2048 \\
-        Odstęp podnośnych $\Delta f$ & 312,5~kHz & 78,125~kHz \\
-        Czas użyteczny symbolu $T_u$ & 3,2~$\mu$s & 12,8~$\mu$s \\
-        Prefiks cykliczny $T_{\mathrm{CP}}$ & 0,8~$\mu$s & 0,8 / 1,6 / 3,2~$\mu$s \\
-        Czas symbolu $T_{\mathrm{sym}}$ (dla $T_{\mathrm{CP}} = 0{,}8~\mu$s) & 4,0~$\mu$s & 13,6~$\mu$s \\
-        Podnośne aktywne (danych + pilotowe) & 52 (48 + 4) & 242 / 484 / 996 / 1992 \\
-        Podnośne pilotowe & 4 & 8 / 16 / 16 / 32 \\
-        Podnośne zerowe w~centrum pasma (DC) & 1 & 3 / 5 / 5 / 23 \\
-        Podnośne ochronne (lewe / prawe) & 6 / 5 & 6/5 (20~MHz), 12/11 (pozostałe) \\
-        Pola treningowe preambuły & L-STF, L-LTF & L-STF, L-LTF, HE-STF, HE-LTF \\
-        Modulacje pola danych & BPSK -- 64-QAM & BPSK -- 1024-QAM \\
+        Pasma częstotliwości & 5~GHz & \multicolumn{4}{c|}{2,4 / 5 / 6~GHz} \\
+        Rozmiar FFT $N_{\mathrm{FFT}}$ & 64 & 256 & 512 & 1024 & 2048 \\
+        Odstęp podnośnych $\Delta f$ & 312,5~kHz & \multicolumn{4}{c|}{78,125~kHz} \\
+        Czas użyteczny symbolu $T_u$ & 3,2~$\mu$s & \multicolumn{4}{c|}{12,8~$\mu$s} \\
+        Prefiks cykliczny $T_{\mathrm{CP}}$ & 0,8~$\mu$s & \multicolumn{4}{c|}{0,8 / 1,6 / 3,2~$\mu$s} \\
+        Czas symbolu $T_{\mathrm{sym}}$ ($T_{\mathrm{CP}} = 0{,}8~\mu$s) & 4,0~$\mu$s & \multicolumn{4}{c|}{13,6~$\mu$s} \\
+        Podnośne aktywne (danych + pilot.) & 52 (48+4) & 242 & 484 & 996 & 1992 \\
+        Podnośne pilotowe & 4 & 8 & 16 & 16 & 32 \\
+        Podnośne zerowe wewnątrz pasma (DC) & 1 & 3 & 5 & 5 & 23 (+ 2$\times$5)* \\
+        Podnośne ochronne (lewe / prawe) & 6 / 5 & 6 / 5 & 12 / 11 & 12 / 11 & 12 / 11 \\
+        Pola treningowe preambuły & L-STF, L-LTF & \multicolumn{4}{c|}{L-STF, L-LTF, HE-STF, HE-LTF} \\
+        Modulacje i~indeksy MCS & BPSK--64-QAM (0--7) & \multicolumn{4}{c|}{BPSK--1024-QAM (0--11)} \\
+        Maks. długość ładunku & 4095~B (PSDU) & \multicolumn{4}{c|}{6\,500\,631~B (APEP)} \\
         \hline
     \end{tabular}
+    \\[1ex]
+    \footnotesize * W~trybie 160~MHz oprócz centralnej luki 23~podnośnych występują dwie 5-podnośne luki DC w~podkanałach 80~MHz.
 \end{table}
