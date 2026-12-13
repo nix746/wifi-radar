@@ -1,22 +1,22 @@
 \begin{table}[htbp]
     \centering
     \linespread{1.05}\selectfont
-    \caption[Wpływ szerokości pasma na rozdzielczość, budżet szumu i~separację dwóch celów]{Wpływ szerokości pasma IEEE~802.11ax na rozdzielczość odległościową, budżet szumu termicznego oraz wyniki separacji dwóch obiektów ($R_1 = 7{,}50~\mathrm{m}$, $R_2 = 11{,}25~\mathrm{m}$, \texttt{Model-A}, MCS~0)}
+    \caption[Wpływ szerokości pasma na rozdzielczość, budżet szumu i~separację dwóch celów]{Wpływ szerokości pasma IEEE~802.11ax na rozdzielczość odległościową, budżet szumu oraz separację dwóch obiektów ($R_1 = 7{,}5~\mathrm{m}$, $R_2 = 11{,}25~\mathrm{m}$, \texttt{Model-A}, MCS~0)}
     \label{tab:sim_bandwidth_resolution}
     \footnotesize
     \renewcommand{\arraystretch}{1.15}
-    \setlength{\tabcolsep}{4pt}
+    \setlength{\tabcolsep}{6pt}
     \begin{tabular}{ccccccc}
         \toprule
-        \textbf{$B$} & \textbf{$\Delta R$ / $\Delta R_{\mathrm{act}}$} & \textbf{$P_N$} & \textbf{$\mathrm{SNR}_{\mathrm{eff}}$} & \textbf{Maksima: $R$ [m] ([dB])} & \textbf{Siodło / sep.} & \textbf{Tło\textsuperscript{c}} \\
-        \textbf{[MHz]} & \textbf{[m]} & \textbf{[dBm]} & \textbf{[dB]} & & \textbf{[dB]} & \textbf{[dB]} \\
+        \textbf{$B$} & \textbf{$\Delta R$} & \textbf{$\Delta R_{\mathrm{act}}$} & \textbf{$\mathrm{SNR}_{\mathrm{eff}}$} & \textbf{Wykryte maksima} & \textbf{Separacja} & \textbf{Tło $20$--$45~\mathrm{m}$\textsuperscript{c}} \\
+        \textbf{[MHz]} & \textbf{[m]} & \textbf{[m]} & \textbf{[dB]} & \textbf{[m]} & \textbf{[dB]} & \textbf{[dB]} \\
         \midrule
-        $20$  & $7{,}50$ / $7{,}93$ & $-93{,}96$ & $43{,}96$ & $15{,}00$ ($+13{,}20$)\textsuperscript{a} & --- & ---\textsuperscript{c} \\
-        $40$  & $3{,}75$ / $3{,}97$ & $-90{,}95$ & $40{,}95$ & $3{,}75$ ($+12{,}50$); $13{,}13$ ($+19{,}38$) & $-20{,}94$\textsuperscript{b} / --- & $-46{,}93$ \\
-        $80$  & $1{,}88$ / $1{,}93$ & $-87{,}94$ & $37{,}94$ & $6{,}56$ ($+22{,}05$); $11{,}72$ ($+25{,}83$) & $-7{,}52$ / $29{,}57$ & $-39{,}17$ \\
-        $160$ & $0{,}94$ / $0{,}96$ & $-84{,}93$ & $34{,}93$ & $7{,}50$ ($+27{,}10$); $11{,}25$ ($+30{,}03$) & $+5{,}26$ / $21{,}84$ & $-28{,}07$ \\
+        $20$  & $7{,}5$ & $7{,}9$ & $44{,}0$ & $15{,}0$\textsuperscript{a} & --- & ---\textsuperscript{c} \\
+        $40$  & $3{,}8$ & $4{,}0$ & $41{,}0$ & $3{,}8$;\, $13{,}1$ & ---\textsuperscript{b} & $-46{,}9$ \\
+        $80$  & $1{,}9$ & $1{,}9$ & $37{,}9$ & $6{,}6$;\, $11{,}7$ & $29{,}6$ & $-39{,}2$ \\
+        $160$ & $0{,}9$ & $1{,}0$ & $34{,}9$ & $7{,}5$;\, $11{,}3$ & $21{,}8$ & $-28{,}1$ \\
         \bottomrule
     \end{tabular}
     \par\vspace{4pt}
-    {\footnotesize\raggedright \textsuperscript{a}~Oba echa zlewają się w~jeden szeroki listek. \textsuperscript{b}~Wcięcie interferencyjne w~przeciwfazie dokładnie w~położeniu pieszego ($7{,}50~\mathrm{m}$), bez poprawnej separacji celów. \textsuperscript{c}~Mediana przekroju w~strefie $20$--$45~\mathrm{m}$; w~paśmie $20~\mathrm{MHz}$ strefę obejmuje listek główny (mediana 2D mapy wynosi $-45{,}86~\mathrm{dB}$).\par}
+    {\footnotesize\raggedright \textsuperscript{a}~Oba echa zlewają się w~jeden szeroki listek. \textsuperscript{b}~Wcięcie interferencyjne w~przeciwfazie przy $7{,}5~\mathrm{m}$, bez poprawnej separacji celów. \textsuperscript{c}~Mediana przekroju w~strefie $20$--$45~\mathrm{m}$; dla $20~\mathrm{MHz}$ strefę obejmuje listek główny, a~mediana całej mapy 2D wynosi $-45{,}9~\mathrm{dB}$.\par}
 \end{table}
