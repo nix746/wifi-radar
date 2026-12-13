@@ -54,7 +54,7 @@ Parametryzację fizyczną kanału i~celów powiązano z~rzeczywistymi warunkami 
 
 Przeliczenie parametrów fizycznych pojedynczego celu w~funkcji \texttt{configure\_\allowbreak targets.m} przedstawiono na listingu~\ref{lst:ch_target_radar_eq}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/02_channel/01_target_radar_equation.m}
     \caption{Przeliczenie parametrów fizycznych celu na opóźnienie, przesunięcie Dopplera i~zespoloną amplitudę echa (\texttt{lib/configure\_targets.m})}
     \label{lst:ch_target_radar_eq}
@@ -64,7 +64,7 @@ Opóźnienie \texttt{del\_spl} i~częstotliwość Dopplera \texttt{dop\_hz} wyzn
 
 Syntezę opóźnionych i~zmodulowanych ech w~module \texttt{step2\_\allowbreak channel.m} przedstawiono na listingu~\ref{lst:ch_fractional_delay}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/02_channel/02_target_fractional_delay.m}
     \caption{Synteza opóźnienia całkowitego i~ułamkowego w~dziedzinie FFT oraz modulacja dopplerowska ech celów (\texttt{src/step2\_channel.m})}
     \label{lst:ch_fractional_delay}
@@ -74,7 +74,7 @@ Model \texttt{wlan\allowbreak TGax\allowbreak Channel} wprowadza stałe opóźni
 
 Złożenie sygnału tła z~echami celów oraz dodanie szumu termicznego pokazano na listingu~\ref{lst:ch_thermal_noise}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/02_channel/03_thermal_noise_awgn.m}
     \caption{Wyznaczenie budżetu szumu termicznego i~dodanie szumu AWGN zakotwiczonego do mocy nominalnej (\texttt{src/step2\_channel.m})}
     \label{lst:ch_thermal_noise}
@@ -94,7 +94,7 @@ Wspólny zegar układu współlokowanego (podrozdział~\ref{subsec:pbr_fundament
 
 Świadomie zrezygnowano z~demodulatorów pakietu WLAN Toolbox. Narzędzia te rozdzielają standardy 802.11a i~802.11ax, wycinają pasma ochronne oraz wykonują korekcje komunikacyjne zniekształcające odpowiedź kanału. Oba tory zdemodulowano wspólną funkcją \texttt{demodulate.m}, przedstawioną na listingu~\ref{lst:rx_demodulation}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/03_receiver/01_ofdm_demodulation.m}
     \caption{Ręczna demodulacja OFDM: usunięcie prefiksu cyklicznego i~transformata FFT (\texttt{lib/demodulate.m})}
     \label{lst:rx_demodulation}
@@ -107,7 +107,7 @@ Własna funkcja zachowuje pełną macierz $N_{\mathrm{FFT}} \times M$ wraz z~pas
 
 Zdemodulowane macierze \texttt{F\_rx} i~\texttt{F\_tx} przekazano do funkcji \texttt{estimate\_\allowbreak channel.m}, której działanie przedstawiono na listingu~\ref{lst:rx_cfr_mti}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/03_receiver/02_cfr_zf_and_mti.m}
     \caption{Estymacja odpowiedzi kanału przez dzielenie podnośnych, wyznaczenie wzmocnienia szumu oraz tłumienie ech stałych (\texttt{lib/estimate\_channel.m})}
     \label{lst:rx_cfr_mti}
@@ -117,7 +117,7 @@ Estymator dzielący~\eqref{eq:cfr_zf_estimator} zabezpieczono regularyzacją $\v
 
 Efekt estymacji kanału i~usunięcia średniej czasowej dla scenariusza referencyjnego zilustrowano na rysunku~\ref{fig:impl_channel_matrix}. Ten oraz dwa kolejne rysunki (\ref{fig:impl_h_dc_interp} i~\ref{fig:impl_h_window}) wykreślono na wspólnej wycentrowanej osi częstotliwości $k \in [-256,\ +255]$ oraz w~jednej skali kolorów od $-42$ do $+10~\mathrm{dB}$, przy czym każdy kolejny rysunek startuje bezpośrednio od macierzy wyjściowej etapu poprzedniego.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_1a_macierz_h_tlumienie_ech.png}
     \caption{Moduł macierzy transmitancji $|H(k,l)|$: przed tłumieniem ech stałych (\texttt{H\_raw}, a) i~po odjęciu średniej czasowej (\texttt{H\_no\_static}, b)}
@@ -131,7 +131,7 @@ Na panelu~a) bezpośrednia estymata \texttt{H\_raw} ($512$~podnośnych, $280$~sy
 
 Uzupełnianie wewnętrznych luk~DC w~funkcji \texttt{interpolate\_\allowbreak dc\_nulls.m} zgodnie z~\eqref{eq:dc_linear_interp} pokazano na listingu~\ref{lst:rx_dc_interp}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/03_receiver/03_dc_null_interpolation.m}
     \caption{Wykrywanie spójnych luk DC i~wektorowa interpolacja liniowa między skrajnymi aktywnymi podnośnymi (\texttt{lib/interpolate\_dc\_nulls.m})}
     \label{lst:rx_dc_interp}
@@ -141,7 +141,7 @@ W~posortowanym wektorze \texttt{dc} wykryto granice spójnych bloków pustych po
 
 Działanie interpolacji liniowej -- wprost na macierzy wyjściowej z~rysunku~\ref{fig:impl_channel_matrix}b -- przedstawiono na rysunku~\ref{fig:impl_h_dc_interp} w~tej samej skali od $-42$ do $+10~\mathrm{dB}$.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_1b_macierz_h_interpolacja_dc.png}
     \caption{Moduł macierzy transmitancji $|H(k,l)|$: przed interpolacją luk DC (\texttt{H\_no\_static}, a) oraz po interpolacji liniowej (\texttt{H\_shifted}, b)}
@@ -155,7 +155,7 @@ Na panelu~a) w~centrum pasma ($k = 0$) widoczna jest wyraźna ciemna linia pięc
 
 Kolejnym krokiem przed transformatą dwuwymiarową jest nałożenie separowalnego okna 2D Blackmana--Harrisa~\eqref{eq:window_2d_sep} w~funkcji \texttt{compute\_\allowbreak range\_\allowbreak doppler\_\allowbreak map.m}, co przedstawiono na listingu~\ref{lst:rx_window_2d}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/03_receiver/04_window_2d_blackman_harris.m}
     \caption{Konstrukcja separowalnego okna 2D Blackmana--Harrisa dopasowanego do pasma aktywnego i~znormalizowanego energetycznie (\texttt{lib/compute\_range\_doppler\_map.m})}
     \label{lst:rx_window_2d}
@@ -165,7 +165,7 @@ Na skrajach macierzy \texttt{H\_shifted} leżą wyzerowane pasma ochronne. Gdyby
 
 Zamykający etap kondycjonowania macierzy przed transformatą 2D -- od wyniku z~rysunku~\ref{fig:impl_h_dc_interp}b -- zilustrowano na rysunku~\ref{fig:impl_h_window} w~tej samej skali od $-42$ do $+10~\mathrm{dB}$.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_1c_macierz_h_okno_2d.png}
     \caption{Moduł macierzy transmitancji $|H(k,l)|$: przed oknowaniem (\texttt{H\_shifted}, a) oraz po nałożeniu okna 2D Blackmana--Harrisa (b)}
@@ -179,7 +179,7 @@ Po nałożeniu okna wagowego (panel~b) brzegi pasma aktywnego oraz początek i~k
 
 Dalszą część funkcji \texttt{compute\_\allowbreak range\_\allowbreak doppler\_\allowbreak map.m} -- wyznaczenie zespolonego i~rzeczywistego periodogramu~\eqref{eq:cper_2d}--\eqref{eq:per_power_gain} z~zoknowanej macierzy z~podrozdziału~\ref{subsubsec:rx_windowing} -- przedstawiono na listingu~\ref{lst:rx_periodogram}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/03_receiver/05_range_doppler_periodogram.m}
     \caption{Dopełnianie zerami, dwuwymiarowa transformata IFFT/FFT oraz wyznaczenie periodogramu mocy (\texttt{lib/compute\_range\_doppler\_map.m})}
     \label{lst:rx_periodogram}
@@ -189,7 +189,7 @@ Wymiary \texttt{N\_per} i~\texttt{M\_per} dobrano jako czterokrotność kolejnej
 
 Kalibrację osi fizycznych~\eqref{eq:grid_to_physical_axes} w~funkcji \texttt{calculate\_\allowbreak physical\_\allowbreak axes.m} przedstawiono na listingu~\ref{lst:rx_axes}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/03_receiver/06_physical_axes.m}
     \caption{Kalibracja osi fizycznych odległości i~prędkości radialnej z~indeksowaniem zgodnym z~\texttt{fftshift} (\texttt{lib/calculate\_physical\_axes.m})}
     \label{lst:rx_axes}
@@ -199,14 +199,14 @@ Okres powtarzania symboli \texttt{T\_O} uwzględnia prefiks cykliczny oraz mnoż
 
 Działanie pełnego toru kondycjonowania dla scenariusza referencyjnego przedstawiono na rysunkach~\ref{fig:impl_range_doppler_3d} i~\ref{fig:impl_range_doppler_2d} we wspólnej skali od $-45$ do $+55~\mathrm{dB}$. Rysunek~\ref{fig:impl_range_doppler_3d} ukazuje widok~3D pełnej mapy jednoznacznej, natomiast rysunek~\ref{fig:impl_range_doppler_2d} prezentuje zbliżenie~2D na strefę celów ($R \in [0,\ 30]~\mathrm{m}$, $v \in [-25,\ +25]~\mathrm{m/s}$).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_2a_mapa_range_doppler_3d.png}
     \caption{Widok~3D pełnej mapy odległość--prędkość: a)~periodogram bazowy, b)~mapa po kondycjonowaniu}
     \label{fig:impl_range_doppler_3d}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_2b_mapa_range_doppler_2d.png}
     \caption{Zbliżenie~2D na strefę celów: a)~periodogram bazowy, b)~mapa po kondycjonowaniu z~wykryciami \textit{Coherent STC}}
@@ -220,7 +220,7 @@ Na surowym periodogramie (panele~a na obu rysunkach) pik DPI w~$(0~\mathrm{m},\ 
 
 Moduł \texttt{step4\_\allowbreak interpreter.m} wybiera przez funkcję \texttt{get\_\allowbreak detection\_\allowbreak algorithm.m} wariant z~maskowaniem binarnym (\textit{Binary STC}) lub odejmowaniem koherentnym (\textit{Coherent STC}). Oba detektory wyznaczają próg CFAR~\eqref{eq:ml_noise_estimator}--\eqref{eq:cfar_threshold} w~sposób pokazany na listingu~\ref{lst:rx_cfar}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/03_receiver/07_cfar_threshold.m}
     \caption{Estymacja mocy szumu tła poza strefą prefiksu cyklicznego i~wyznaczenie progu CFAR (\texttt{lib/coherent\_successive\_target\_cancellation.m})}
     \label{lst:rx_cfar}
@@ -230,7 +230,7 @@ Moc szumu \texttt{sigma2\_hat} oszacowano w~strefie poza zasięgiem prefiksu cyk
 
 W~pętli STC (z~limitem \texttt{max\_iter = 200} chroniącym przed zapętleniem) maksima powyżej progu \texttt{eta} doprecyzowano interpolacją paraboliczną (podrozdział~\ref{subsec:target_detection_extraction}). Wariant z~maskowaniem binarnym (\textit{Binary STC}, funkcja \texttt{binary\_\allowbreak successive\_\allowbreak target\_\allowbreak cancellation.m}) przedstawiono na listingu~\ref{lst:rx_binary_stc}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/03_receiver/08_binary_stc_masking.m}
     \caption{Wyszukiwanie szczytu na mapie i~maskowanie eliptyczne listka głównego w~wariancie binarnym (\texttt{lib/binary\_successive\_target\_cancellation.m})}
     \label{lst:rx_binary_stc}
@@ -240,7 +240,7 @@ W~każdej iteracji z~wyszukiwania wykluczono komórki zablokowane w~masce logicz
 
 Wariant z~odejmowaniem koherentnym (\textit{Coherent STC}, funkcja \texttt{coherent\_\allowbreak successive\_\allowbreak target\_\allowbreak cancellation.m}) realizujący zależność~\eqref{eq:coherent_stc_subtraction} przedstawiono na listingu~\ref{lst:rx_coherent_stc}.
 
-\begin{listing}[H]
+\begin{listing}[htbp]
     \inputminted{matlab}{listings/03_receiver/09_coherent_stc_subtraction.m}
     \caption{Synteza repliki celu z~wektorów jednowymiarowych i~koherentne odejmowanie od zespolonego periodogramu (\texttt{lib/coherent\_successive\_target\_cancellation.m})}
     \label{lst:rx_coherent_stc}

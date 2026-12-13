@@ -1,4 +1,4 @@
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \linespread{1.05}\selectfont
     \caption[Synteza kompromisów pomiędzy parametrami sygnału Wi-Fi a~rezultatem radarowym]{Synteza kompromisów pomiędzy parametrami sygnału komunikacyjnego IEEE~802.11 a~rezultatem radarowym w~badanym układzie}
@@ -13,8 +13,9 @@
         Szerokość pasma $B$ & Wyższa przepływność & Rozdzielczość $\Delta R < 1~\mathrm{m}$ & Podłoga luk~DC do $-28~\mathrm{dB}$ \\
         Numerologia 802.11ax & Odporność na wielodrogowość & $4\times$ większy zasięg $R_{\mathrm{unamb}}$ & $3{,}4\times$ niższa prędkość $v_{\max}$ \\
         Prefiks cykliczny $T_{\mathrm{CP}}$ & Brak zakłóceń ISI & Splot kołowy do $120$--$480~\mathrm{m}$ & Dłuższy symbol i~niższe $v_{\max}$ \\
-        Krótka ramka i~okno 2D & Małe opóźnienie MAC & Listki boczne $-92~\mathrm{dB}$ & Zgrubne $\Delta v \approx 7~\mathrm{m/s}$, strata $6~\mathrm{dB}$ \\
-        Wyższy indeks MCS & Wyższa sprawność widmowa & Brak & Szum wyższy o~$6~\mathrm{dB}$, zasięg $-18\%$ \\
+        Krótka ramka ($T_{\mathrm{CPI}} \approx 3{,}8~\mathrm{ms}$) & Małe opóźnienie dostępu do medium & Proste przetwarzanie pojedynczej ramki & Zgrubna rozdzielczość $\Delta v \approx 7{,}16~\mathrm{m/s}$ \\
+        Okno 2D Blackmana--Harrisa & --- & Tłumienie listków bocznych do $-92{,}1~\mathrm{dB}$ & $4\times$ szerszy listek, strata SNR ok.~$6{,}1~\mathrm{dB}$~\cite{braun2014} \\
+        Wyższy indeks MCS & Wyższa przepływność łącza & Brak & Strata kontrastu ponad $6~\mathrm{dB}$, zasięg krótszy o~ok.~$18\%$ \\
         \bottomrule
     \end{tabular}
 \end{table}

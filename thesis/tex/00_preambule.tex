@@ -22,13 +22,36 @@
 \usetikzlibrary{arrows.meta, positioning, fit, backgrounds, shapes.geometric}
 \usepackage{caption}
 \usepackage{float}
+\makeatletter
+\IfFileExists{placeins.sty}{%
+    \usepackage[section]{placeins}%
+}{%
+    \newcommand{\FloatBarrier}{%
+        \par
+        \ifx\@deferlist\@empty\else
+            \newpage
+            \ifx\@deferlist\@empty\else
+                \clearpage
+            \fi
+        \fi
+    }%
+}
+\makeatother
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{enumitem}
 \setlist{nosep}
 \setcounter{tocdepth}{2}
 
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\emergencystretch=1.5em
+
 \pretocmd{\section}{\clearpage}{}{}
+\pretocmd{\subsection}{\FloatBarrier}{}{}
+
+\captionsetup[listing]{skip=4pt}
 
 \input{tex/01_title_page}
 
