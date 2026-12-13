@@ -248,13 +248,22 @@ Wariant z~odejmowaniem koherentnym (\textit{Coherent STC}, funkcja \texttt{coher
 
 Przed dopisaniem nowego obiektu sprawdzono, czy maksimum nie leży w~węższej elipsie $-3~\mathrm{dB}$ wokół już usuniętego celu. Odrzuca to drobne pozostałości wynikające z~niedokładnego dopasowania repliki. Zamiast kosztownej transformaty 2D w~każdej iteracji wykorzystano separowalność okna i~zsyntetyzowano replikę jako iloczyn dwóch transformat 1D (linie~1--2, 6--7), co znacząco przyspiesza pętlę ekstrakcji. Przy aktywnej fladze \texttt{mti\_applied} z~wektora czasowego odjęto średnią (linie~3--5). Dzięki temu replika dokładnie odwzorowuje wycięcie przy zerowej prędkości i~nie pozostawia fałszywego residuum przy wolnych celach. Na końcu replikę dopasowano w~amplitudzie i~fazie do szczytu w~\texttt{CPer\_F}, odjęto ją od zespolonego periodogramu i~zaktualizowano mapę mocy \texttt{Per\_F} (linie~8--10). Usuwa to z~mapy jednocześnie listek główny i~listki boczne wykrytego obiektu.
 
-Różnicę w~działaniu obu wariantów zilustrowano skryptem \texttt{run\_\allowbreak random\_\allowbreak demo.m} dla parametrów scenariusza referencyjnego (ziarno~7) na rysunku~\ref{fig:impl_demo_result}. Scena zawiera bliższy samochód ($27{,}0~\mathrm{m}$, $+14{,}2~\mathrm{m/s}$), pieszego ($20{,}2~\mathrm{m}$, $-3{,}4~\mathrm{m/s}$) oraz dalszy samochód ($38{,}8~\mathrm{m}$, $+11{,}3~\mathrm{m/s}$, poniżej progu).
+Różnicę w~działaniu obu wariantów zilustrowano skryptem \texttt{run\_\allowbreak random\_\allowbreak demo.m} dla parametrów scenariusza referencyjnego (ziarno~7). Mapa wejściowa przed ekstrakcją (rysunek~\ref{fig:impl_demo_before}) zawiera bliższy samochód ($27{,}0~\mathrm{m}$, $+14{,}2~\mathrm{m/s}$), pieszego ($20{,}2~\mathrm{m}$, $-3{,}4~\mathrm{m/s}$) oraz dalszy samochód ($38{,}8~\mathrm{m}$, $+11{,}3~\mathrm{m/s}$, poniżej progu).
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{img/ch3_impl/rys_3_4_demo_ekstrakcja_celow.png}
-    \caption{Ekstrakcja celów w~losowym scenariuszu wielocelowym (\texttt{run\_random\_demo.m}): a)~mapa przed ekstrakcją, b)~po maskowaniu binarnym, c)~po odejmowaniu koherentnym}
-    \label{fig:impl_demo_result}
+    \includegraphics[width=0.58\textwidth]{img/ch3_impl/rys_3_4a_demo_przed_ekstrakcja.png}
+    \caption{Mapa odległość--prędkość przed ekstrakcją celów (\texttt{run\_random\_demo.m})}
+    \label{fig:impl_demo_before}
 \end{figure}
 
-Maskowanie binarne (panel~b) wykryło wyłącznie bliższy samochód, ponieważ szeroka elipsa wykluczenia całkowicie przykryła pieszego. Odejmowanie koherentne (panel~c) usunęło listki samochodu i~odsłoniło pieszego (wykrytego przy ok.~$-6{,}8~\mathrm{m/s}$ wskutek wycięcia przy $v = 0~\mathrm{m/s}$) bez fałszywych alarmów. Widoczna w~górnej części panelu~c) plama przy $38{,}8~\mathrm{m}$ odpowiada trzeciemu obiektowi poniżej progu. Kontrast wykryć obliczono w~funkcji \texttt{compute\_\allowbreak pnfr.m} według~\eqref{eq:pnfr_metric}. Dla każdego celu szukano lokalnego maksimum w~otoczeniu $\pm 1$~komórki mapy sprzed ekstrakcji. Z~estymacji średniego tła wyłączono strefy ochronne wszystkich wykrytych obiektów o~szerokości do pierwszych zer, dzięki czemu nieusunięte listki boczne i~echa stałe obniżają wynik PNFR.
+Porównanie rezultatów obu algorytmów przedstawiono na rysunku~\ref{fig:impl_demo_results}. Maskowanie binarne (panel~a) wykryło wyłącznie bliższy samochód, ponieważ szeroka elipsa wykluczenia całkowicie przykryła pieszego. Odejmowanie koherentne (panel~b) usunęło listki samochodu i~odsłoniło pieszego (wykrytego przy ok.~$-6{,}8~\mathrm{m/s}$ wskutek wycięcia przy $v = 0~\mathrm{m/s}$) bez fałszywych alarmów. Widoczna w~górnej części panelu~b) plama przy $38{,}8~\mathrm{m}$ odpowiada trzeciemu obiektowi poniżej progu.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_4b_demo_wyniki_stc.png}
+    \caption{Wyniki ekstrakcji celów: a)~\textit{Binary STC}, b)~\textit{Coherent STC}}
+    \label{fig:impl_demo_results}
+\end{figure}
+
+Kontrast wykryć obliczono w~funkcji \texttt{compute\_\allowbreak pnfr.m} według~\eqref{eq:pnfr_metric}. Dla każdego celu szukano lokalnego maksimum w~otoczeniu $\pm 1$~komórki mapy sprzed ekstrakcji. Z~estymacji średniego tła wyłączono strefy ochronne wszystkich wykrytych obiektów o~szerokości do pierwszych zer, dzięki czemu nieusunięte listki boczne i~echa stałe obniżają wynik PNFR.
