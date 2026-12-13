@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+    \centering
+    \linespread{1.05}\selectfont
+    \caption[Parametry klas celów w~badaniach zasięgu granicznego oraz Monte Carlo]{Parametry klas celów przyjęte w~eksperymencie zasięgu granicznego oraz w~symulacjach wielocelowych Monte Carlo (losowy znak prędkości $\pm v$)}
+    \label{tab:sim_results_scenario}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{7pt}
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Klasa / profil celu} & \textbf{$\sigma_{\mathrm{RCS}}$} & \textbf{Zasięg graniczny} & \multicolumn{3}{c}{\textbf{Monte Carlo}} \\
+        \cmidrule(lr){3-3} \cmidrule(lr){4-6}
+        & \textbf{[$\mathrm{m}^2$]} & \textbf{$v$ [m/s]} & \textbf{$R$ [m]} & \textbf{$|v|$ [m/s]} & \textbf{Liczność / ramkę} \\
+        \midrule
+        Samochód -- szybki & $10{,}0$ & $15{,}0$ & $[5;\, 50]$ & $[4{,}0;\, 15{,}0]$ & $\{0, 1, 2\}$ \\
+        Samochód -- wolny & $10{,}0$ & $2{,}0$ & $[5;\, 50]$ & $[1{,}0;\, 3{,}0]$ & $\{0, 1, 2\}$ \\
+        Rowerzysta & $1{,}0$ & $5{,}5$ & $[5;\, 50]$ & $[4{,}0;\, 8{,}0]$ & $\{0, 1, 2, 3\}$ \\
+        Pieszy & $1{,}0$ & $1{,}4$ & $[1;\, 50]$ & $[0{,}8;\, 2{,}2]$ & $\{1, 2, 3, 4\}$ \\
+        \addlinespace[3pt]
+        Zwierzę -- bieg & $0{,}1$ & $6{,}0$ & $[1;\, 50]$ & $[1{,}0;\, 6{,}0]$ & $\{0, 1, 2, 3\}$ \\
+        Zwierzę -- chód & $0{,}1$ & $1{,}5$ & \multicolumn{3}{c}{\textit{(wspólna klasa ,,zwierzę'' w~Monte Carlo)}} \\
+        \bottomrule
+    \end{tabular}
+\end{table}

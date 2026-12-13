@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+    \centering
+    \linespread{1.05}\selectfont
+    \caption[Parametry referencyjne badań symulacyjnych]{Parametry referencyjne układu współlokowanego przyjęte w~badaniach symulacyjnych}
+    \label{tab:sim_ref_params}
+    \small
+    \renewcommand{\arraystretch}{1.15}
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{9.5cm}}
+        \toprule
+        \textbf{Parametr} & \textbf{Wartość / założenie referencyjne} \\
+        \midrule
+        Standard i~nośna & IEEE~802.11ax (tabela~\ref{tab:wifi_params}), $f_c = 5{,}5~\mathrm{GHz}$ \\
+        Geometria i~zysk anten & Układ współlokowany monostatyczny, $G = 1$ \\
+        Moc nadajnika (EIRP) & $P_{\mathrm{Tx}} = 20~\mathrm{dBm}$ ($0{,}1~\mathrm{W}$) \\
+        Izolacja Tx/Rx i~SIC & $70~\mathrm{dB}$ łącznie~\cite{bharadia2013} ($P_{\mathrm{rx}} = -50~\mathrm{dBm}$) \\
+        Szum termiczny odbiornika & $F = 7~\mathrm{dB}$, $T_0 = 290~\mathrm{K}$ \\
+        Prefiks cykliczny & $T_{\mathrm{CP}} = 0{,}8~\mu\mathrm{s}$ (zasięg bez ISI ok.~$120~\mathrm{m}$) \\
+        Czas integracji ramki (CPI) & $T_{\mathrm{CPI}} \approx 3{,}81~\mathrm{ms}$ ($M \approx 280$~symboli danych, pakiet $3{,}87~\mathrm{ms}$) \\
+        Próg detekcji CFAR & $p_{\mathrm{FA}} = 10^{-3}$ na ramkę \\
+        Profile kanału (tabela~\ref{tab:channel_tgax_rcs}) & \texttt{Model-A} ($\tau_{\mathrm{rms}} = 0~\mathrm{ns}$, $d_{\mathrm{bp}} = \infty$) w~podrozdziale~\ref{subsec:tech_limitations}; \texttt{Model-C} ($\tau_{\mathrm{rms}} = 30~\mathrm{ns}$, $d_{\mathrm{bp}} = 5~\mathrm{m}$) w~podrozdziale~\ref{subsec:sim_results}~\cite{erceg2004tgn} \\
+        \bottomrule
+    \end{tabular}
+\end{table}

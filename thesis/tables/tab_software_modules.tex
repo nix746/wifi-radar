@@ -4,19 +4,35 @@
     \caption{Zestawienie głównych plików symulatora w~podziale na etapy potoku i~warstwy oprogramowania}
     \label{tab:software_modules}
     \footnotesize
-    \begin{tabular}{|p{2.2cm}|p{2.7cm}|p{4.5cm}|p{5.0cm}|}
+    \begin{tabular}{|p{3.0cm}|p{3.8cm}|p{7.5cm}|}
         \hline
-        \textbf{Etap / Warstwa} & \textbf{Fasada (\texttt{src/})} & \textbf{Funkcje (\texttt{lib/})} & \textbf{Główna rola} \\
+        \textbf{Etap / Warstwa} & \textbf{Fasada (\texttt{src/})} & \textbf{Funkcje (\texttt{lib/})} \\
         \hline
-        1.~Nadajnik & \texttt{step1\_\allowbreak transmitter.m} & \texttt{get\_wifi\_\allowbreak params.m} & Generacja ramki IEEE~802.11a/ax, automatyczne skalowanie długości, maska podnośnych i~indeksy luk~DC \\
+        1.~Nadajnik & \texttt{step1\_transmitter.m} & \texttt{get\_wifi\_params.m} \\
         \hline
-        2.~Kanał & \texttt{step2\_\allowbreak channel.m} & \texttt{get\_carrier\_\allowbreak frequency.m}, \texttt{get\_tgax\_\allowbreak propagation\_\allowbreak params.m}, \texttt{configure\_\allowbreak targets.m} & Wielodrogowe tło TGax, synteza ech celów z~opóźnieniem ułamkowym i~przesunięciem Dopplera, szum termiczny \\
+        2.~Kanał & \texttt{step2\_channel.m} & \texttt{get\_carrier\_frequency.m} \\
+        \cline{3-3}
+                 &                          & \texttt{get\_tgax\_propagation\_params.m} \\
+        \cline{3-3}
+                 &                          & \texttt{configure\_targets.m} \\
         \hline
-        3.~Odbiornik (DSP) & \texttt{step3\_\allowbreak receiver.m} & \texttt{demodulate.m}, \texttt{estimate\_\allowbreak channel.m}, \texttt{interpolate\_\allowbreak dc\_nulls.m}, \texttt{compute\_range\_\allowbreak doppler\_map.m}, \texttt{calculate\_\allowbreak physical\_axes.m} & Synchronizacja czasowa, demodulacja OFDM, estymacja kanału, tłumienie ech stałych, interpolacja luk~DC, mapa odległość--prędkość i~osie fizyczne \\
+        3.~Odbiornik & \texttt{step3\_receiver.m} & \texttt{demodulate.m} \\
+        \cline{3-3}
+                           &                             & \texttt{estimate\_channel.m} \\
+        \cline{3-3}
+                           &                             & \texttt{interpolate\_dc\_nulls.m} \\
+        \cline{3-3}
+                           &                             & \texttt{compute\_range\_doppler\_map.m} \\
+        \cline{3-3}
+                           &                             & \texttt{calculate\_physical\_axes.m} \\
         \hline
-        4.~Detekcja & \texttt{step4\_\allowbreak interpreter.m} & \texttt{get\_detection\_\allowbreak algorithm.m}, \texttt{binary\_\allowbreak successive\_\allowbreak target\_\allowbreak cancellation.m}, \texttt{coherent\_\allowbreak successive\_\allowbreak target\_\allowbreak cancellation.m}, \texttt{compute\_pnfr.m} & Wybór metody, próg CFAR, iteracyjna ekstrakcja celów (maskowanie binarne / odejmowanie koherentne) i~ocena kontrastu PNFR \\
-        \hline
-        Sterowanie i~testy & --- & \texttt{init\_paths.m}, \texttt{scripts/*}, \texttt{tests/\allowbreak verify\_\allowbreak regression.m} & Konfiguracja ścieżek, program demonstracyjny, generacja wykresów, eksperymenty i~testy regresyjne \\
+        4.~Detekcja & \texttt{step4\_interpreter.m} & \texttt{get\_detection\_algorithm.m} \\
+        \cline{3-3}
+                    &                                & \texttt{binary\_successive\_target\_cancellation.m} \\
+        \cline{3-3}
+                    &                                & \texttt{coherent\_successive\_target\_cancellation.m} \\
+        \cline{3-3}
+                    &                                & \texttt{compute\_pnfr.m} \\
         \hline
     \end{tabular}
 \end{table}
