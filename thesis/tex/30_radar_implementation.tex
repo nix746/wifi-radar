@@ -1,45 +1,58 @@
 % !TeX root = ../main.tex
-\section{Opis oprogramowania}
+\section{Implementacja}
 \label{sec:radar_implementation}
 
 % ------------------------------------------------------------------------
 % Rozdział 3: Opis oprogramowania
-% 3.1 Środowisko i architektura oprogramowania
-% 3.2 Nadajnik sygnału IEEE 802.11
-% 3.3 Model kanału i celów ruchomych
-% 3.4 Przetwarzanie sygnału w odbiorniku (3.4.1-3.4.3)
-% 3.5 Detekcja i ekstrakcja celów
+% Wstęp: Środowisko i architektura oprogramowania
+% 3.1 Nadajnik sygnału IEEE 802.11
+% 3.2 Model kanału i celów ruchomych
+% 3.3 Przetwarzanie sygnału w odbiorniku (3.3.1-3.3.5)
+% 3.4 Detekcja i ekstrakcja celów
 % ------------------------------------------------------------------------
 
-\subsection{Środowisko i~architektura oprogramowania}
-\label{subsec:matlab_environment_toolboxes}
-\label{subsec:software_architecture}
-
-Symulator zaimplementowano w~środowisku MATLAB R2024b, wykorzystując operacje wektorowe na zespolonych macierzach podwójnej precyzji ($N_{\mathrm{FFT}} \times M$ oraz $N_{\mathrm{per}} \times M_{\mathrm{per}}$). Ścieżki robocze konfiguruje skrypt \texttt{init\_paths.m}, a~powtarzalność losowań zapewnia \texttt{rng(seed, 'twister')}. Z~gotowych pakietów narzędziowych skorzystano wyłącznie w~zakresie generacji sygnału i~kanału: \textit{WLAN Toolbox} (synteza ramek IEEE~802.11a/ax oraz kanał \texttt{wlanTGaxChannel}), \textit{Communications Toolbox} (szum \texttt{awgn}) oraz \textit{Signal Processing Toolbox} (wyłącznie wektor wag \texttt{blackmanharris}). Świadomie zrezygnowano z~pakietów radiolokacyjnych (\textit{Radar Toolbox}, \textit{Phased Array System Toolbox}) -- cały tor DSP z~rozdziału~\ref{sec:passive_radar} zaimplementowano od podstaw w~czystym języku MATLAB.
+Symulator zaimplementowano w~środowisku MATLAB R2024b. Środowisko to zapewnia natywne wsparcie dla zwektoryzowanych obliczeń macierzowych na liczbach zespolonych, co jest kluczowe przy operacjach FFT/IFFT oraz analizach Monte Carlo. Pozwala ono również na znacznie szybsze prototypowanie niż języki niskiego poziomu, takie jak C czy C++. Dodatkowym atutem jest dostępność zweryfikowanych modeli warstwy fizycznej Wi-Fi, których brakuje w~ekosystemach takich jak Python. Z~gotowych pakietów narzędziowych skorzystano wyłącznie w~zakresie generacji sygnału i~kanału:
+\begin{itemize}
+    \item \textit{WLAN Toolbox} -- synteza ramek IEEE~802.11a/ax oraz kanał \texttt{wlanTGaxChannel},
+    \item \textit{Communications Toolbox} -- szum \texttt{awgn},
+    \item \textit{Signal Processing Toolbox} --  wektor wag \texttt{blackmanharris}.
+\end{itemize}
+Świadomie zrezygnowano z~pakietów radiolokacyjnych (\textit{Radar Toolbox}, \textit{Phased Array System Toolbox}) -- cały tor DSP z~rozdziału~\ref{sec:passive_radar} zaimplementowano od podstaw w~czystym języku MATLAB.
 
 \input{tex/fig_software_architecture}
 
-Oprogramowanie ma strukturę dwupoziomową (rysunek~\ref{fig:software_architecture}, tabela~\ref{tab:software_modules}). Cztery fasady w~katalogu \texttt{src/} (\texttt{step1\_\allowbreak transmitter}--\texttt{step4\_\allowbreak interpreter}) orkiestrują sekwencyjny przepływ danych i~delegują obliczenia do bezstanowych funkcji bibliotecznych w~\texttt{lib/}, co ułatwia niezależne testy jednostkowe i~regresyjne (\texttt{tests/\allowbreak verify\_\allowbreak regression.m}). Warstwa nadrzędna (\texttt{scripts/}) uruchamia demonstracje, generuje wykresy oraz wykonuje analizy Monte Carlo na podstawie macierzy pośrednich (\texttt{H\_raw}, \texttt{H\_no\_static}, \texttt{H\_shifted}, \texttt{W}, \texttt{zeta\_dB}) udostępnianych w~strukturze \texttt{radar\_data}. Współlokowaną geometrię układu (podrozdział~\ref{subsec:pbr_fundamentals}) odwzorowuje bezpośrednie przekazanie bezszumowego wektora \texttt{waveform}, struktury \texttt{params} oraz znanego opóźnienia ramki \texttt{sync\_idx} z~nadajnika do odbiornika \texttt{step3\_receiver}.
+Przepływ danych w~symulatorze zorganizowano jako czteroetapowy potok przetwarzania (rysunek~\ref{fig:software_architecture}). Na wejściu etapu~1 (\texttt{step1\_\allowbreak transmitter.m}) podawane są parametry scenariusza, na podstawie których syntetyzowana jest ramka IEEE~802.11a/ax (\texttt{waveform}) wraz ze strukturą konfiguracyjną \texttt{params}. Wygenerowany sygnał trafia do etapu~2 (\texttt{step2\_\allowbreak channel.m}), który nakłada wielodrogowy model kanału TGax, deterministyczne echa celów ruchomych oraz szum AWGN, zwracając sygnał odebrany \texttt{signal} (tor~Rx). Współlokowaną geometrię układu (podrozdział~\ref{subsec:pbr_fundamentals}) odwzorowuje bezpośrednie połączenie z~nadajnika do etapu~3 (\texttt{step3\_\allowbreak receiver.m}), którym przekazywane są bezszumowy wektor \texttt{waveform} oraz struktura \texttt{params} (tor odniesienia~Tx). Odbiornik DSP wykonuje demodulację OFDM, estymację odpowiedzi kanału~$H$ oraz wyznacza mapę odległość--prędkość ($R$--$v$), udostępniając wyniki wraz z~osiami fizycznymi w~strukturze \texttt{radar\_data}. W~końcowym etapie~4 (\texttt{step4\_\allowbreak interpreter.m}) realizowana jest detekcja CFAR oraz iteracyjna ekstrakcja celów (Binary/Coherent STC), a~na wyjściu zwracane są lista wykrytych obiektów \texttt{targets}, współczynnik kontrastu \texttt{pnfr} oraz próg detekcji \texttt{eta}.
 
 \input{tables/tab_software_modules}
+
+Pod względem strukturalnym oprogramowanie podzielono na fasady potoku w~katalogu \texttt{src/} oraz bezstanowe funkcje biblioteczne w~\texttt{lib/} (tabela~\ref{tab:software_modules}), co pozwala testować poszczególne operacje niezależnie od pełnego toru symulacji. W~etapie~1 funkcja \texttt{get\_wifi\_\allowbreak params.m} odpowiada za automatyczne skalowanie długości ramki, wyznaczenie maski aktywnych podnośnych oraz indeksów luk~DC. W~etapie~2 funkcje pomocnicze konfigurują pasmo nośne, parametry propagacyjne TGax oraz przeliczają fizyczne parametry celów na opóźnienie ułamkowe i~przesunięcie Dopplera przed dodaniem szumu termicznego. Etap~3 deleguje do katalogu \texttt{lib/} synchronizację czasową, demodulację OFDM, estymację kanału z~tłumieniem ech stałych, interpolację luk~DC, wyznaczenie mapy odległość--prędkość oraz kalibrację osi fizycznych. Etap~4 obejmuje wybór algorytmu detekcji, wyznaczenie progu CFAR, iteracyjną ekstrakcję celów metodą maskowania binarnego lub odejmowania koherentnego oraz obliczenie metryki PNFR. 
 
 \subsection{Nadajnik sygnału IEEE 802.11}
 \label{subsec:transmitter_implementation}
 
-Moduł \texttt{step1\_\allowbreak transmitter.m} generuje losowe bity ładunku (\texttt{randi}) i~syntetyzuje zespolone pasmo podstawowe funkcją \texttt{wlanWaveform\allowbreak Generator}, zapewniając zgodność ramek z~tabelą~\ref{tab:wifi_params} i~podrozdziałem~\ref{subsec:wifi_signal}. Przyjmuje on standard, szerokość kanału \texttt{cbw} (domyślnie \texttt{CBW20}), indeks \texttt{mcs} (domyślnie~0) oraz opcjonalną długość \texttt{psdu\_length}, zwracając wektor \texttt{waveform}, częstotliwość próbkowania \texttt{fs}, strukturę \texttt{params} i~obiekt \texttt{cfg}. Parametryzację obu standardów ujednolicono w~\texttt{get\_wifi\_\allowbreak params.m}. Dla 802.11a (\texttt{wlanNonHTConfig}) wymuszono \texttt{CBW20}, ograniczono \texttt{mcs} do~0--7 oraz przyjęto $N_{\mathrm{FFT}} = 64$ i~$N_{\mathrm{CP}} = 16$. W~802.11ax (\texttt{wlanHESUConfig}) ograniczono \texttt{mcs} do~0--11, ustalono stały prefiks $T_{\mathrm{CP}} = 0{,}8~\mu$s (\texttt{Guard\allowbreak Interval = 0.8}, zasięg bez ISI ok.~120~m) i~odczytano $N_{\mathrm{FFT}}$ z~\texttt{wlanHEOFDMInfo}.
+Moduł \texttt{step1\_\allowbreak transmitter.m} generuje losowy ładunek binarny (\texttt{randi}) i~syntetyzuje zespolone pasmo podstawowe funkcją \texttt{wlanWaveform\allowbreak Generator} zgodnie z~tabelą~\ref{tab:wifi_params} i~podrozdziałem~\ref{subsec:wifi_signal}. Losowość bitów odwzorowuje rzeczywisty ruch sieciowy po etapie mieszania (\textit{scrambling}), co zapewnia równomierne wypełnienie widma podnośnych danych i~zapobiega powstawaniu okresowych artefaktów w~funkcji niejednoznaczności radaru. Aby umożliwić uczciwe porównanie standardów 802.11a (\texttt{wlan\allowbreak NonHTConfig}) oraz 802.11ax (\texttt{wlan\allowbreak HESUConfig}), w~802.11ax wymuszono stały prefiks cykliczny $T_{\mathrm{CP}} = 0{,}8~\mu$s (\texttt{Guard\allowbreak Interval = 0.8}), co zrównuje zasięg bez interferencji międzysymbolowej ($\approx 120~\mathrm{m}$) ze standardem 802.11a.
 
-Przy pominięciu \texttt{psdu\_length} długość ładunku (\texttt{PSDULength} w~802.11a lub \texttt{APEPLength} w~802.11ax) skalowano automatycznie proporcjonalnie do liczby podnośnych danych i~szybkości bitowej MCS w~limitach standardu ($4095~\mathrm{B}$ i~$6\,500\,631~\mathrm{B}$). Utrzymano tym samym stały czas integracji ramki ok.~3,87~ms (280~symboli w~802.11ax i~963 w~802.11a dla MCS~0), dzięki czemu badania w~podrozdziałach~\ref{subsec:sim_bandwidth_resolution} i~\ref{subsec:sim_mcs_noise_enhancement} izolują wpływ pasma i~modulacji bez zmiany rozdzielczości prędkościowej. Funkcja \texttt{get\_wifi\_\allowbreak params.m} wyznacza ponadto indeks początku danych \texttt{payload\_start} (\texttt{wlanFieldIndices}), maskę aktywnych podnośnych \texttt{active\_mask} oraz indeksy luk DC \texttt{dc\_indices} po \texttt{fftshift}. Dla 802.11a indeks DC wynosi zawsze~33, natomiast w~802.11ax luki wyznaczono dynamicznie przez \texttt{setdiff} na \texttt{Active\allowbreak Frequency\allowbreak Indices}, co obejmuje także podwójne luki trybu \texttt{CBW160}.
+Głównym problemem projektowym po stronie nadajnika było utrzymanie stałego czasu integracji ramki $T_{\mathrm{int}}$ przy zmianie pasma i~modulacji. Standardy IEEE~802.11 parametryzują ramkę rozmiarem ładunku w~bajtach (\texttt{PSDULength} lub \texttt{APEPLength}), a~nie czasem trwania. Zwiększenie pasma lub indeksu MCS skraca zatem pakiet i~degraduje rozdzielczość prędkościową $\Delta v$. Funkcja \texttt{get\_wifi\_\allowbreak params.m} rozwiązuje ten problem przez automatyczne skalowanie długości ładunku proporcjonalnie do liczby podnośnych danych i~szybkości bitowej MCS. Utrzymuje to stały czas $T_{\mathrm{int}} \approx 3{,}87~\mathrm{ms}$ (280~symboli w~802.11ax i~963 w~802.11a dla MCS~0). Dzięki temu eksperymenty w~podrozdziałach~\ref{subsec:sim_bandwidth_resolution} i~\ref{subsec:sim_mcs_noise_enhancement} izolują wpływ szerokości kanału i~konstelacji bez mieszania ich ze zmianą $\Delta v$. W~standardzie 802.11a 12-bitowe pole L-SIG limituje ładunek do $4095~\mathrm{B}$, przez co powyżej MCS~1 utrzymanie pełnych $3{,}87~\mathrm{ms}$ w~pojedynczej ramce jest niemożliwe. W~802.11ax (limit $6\,500\,631~\mathrm{B}$) skalowanie zachowuje natomiast ciągłość w~całym zakresie \texttt{CBW20}--\texttt{CBW160} i~MCS~0--11.
+
+Ponadto \texttt{get\_wifi\_\allowbreak params.m} pełni rolę wspólnego kontraktu metadanych między nadajnikiem a~autorskim odbiornikiem DSP z~etapu~3. Wyznacza ona początek pola danych (\texttt{payload\_start} z~\texttt{wlanFieldIndices}), maskę aktywnych podnośnych \texttt{active\_mask} oraz indeksy luk DC (\texttt{dc\_indices}) w~dziedzinie wycentrowanej (\texttt{fftshift}). Zamiast wpisywać położenie zerowych podnośnych na stałe, dla 802.11ax wyznaczono je dynamicznie przez różnicę zbiorów \texttt{setdiff} na \texttt{Active\allowbreak Frequency\allowbreak Indices}. Takie rozwiązanie bez warunków specjalnych obsługuje pojedynczą lukę centralną oraz podwójne luki podkanałów 80~MHz w~trybie \texttt{CBW160}.
 
 \subsection{Model kanału i~celów ruchomych}
 \label{subsec:channel_implementation}
 
-Moduł \texttt{step2\_\allowbreak channel.m} realizuje dwugałęziowy model addytywny zgodny z~podrozdziałem~\ref{subsec:pbr_fundamentals}. Pierwsza gałąź generuje resztkowy przesłuch DPI i~statyczny clutter przez \texttt{wlan\allowbreak TGax\allowbreak Channel}, a~druga syntetyzuje deterministyczne echa celów ruchomych. W~modelu świadomie pominięto trójwymiarowe śledzenie promieni (\textit{ray-tracing}), kąty AoA/AoD, wzajemne przesłanianie celów i~losowy zanik przesłaniania (\textit{shadow fading}), co omówiono w~rozdziale~\ref{sec:conclusion}.
+Moduł \texttt{step2\_\allowbreak channel.m} realizuje dwugałęziowy model addytywny zgodny z~podrozdziałem~\ref{subsec:pbr_fundamentals}. Pierwsza gałąź generuje resztkowy przesłuch DPI i~statyczny clutter przez \texttt{wlan\allowbreak TGax\allowbreak Channel}, a~druga syntetyzuje deterministyczne echa celów ruchomych.
 
-Parametryzację fizyczną rozdzielono między trzy funkcje z~katalogu \texttt{lib/}. Częstotliwość nośną (\texttt{'2.4GHz'}: $2{,}437~\mathrm{GHz}$, \texttt{'5GHz'}: $5{,}500~\mathrm{GHz}$ domyślnie, \texttt{'6GHz'}: $6{,}200~\mathrm{GHz}$) zwraca \texttt{get\_\allowbreak carrier\_\allowbreak frequency.m}. Odległość przełamania $d_{\mathrm{bp}}$ oraz wykładniki $n_{\mathrm{LOS}} = 2{,}0$ i~$n_{\mathrm{NLOS}} = 3{,}5$ \cite{erceg2004tgn} dostarcza \texttt{get\_\allowbreak tgax\_\allowbreak propagation\_\allowbreak params.m}, a~parametry celów przelicza \texttt{configure\_\allowbreak targets.m} (tabela~\ref{tab:channel_tgax_rcs}).
+W~implementacji kanału przyjęto świadome uproszczenia względem pełnej propagacji trójwymiarowej, wynikające z~celu symulatora oraz wymagań powtarzalności eksperymentów:
+\begin{itemize}
+    \item \textbf{Brak \textit{ray-tracingu} 3D i~kątów AoA/AoD} -- model pracuje w~konfiguracji jednokanałowej SISO ($1 \times 1$), bez macierzy antenowych. Ponieważ odbiornik rozróżnia obiekty wyłącznie w~dziedzinie odległość--prędkość ($R$--$v$), pełna geometria 3D nie wnosi informacji do badanego toru DSP i~została zredukowana do parametrów radialnych ($R_p, v_p$) celów oraz statystycznego profilu wielodrogowego \texttt{wlanTGaxChannel} dla tła.
+    \item \textbf{Brak wzajemnego przesłaniania celów} -- echa obiektów są syntetyzowane niezależnie jako addytywna superpozycja rozpraszaczy punktowych. Pozwala to bezpośrednio badać wzajemne maskowanie celów w~przetwarzaniu sygnałowym (np.~przez listki boczne w~algorytmach CFAR i~STC) bez nakładania dodatkowej zmienności geometrycznej.
+    \item \textbf{Pominięcie losowego zaniku przesłaniania (\textit{shadow fading})} -- w~obiekcie \texttt{wlan\allowbreak TGax\allowbreak Channel} wyłączono efekty wielkoskalowe (\texttt{Large\allowbreak Scale\allowbreak Fading\allowbreak Effect = 'None'}), a~tłumienie dla celów wyznaczono deterministycznie z~dwunachyleniowego modelu TGax bez losowej składowej logarytmiczno-normalnej. Dzięki temu w~analizach parametrycznych i~Monte Carlo jedynym źródłem losowości pozostają szum termiczny AWGN oraz realizacje zaników wielodrogowych tła, co umożliwia jednoznaczne porównanie badanych konfiguracji Wi-Fi i~algorytmów detekcji.
+\end{itemize}
+
+Parametryzację fizyczną kanału i~celów powiązano z~rzeczywistymi warunkami propagacji Wi-Fi (tabela~\ref{tab:channel_tgax_rcs}). Dobór profili \texttt{Model-A}--\texttt{Model-F} (z~\texttt{get\_\allowbreak tgax\_\allowbreak propagation\_\allowbreak params.m}, $n_{\mathrm{LOS}} = 2{,}0$ i~$n_{\mathrm{NLOS}} = 3{,}5$ \cite{erceg2004tgn}) odpowiada kolejnym skalom otoczenia. Obejmują one wyidealizowaną przestrzeń swobodną (\texttt{Model-A}, $d_{\mathrm{bp}} = \infty$, prawo~$R^{-4}$), mieszkania i~biura ($d_{\mathrm{bp}} = 5$--$10~\mathrm{m}$) oraz duże hale i~przestrzeń otwartą ($d_{\mathrm{bp}} = 20$--$30~\mathrm{m}$). Im mniejsza odległość przełamania~$d_{\mathrm{bp}}$, tym szybciej cel przechodzi w~strefę tłumienia przesłoniętego (spadek mocy jak~$R^{-7}$ zamiast~$R^{-4}$). Ogranicza to zasięg detekcji i~odzwierciedla gęstszy wielodrogowy clutter w~\texttt{wlanTGaxChannel}. Z~kolei w~\texttt{configure\_\allowbreak targets.m} zdefiniowano trzy klasy celów o~przekrojach skutecznych RCS rosnących co dekadę (10~dB): \texttt{pet} ($0{,}1~\mathrm{m}^2$), domyślny \texttt{human} ($1{,}0~\mathrm{m}^2$) oraz \texttt{car} ($10{,}0~\mathrm{m}^2$). Taka rozpiętość dynamiki ech ($20~\mathrm{dB}$ między obiektem \texttt{car} i~\texttt{pet}, $10~\mathrm{dB}$ między samochodem i~pieszym) pozwala badać maskowanie słabszych obiektów przez listki boczne silniejszych celów. Bezpośrednio motywuje to użycie algorytmów STC w~etapie~4. Częstotliwość nośną~$f_c$ dobiera funkcja \texttt{get\_\allowbreak carrier\_\allowbreak frequency.m}, odwzorowując pasma \texttt{'2.4GHz'}, \texttt{'5GHz'} (domyślnie) i~\texttt{'6GHz'} na środki rzeczywistych kanałów roboczych ($2{,}437$, $5{,}500$ i~$6{,}200~\mathrm{GHz}$).
 
 \input{tables/tab_channel_tgax_rcs}
 
-W~\texttt{configure\_\allowbreak targets.m} (listing~\ref{lst:ch_target_radar_eq}) opóźnienie \texttt{del\_spl} i~częstotliwość Dopplera \texttt{dop\_hz} wyliczono wprost ze wzorów~\eqref{eq:two_way_delay_doppler} (linie~1--2), bez zaokrąglania opóźnienia do pełnych próbek. Zabezpieczenie \texttt{r\_eff} od dołu wartością $1{,}0~\mathrm{m}$ (linia~4) zapobiegło osobliwości w~polu bliskim, po czym moc \texttt{p\_target\_los} wyznaczono z~\eqref{eq:radar_equation_los} dla $P_{\mathrm{Tx}} = 0{,}1~\mathrm{W}$ ($20~\mathrm{dBm}$) i~$G = 1$ (linia~5), a~amplitudę \texttt{amp} odniesiono do mocy toru bezpośredniego \texttt{p\_rx\_W} (linia~6). Powyżej odległości przełamania \texttt{tgax\_p.\allowbreak d\_bp} dwudrożny spadek mocy narasta o~wykładnik $2(n_{\mathrm{NLOS}} - n_{\mathrm{LOS}}) = 3$ \cite{erceg2004tgn}, więc amplitudę przemnożono przez czynnik z~połową tego wykładnika, tj.~$n_{\mathrm{NLOS}} - n_{\mathrm{LOS}} = 1{,}5$ (linie~7--9). Na końcu nadano echu fazę nośnej $\exp(-j 2\pi f_c \tau_s)$ (linie~10--11).
+Przeliczenie parametrów fizycznych pojedynczego celu w~funkcji \texttt{configure\_\allowbreak targets.m} przedstawiono na listingu~\ref{lst:ch_target_radar_eq}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/02_channel/01_target_radar_equation.m}
@@ -47,7 +60,9 @@ W~\texttt{configure\_\allowbreak targets.m} (listing~\ref{lst:ch_target_radar_eq
     \label{lst:ch_target_radar_eq}
 \end{listing}
 
-Syntezę ech w~\texttt{step2\_\allowbreak channel.m} pokazuje listing~\ref{lst:ch_fractional_delay}. Do opóźnienia każdego celu dodano stałe opóźnienie filtru interpolacyjnego \texttt{intrinsic\_delay} (\texttt{ChannelFilterDelay}, linia~2), aby zachować spójność czasową z~tłem TGax. Rozbicie opóźnienia na część całkowitą \texttt{d\_int} w~dziedzinie czasu i~ułamkową \texttt{d\_frac} w~dziedzinie FFT~\cite{zielinski2007} (linie~3--9, z~pominięciem wartości poniżej $10^{-6}$) eliminuje zarówno kwantyzację siatki $c/(2f_s)$, jak i~cykliczne zawijanie końca ramki. Na końcu echo przeskalowano współczynnikiem \texttt{taps(k)} i~zmodulowano dopplerowsko na osi \texttt{t\_eff} (linia~10), gdzie mnożnik \texttt{k\_pri > 1} umożliwia podpróbkowanie czasu wolnego.
+Opóźnienie \texttt{del\_spl} i~częstotliwość Dopplera \texttt{dop\_hz} wyznaczono wprost ze wzorów~\eqref{eq:two_way_delay_doppler} (linie~1--2). Opóźnienia celowo nie zaokrąglono, aby zachować dokładność podpróbkową podczas syntezy echa. Odległość efektywną \texttt{r\_eff} ograniczono od dołu do $1{,}0~\mathrm{m}$ (linia~4). Zabezpiecza to obliczenia przed dzieleniem przez zero oraz nierealistycznym wzmocnieniem w~polu bliskim. Moc echa \texttt{p\_target\_los} obliczono z~równania~\eqref{eq:radar_equation_los} dla $P_{\mathrm{Tx}} = 0{,}1~\mathrm{W}$ ($20~\mathrm{dBm}$) i~$G = 1$ (linia~5). Ponieważ przebieg \texttt{waveform} ma unormowaną moc, amplitudę \texttt{amp} odniesiono do mocy toru bezpośredniego \texttt{p\_rx\_W} (linia~6). Pierwiastek z~ilorazu tych mocy odwzorowuje rzeczywisty stosunek amplitudy echa do resztkowego przesłuchu DPI. Powyżej odległości przełamania \texttt{tgax\_p.\allowbreak d\_bp} dwudrożny spadek mocy narasta o~wykładnik $2(n_{\mathrm{NLOS}} - n_{\mathrm{LOS}}) = 3$ \cite{erceg2004tgn}. Zmienna \texttt{amp} opisuje jednak amplitudę, a~nie moc, więc przeskalowano ją połową tego wykładnika, czyli $n_{\mathrm{NLOS}} - n_{\mathrm{LOS}} = 1{,}5$ (linie~7--9). Na końcu nadano echu fazę nośnej $\exp(-j 2\pi f_c \tau_s)$, wynikającą z~dwukierunkowego czasu propagacji \texttt{tau\_s} (linie~10--11).
+
+Syntezę opóźnionych i~zmodulowanych ech w~module \texttt{step2\_\allowbreak channel.m} przedstawiono na listingu~\ref{lst:ch_fractional_delay}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/02_channel/02_target_fractional_delay.m}
@@ -55,7 +70,9 @@ Syntezę ech w~\texttt{step2\_\allowbreak channel.m} pokazuje listing~\ref{lst:c
     \label{lst:ch_fractional_delay}
 \end{listing}
 
-Na listingu~\ref{lst:ch_thermal_noise} moc szumu termicznego \texttt{p\_n\_dBm} wyznaczono ze wzoru~\eqref{eq:thermal_noise_power} dla $T_0 = 290~\mathrm{K}$ i~$F = 7{,}0~\mathrm{dB}$ (linia~1), uzyskując efektywny odstęp sygnału od szumu \texttt{effective\_\allowbreak snr\_\allowbreak dB = p\_rx\_dBm - p\_n\_dBm} (linia~2). Funkcja \texttt{awgn} otrzymuje jawną moc odniesienia \texttt{ref\_\allowbreak power\_\allowbreak dBW} obliczoną z~nominalnego przebiegu \texttt{waveform} (linie~4--6), co uniezależnia poziom szumu od losowych zaników TGax i~energii celów.
+Model \texttt{wlan\allowbreak TGax\allowbreak Channel} wprowadza stałe opóźnienie własne filtru interpolacyjnego \texttt{intrinsic\_\allowbreak delay} (\texttt{Channel\allowbreak Filter\allowbreak Delay}). Dodano je do opóźnienia każdego celu, aby zachować spójność czasową z~sygnałem tła (linia~2). Następnie opóźnienie rozbito na część całkowitą \texttt{d\_int} oraz ułamkową \texttt{d\_frac} (linie~3--4). Samo zaokrąglenie kwantyzowałoby odległość celu do kroku siatki próbkowania $c/(2f_s)$. Z~kolei realizacja całego opóźnienia w~dziedzinie FFT wywołałaby cykliczne zawinięcie końca ramki na jej początek. Przesunięcie całkowite wykonano więc w~czasie (linia~5), a~ułamkowe przez liniowy obrót fazy w~dziedzinie DFT~\cite{zielinski2007}, co pozostawia amplitudy widma bez zmian (linie~6--9). Dla ułamków poniżej $10^{-6}$ krok ten pominięto. Na końcu echo przeskalowano współczynnikiem \texttt{taps(k)} i~zmodulowano dopplerowsko na osi \texttt{t\_eff} (linia~10). Domyślnie (\texttt{k\_pri = 1}) oś ta odpowiada próbkowaniu ramki, natomiast \texttt{k\_pri > 1} rozsuwa kolejne symbole danych w~badaniach aliasingu Dopplera.
+
+Złożenie sygnału tła z~echami celów oraz dodanie szumu termicznego pokazano na listingu~\ref{lst:ch_thermal_noise}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/02_channel/03_thermal_noise_awgn.m}
@@ -63,15 +80,19 @@ Na listingu~\ref{lst:ch_thermal_noise} moc szumu termicznego \texttt{p\_n\_dBm} 
     \label{lst:ch_thermal_noise}
 \end{listing}
 
+Moc szumu odbiornika \texttt{p\_n\_dBm} wyznaczono ze wzoru~\eqref{eq:thermal_noise_power} dla $T_0 = 290~\mathrm{K}$ i~$F = 7{,}0~\mathrm{dB}$ (linia~1). Ponieważ szum rośnie liniowo z~pasmem, poszerzenie kanału z~$20$ do $160~\mathrm{MHz}$ obniża efektywny odstęp sygnału od szumu \texttt{effective\_\allowbreak snr\_\allowbreak dB} o~ok.~$9~\mathrm{dB}$ (linia~2), co zweryfikowano w~podrozdziale~\ref{subsec:sim_bandwidth_resolution}. Po zsumowaniu sygnału tła i~celów wyznaczono średnią moc nominalnego przebiegu \texttt{waveform} i~przekazano ją funkcji \texttt{awgn} jako jawną moc odniesienia \texttt{ref\_\allowbreak power\_\allowbreak dBW} (linie~4--6). Bez takiego zakotwiczenia poziom szumu zależałby od losowych zaników kanału TGax oraz energii celów w~scenie, co zaburzałoby porównywalność eksperymentów.
+
 \subsection{Przetwarzanie sygnału w~odbiorniku}
 \label{subsec:receiver_implementation}
 
-Moduł \texttt{step3\_\allowbreak receiver.m} realizuje potok DSP od synchronizacji ramki do kalibracji osi mapy odległość--prędkość. Wykresy w~podrozdziałach~\ref{subsubsec:rx_range_doppler} i~\ref{subsec:detection_implementation} wygenerowano dla scenariusza referencyjnego: IEEE~802.11ax, \texttt{CBW40}, \texttt{MCS~5}, \texttt{Model-C}, $P_{\mathrm{rx}} = -50~\mathrm{dBm}$, $F = 7~\mathrm{dB}$ z~samochodem ($12{,}0~\mathrm{m}$, $+14{,}0~\mathrm{m/s}$) i~pieszym ($16{,}0~\mathrm{m}$, $-4{,}0~\mathrm{m/s}$).
+Moduł \texttt{step3\_\allowbreak receiver.m} realizuje potok DSP od synchronizacji ramki do kalibracji osi mapy odległość--prędkość. Wykresy w~podrozdziałach~\ref{subsubsec:rx_channel_estimation}--\ref{subsubsec:rx_range_doppler} oraz~\ref{subsec:detection_implementation} wygenerowano dla wspólnego scenariusza referencyjnego: IEEE~802.11ax, \texttt{CBW40}, \texttt{MCS~5}, \texttt{Model-C}, $P_{\mathrm{rx}} = -50~\mathrm{dBm}$ oraz $F = 7~\mathrm{dB}$. W~scenie umieszczono samochód ($12{,}0~\mathrm{m}$, $+14{,}0~\mathrm{m/s}$) i~pieszego ($16{,}0~\mathrm{m}$, $-4{,}0~\mathrm{m/s}$). Kolejne etapy kondycjonowania macierzy transmitancji (rysunki~\ref{fig:impl_channel_matrix}--\ref{fig:impl_h_window}) przedstawiono we wspólnej skali kolorów od $-42$ do $+10~\mathrm{dB}$, co pozwala bezpośrednio śledzić zmiany poziomu sygnału i~tła w~potoku odbiornika.
 
 \subsubsection{Synchronizacja i~demodulacja OFDM}
 \label{subsubsec:rx_demodulation}
 
-Wspólny zegar układu współlokowanego pozwolił pominąć estymację początku ramki i~skorygować opóźnienie filtru kanału przez znane przesunięcie \texttt{sync\_idx} (\texttt{payload\_\allowbreak start\_rx = sync\_idx + \allowbreak params.\allowbreak payload\_\allowbreak start}). Oba tory przycięto do początku pola danych i~zdemodulowano wspólną funkcją \texttt{demodulate.m} (listing~\ref{lst:rx_demodulation}). Zrezygnowano z~demodulatorów WLAN Toolbox, ponieważ rozdzielają one standardy 802.11a/ax i~wycinają pasma ochronne oraz luki~DC. W~funkcji odrzucono niepełny symbol końcowy, ułożono próbki w~kolumny długości~\eqref{eq:ofdm_symbol_duration}, usunięto prefiks cykliczny i~wykonano transformatę \texttt{fft} odwrotną do~\eqref{eq:ofdm_discrete_ifft} (linie~1--7). W~\texttt{step3\_\allowbreak receiver.m} obie macierze \texttt{F\_rx} i~\texttt{F\_tx} przycięto dodatkowo do wspólnej liczby kolumn \texttt{min(n\_symbols\_rx, n\_symbols\_tx)}, gdy przesunięcie \texttt{sync\_idx} skróciło wektor odebrany.
+Wspólny zegar układu współlokowanego (podrozdział~\ref{subsec:pbr_fundamentals}) pozwolił pominąć estymację początku ramki z~preambuły. Zamiast tego zastosowano znane przesunięcie \texttt{sync\_idx}, które kompensuje opóźnienie filtru \texttt{wlanTGaxChannel} (\texttt{payload\_\allowbreak start\_rx = sync\_idx + \allowbreak params.\allowbreak payload\_\allowbreak start}). Odcięcie preambuły w~obu torach zapobiegło stałemu błędowi odległości i~przesunięciu fazy między torem odniesienia a~odebranym.
+
+Świadomie zrezygnowano z~demodulatorów pakietu WLAN Toolbox. Narzędzia te rozdzielają standardy 802.11a i~802.11ax, wycinają pasma ochronne oraz wykonują korekcje komunikacyjne zniekształcające odpowiedź kanału. Oba tory zdemodulowano wspólną funkcją \texttt{demodulate.m}, przedstawioną na listingu~\ref{lst:rx_demodulation}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/03_receiver/01_ofdm_demodulation.m}
@@ -79,10 +100,12 @@ Wspólny zegar układu współlokowanego pozwolił pominąć estymację początk
     \label{lst:rx_demodulation}
 \end{listing}
 
-\subsubsection{Estymacja kanału, MTI i~luka DC}
+Własna funkcja zachowuje pełną macierz $N_{\mathrm{FFT}} \times M$ wraz z~pasmami ochronnymi i~lukami~DC oraz traktuje oba tory identycznie. Odrzucono w~niej niepełny symbol końcowy, ułożono próbki w~kolumny długości~\eqref{eq:ofdm_symbol_duration}, usunięto prefiks cykliczny i~wykonano kolumnową transformatę \texttt{fft} odwrotną do~\eqref{eq:ofdm_discrete_ifft} (linie~1--7). Na koniec w~\texttt{step3\_\allowbreak receiver.m} przycięto obie macierze \texttt{F\_rx} i~\texttt{F\_tx} do wspólnej liczby kolumn \texttt{min(n\_symbols\_rx, n\_symbols\_tx)}. Chroni to kolejne etapy przed niezgodnością wymiarów, gdy przesunięcie \texttt{sync\_idx} skraca wektor odebrany względem wzorcowego.
+
+\subsubsection{Estymacja odpowiedzi kanału i~tłumienie ech stałych}
 \label{subsubsec:rx_channel_estimation}
 
-Macierze \texttt{F\_rx} i~\texttt{F\_tx} przekazano do funkcji \texttt{estimate\_\allowbreak channel.m} (listing~\ref{lst:rx_cfr_mti}), implementującej estymację kanału~\eqref{eq:cfr_zf_estimator}, wskaźnik wzmocnienia szumu~\eqref{eq:zf_noise_enhancement} oraz tłumienie ech stałych~\eqref{eq:mti_slow_time_mean}. W~mianowniku dzielenia (linia~3) zastosowano regularyzację $\varepsilon = 10^{-9}$, a~maskę \texttt{params.\allowbreak active\_\allowbreak mask} dopasowano operacją \texttt{ifftshift} do naturalnej kolejności prążków FFT (linie~2 i~4). Na zbiorze aktywnych symboli \texttt{X\_act} wyznaczono współczynnik \texttt{zeta\_dB} (linie~6--8) dla analizy z~podrozdziału~\ref{subsec:sim_mcs_noise_enhancement}, a~po wycentrowaniu osi podnośnych przez \texttt{fftshift} odjęto średnią wzdłuż wierszy (linie~10--11).
+Zdemodulowane macierze \texttt{F\_rx} i~\texttt{F\_tx} przekazano do funkcji \texttt{estimate\_\allowbreak channel.m}, której działanie przedstawiono na listingu~\ref{lst:rx_cfr_mti}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/03_receiver/02_cfr_zf_and_mti.m}
@@ -90,7 +113,23 @@ Macierze \texttt{F\_rx} i~\texttt{F\_tx} przekazano do funkcji \texttt{estimate\
     \label{lst:rx_cfr_mti}
 \end{listing}
 
-Następnie luki~DC uzupełniono w~funkcji \texttt{interpolate\_\allowbreak dc\_nulls.m} (listing~\ref{lst:rx_dc_interp}). Zgodnie z~\eqref{eq:dc_linear_interp} w~posortowanym wektorze \texttt{dc} wykryto spójne bloki zerowych podnośnych przez warunek \texttt{diff > 1} (linie~1--2) i~wykonano wektorowo interpolację liniową między najbliższymi aktywnymi sąsiadami \texttt{idx\_left} i~\texttt{idx\_right} dla wszystkich symboli naraz (linie~5--11). Dzięki dynamicznym indeksom \texttt{params.dc\_indices} obsłużono jednolicie luki o~szerokości 1, 3, 5 i~23~podnośnych oraz podwójne luki podkanałów 80~MHz w~trybie \texttt{CBW160}. Do \texttt{step3\_\allowbreak receiver.m} zwrócono wszystkie trzy macierze pośrednie: \texttt{H\_raw}, \texttt{H\_no\_static} oraz \texttt{H\_shifted}.
+Estymator dzielący~\eqref{eq:cfr_zf_estimator} zabezpieczono regularyzacją $\varepsilon = 10^{-9}$, co chroni przed dzieleniem przez zero na pustych podnośnych (linie~1 i~3). Ponieważ wyjście \texttt{fft} ma naturalną kolejność prążków, maskę aktywnych podnośnych \texttt{params.\allowbreak active\_\allowbreak mask} dopasowano przez \texttt{ifftshift} i~nałożono na macierz \texttt{H} (linie~2 i~4). Wyzerowało to pasma ochronne oraz luki~DC i~zapobiegło wzmacnianiu czystego szumu tam, gdzie nadajnik nie wysyłał energii. Na zbiorze aktywnych symboli \texttt{X\_act} obliczono następnie wskaźnik wzmocnienia szumu \texttt{zeta\_dB} według~\eqref{eq:zf_noise_enhancement}, wykorzystywany w~podrozdziale~\ref{subsec:sim_mcs_noise_enhancement} (linie~6--8). Następnie wycentrowano oś częstotliwości funkcją \texttt{fftshift} wzdłuż wierszy (linia~10), co skupia luki~DC jako spójne bloki w~środku macierzy i~przenosi pasma ochronne na jej skraje. Odjęcie średniej czasowej każdego wiersza usunęło stacjonarne echa tła zgodnie z~\eqref{eq:mti_slow_time_mean} (linia~11), po czym wyznaczona macierz \texttt{H\_no\_static\_shifted} trafia do uzupełniania luk~DC (podrozdział~\ref{subsubsec:rx_dc_interpolation}). Do \texttt{step3\_\allowbreak receiver.m} zwrócono wszystkie trzy macierze pośrednie (\texttt{H\_raw}, \texttt{H\_no\_static} i~\texttt{H\_shifted}), co umożliwia diagnostykę kolejnych kroków.
+
+Efekt estymacji kanału i~usunięcia średniej czasowej dla scenariusza referencyjnego zilustrowano na rysunku~\ref{fig:impl_channel_matrix}. Ten oraz dwa kolejne rysunki (\ref{fig:impl_h_dc_interp} i~\ref{fig:impl_h_window}) wykreślono na wspólnej wycentrowanej osi częstotliwości $k \in [-256,\ +255]$ oraz w~jednej skali kolorów od $-42$ do $+10~\mathrm{dB}$, przy czym każdy kolejny rysunek startuje bezpośrednio od macierzy wyjściowej etapu poprzedniego.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_1a_macierz_h_tlumienie_ech.png}
+    \caption{Moduł macierzy transmitancji $|H(k,l)|$: przed tłumieniem ech stałych (\texttt{H\_raw}, a) i~po odjęciu średniej czasowej (\texttt{H\_no\_static}, b)}
+    \label{fig:impl_channel_matrix}
+\end{figure}
+
+Na panelu~a) bezpośrednia estymata \texttt{H\_raw} ($512$~podnośnych, $280$~symboli) jest zdominowana przez poziome pasma stałe w~czasie wolnym. Jasne obszary do ok.~$+8{,}6~\mathrm{dB}$ (mediana $+3{,}6~\mathrm{dB}$) i~zanik częstotliwościowy wokół podnośnych $k \approx -150$ do $-50$ pochodzą od interferencji DPI oraz statycznego kanału wielodrogowego. Słabe echa celów ruchomych są na tym etapie całkowicie przesłonięte. Po odjęciu średniej czasowej (panel~b, \texttt{H\_no\_static}) poziome pasma zniknęły, a~moc macierzy spadła o~ponad $35~\mathrm{dB}$ (mediana $-32{,}2~\mathrm{dB}$). Drobna ziarnistość tła wynika dodatkowo z~nierównej amplitudy symboli 64-QAM w~\texttt{MCS~5}, a~cele ujawnią się dopiero po całkowaniu 2D. W~środku pasma ($k = 0$) wyraźnie widać ciemną linię pięciu zerowych podnośnych~DC, ponieważ rysunek ukazuje stan tuż przed ich interpolacją.
+
+\subsubsection{Interpolacja luk DC}
+\label{subsubsec:rx_dc_interpolation}
+
+Uzupełnianie wewnętrznych luk~DC w~funkcji \texttt{interpolate\_\allowbreak dc\_nulls.m} zgodnie z~\eqref{eq:dc_linear_interp} pokazano na listingu~\ref{lst:rx_dc_interp}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/03_receiver/03_dc_null_interpolation.m}
@@ -98,10 +137,23 @@ Następnie luki~DC uzupełniono w~funkcji \texttt{interpolate\_\allowbreak dc\_n
     \label{lst:rx_dc_interp}
 \end{listing}
 
-\subsubsection{Mapa odległość--prędkość i~kalibracja osi}
-\label{subsubsec:rx_range_doppler}
+W~posortowanym wektorze \texttt{dc} wykryto granice spójnych bloków pustych podnośnych przez warunek \texttt{diff > 1} (linie~1--2). Dla każdej luki wyznaczono najbliższych aktywnych sąsiadów \texttt{idx\_left} i~\texttt{idx\_right}, a~brakujące wiersze uzupełniono wektorowo interpolacją liniową dla wszystkich symboli naraz (linie~5--11). Dzięki dynamicznym indeksom \texttt{params.\allowbreak dc\_\allowbreak indices} ten sam kod bez warunków specjalnych obsługuje luki o~szerokości 1, 3, 5 i~23~podnośnych oraz podwójne luki podkanałów 80~MHz w~trybie \texttt{CBW160}.
 
-W~funkcji \texttt{compute\_\allowbreak range\_\allowbreak doppler\_\allowbreak map.m} zaimplementowano najpierw separowalne okno 2D Blackmana--Harrisa~\eqref{eq:window_2d_sep} (listing~\ref{lst:rx_window_2d}). Okno \texttt{blackmanharris} dopasowano wyłącznie do rozpiętości \texttt{L\_active} między skrajnymi indeksami aktywnych podnośnych \texttt{idx}, aby jego wygaszane brzegi nie trafiały na puste pasma ochronne (linie~1--5). Po niezależnej normalizacji energetycznej obu wektorów złożono je w~macierz \texttt{W} (linie~3, 8--9).
+Działanie interpolacji liniowej -- wprost na macierzy wyjściowej z~rysunku~\ref{fig:impl_channel_matrix}b -- przedstawiono na rysunku~\ref{fig:impl_h_dc_interp} w~tej samej skali od $-42$ do $+10~\mathrm{dB}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_1b_macierz_h_interpolacja_dc.png}
+    \caption{Moduł macierzy transmitancji $|H(k,l)|$: przed interpolacją luk DC (\texttt{H\_no\_static}, a) oraz po interpolacji liniowej (\texttt{H\_shifted}, b)}
+    \label{fig:impl_h_dc_interp}
+\end{figure}
+
+Na panelu~a) w~centrum pasma ($k = 0$) widoczna jest wyraźna ciemna linia pięciu zerowych podnośnych~DC ($-180~\mathrm{dB}$), która wywoływałaby stałą podłogę zakłóceń po transformacie Fouriera. Po wykonaniu interpolacji liniowej (panel~b, \texttt{H\_shifted}) luka została płynnie wypełniona do mediany $-32{,}2~\mathrm{dB}$ zgodnej z~otoczeniem, przywracając ciągłość widmową w~całym paśmie aktywnym przy zachowaniu wyzerowanych pasm ochronnych na brzegach.
+
+\subsubsection{Oknowanie 2D Blackmana--Harrisa}
+\label{subsubsec:rx_windowing}
+
+Kolejnym krokiem przed transformatą dwuwymiarową jest nałożenie separowalnego okna 2D Blackmana--Harrisa~\eqref{eq:window_2d_sep} w~funkcji \texttt{compute\_\allowbreak range\_\allowbreak doppler\_\allowbreak map.m}, co przedstawiono na listingu~\ref{lst:rx_window_2d}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/03_receiver/04_window_2d_blackman_harris.m}
@@ -109,7 +161,23 @@ W~funkcji \texttt{compute\_\allowbreak range\_\allowbreak doppler\_\allowbreak m
     \label{lst:rx_window_2d}
 \end{listing}
 
-Kolejną część tej samej funkcji -- wyznaczanie periodogramów~\eqref{eq:cper_2d}--\eqref{eq:per_power_gain} -- przedstawia listing~\ref{lst:rx_periodogram}. Wymiary \texttt{N\_per} i~\texttt{M\_per} dobrano jako \texttt{pad\_factor = 4}-krotność kolejnej potęgi dwójki (\texttt{nextpow2}, linie~1--2; $2048 \times 2048$ dla scenariusza referencyjnego), co redukuje stratę prążkowania. W~złożeniu transformat \texttt{ifft} (wymiar~1) i~\texttt{fft} (wymiar~2) wynik przemnożono przez \texttt{N\_per} w~celu zniesienia wbudowanego czynnika $1/N_{\mathrm{per}}$ funkcji \texttt{ifft}, a~\texttt{fftshift} zastosowano wyłącznie wzdłuż osi prędkości (linia~4). Periodogram mocy \texttt{Per\_F} unormowano przez \texttt{N\_act * n\_symbols} (linia~5), zachowując także zespoloną macierz \texttt{CPer\_F} dla etapu odejmowania koherentnego.
+Na skrajach macierzy \texttt{H\_shifted} leżą wyzerowane pasma ochronne. Gdyby okno objęło pełną długość \texttt{Nfft}, jego wygaszane brzegi trafiłyby w~zera, a~skraje pasma aktywnego uległyby gwałtownemu ucięciu i~podniosły listki boczne. Dlatego okno \texttt{blackmanharris} dopasowano wyłącznie do rozpiętości \texttt{L\_active} między skrajnymi indeksami \texttt{idx} (linie~1--5). Oba wektory wag znormalizowano niezależnie do jednostkowej średniej energii i~złożono w~macierz \texttt{W} (linie~3, 8--9). Zapobiega to zaniżeniu podłogi szumu na mapie i~utrzymuje stałą skalę progu CFAR niezależnie od użytego okna.
+
+Zamykający etap kondycjonowania macierzy przed transformatą 2D -- od wyniku z~rysunku~\ref{fig:impl_h_dc_interp}b -- zilustrowano na rysunku~\ref{fig:impl_h_window} w~tej samej skali od $-42$ do $+10~\mathrm{dB}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_1c_macierz_h_okno_2d.png}
+    \caption{Moduł macierzy transmitancji $|H(k,l)|$: przed oknowaniem (\texttt{H\_shifted}, a) oraz po nałożeniu okna 2D Blackmana--Harrisa (b)}
+    \label{fig:impl_h_window}
+\end{figure}
+
+Po nałożeniu okna wagowego (panel~b) brzegi pasma aktywnego oraz początek i~koniec ramki zostały płynnie wygaszone poniżej $-42~\mathrm{dB}$, ograniczając przeciek widmowy w~transformacie dwuwymiarowej. Jednocześnie normalizacja energetyczna okna podbiła centrum macierzy do ok.~$-7{,}3~\mathrm{dB}$, dzięki czemu średni poziom szumu na wyjściowej mapie pozostaje niezmieniony.
+
+\subsubsection{Mapa odległość--prędkość i~kalibracja osi}
+\label{subsubsec:rx_range_doppler}
+
+Dalszą część funkcji \texttt{compute\_\allowbreak range\_\allowbreak doppler\_\allowbreak map.m} -- wyznaczenie zespolonego i~rzeczywistego periodogramu~\eqref{eq:cper_2d}--\eqref{eq:per_power_gain} z~zoknowanej macierzy z~podrozdziału~\ref{subsubsec:rx_windowing} -- przedstawiono na listingu~\ref{lst:rx_periodogram}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/03_receiver/05_range_doppler_periodogram.m}
@@ -117,7 +185,9 @@ Kolejną część tej samej funkcji -- wyznaczanie periodogramów~\eqref{eq:cper
     \label{lst:rx_periodogram}
 \end{listing}
 
-Przeliczenie indeksów na metry i~metry na sekundę~\eqref{eq:grid_to_physical_axes} realizuje funkcja \texttt{calculate\_\allowbreak physical\_\allowbreak axes.m} (listing~\ref{lst:rx_axes}). Okres powtarzania symboli \texttt{T\_O} uwzględnia CP oraz mnożnik \texttt{k\_pri} (linie~1--2). Zamiast symetrycznego \texttt{linspace} zastosowano całkowite indeksy asymetryczne \texttt{m\_idx} od $-M_{\mathrm{per}}/2$ do $M_{\mathrm{per}}/2 - 1$ (linia~5), ponieważ dla parzystego \texttt{M\_per} tylko takie indeksowanie umieszcza prędkość zerową dokładnie na środkowym prążku po \texttt{fftshift}.
+Wymiary \texttt{N\_per} i~\texttt{M\_per} dobrano jako czterokrotność kolejnej potęgi dwójki (\texttt{pad\_factor = 4}, \texttt{nextpow2}, linie~1--2; $2048 \times 2048$ dla scenariusza referencyjnego). Potęgi dwójki przyspieszają obliczenia FFT, a~dopełnienie zerami redukuje stratę prążkowania bez zmiany rozdzielczości fizycznej. W~złożeniu transformat \texttt{ifft} (odległość) i~\texttt{fft} (prędkość) wynik przemnożono przez \texttt{N\_per} (linia~4). Znosi to wbudowany w~MATLAB-ie czynnik $1/N_{\mathrm{per}}$ funkcji \texttt{ifft}; bez tej korekty moc na mapie malałaby wraz ze wzrostem dopełniania zerami. Operację \texttt{fftshift} ograniczono do osi prędkości, ponieważ prędkości są dwustronne, a~odległości nieujemne. Periodogram mocy \texttt{Per\_F} unormowano przez liczbę aktywnych podnośnych \texttt{N\_act * n\_symbols} zamiast pełnego \texttt{Nfft * n\_symbols}, gdyż pasma ochronne nie wnoszą energii (linia~5). Dzięki temu średni poziom szumu na mapie odpowiada wariancji pojedynczej podnośnej niezależnie od szerokości kanału. Zachowano również zespoloną macierz \texttt{CPer\_F}, ponieważ faza echa jest niezbędna przy odejmowaniu koherentnym w~etapie~4.
+
+Kalibrację osi fizycznych~\eqref{eq:grid_to_physical_axes} w~funkcji \texttt{calculate\_\allowbreak physical\_\allowbreak axes.m} przedstawiono na listingu~\ref{lst:rx_axes}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/03_receiver/06_physical_axes.m}
@@ -125,19 +195,30 @@ Przeliczenie indeksów na metry i~metry na sekundę~\eqref{eq:grid_to_physical_a
     \label{lst:rx_axes}
 \end{listing}
 
-Działanie pełnego toru kondycjonowania dla scenariusza referencyjnego przedstawia rysunek~\ref{fig:impl_range_doppler} (skala wspólna od $-45$ do $+55~\mathrm{dB}$). Na surowym periodogramie (panele~a,~c) pik DPI w~$(0~\mathrm{m},\ 0~\mathrm{m/s})$ osiąga $+55{,}7~\mathrm{dB}$ (mediana tła $-33{,}9~\mathrm{dB}$), a~przeciek okna prostokątnego powyżej $+10~\mathrm{dB}$ całkowicie maskuje oba cele. Po usunięciu ech stałych, interpolacji~DC i~oknowaniu Blackmana--Harrisa (panele~b,~d) tło opada do płaskiej podłogi o~medianie $-37{,}4~\mathrm{dB}$, odsłaniając szczyt do $+12{,}6~\mathrm{dB}$. Detektor \textit{Coherent STC} wykrywa bez fałszywych alarmów samochód ($12{,}0~\mathrm{m},\ +13{,}9~\mathrm{m/s}$) oraz pieszego ($16{,}0~\mathrm{m},\ -7{,}1~\mathrm{m/s}$ wobec rzeczywistych $-4{,}0~\mathrm{m/s}$) -- przesunięcie prędkości wynika z~częściowego wycięcia listka głównego pieszego przy $v = 0~\mathrm{m/s}$ dla rozdzielczości $\Delta v \approx 7{,}2~\mathrm{m/s}$.
+Okres powtarzania symboli \texttt{T\_O} uwzględnia prefiks cykliczny oraz mnożnik podpróbkowania czasu wolnego \texttt{k\_pri} (linie~1--2). Zwiększenie \texttt{k\_pri} zawęża zakres jednoznacznej prędkości w~badaniach aliasingu Dopplera. Zamiast symetrycznej funkcji \texttt{linspace} zastosowano całkowite indeksy asymetryczne \texttt{m\_idx} od $-M_{\mathrm{per}}/2$ do $M_{\mathrm{per}}/2 - 1$ (linia~5). Dla parzystego \texttt{M\_per} funkcja \texttt{linspace} nie umieszcza zera dokładnie w~środkowym prążku po \texttt{fftshift} i~przesuwa całą oś prędkości o~pół kroku siatki. Na końcu oba wektory indeksów przeskalowano do metrów oraz metrów na sekundę (linie~7--8).
+
+Działanie pełnego toru kondycjonowania dla scenariusza referencyjnego przedstawiono na rysunkach~\ref{fig:impl_range_doppler_3d} i~\ref{fig:impl_range_doppler_2d} we wspólnej skali od $-45$ do $+55~\mathrm{dB}$. Rysunek~\ref{fig:impl_range_doppler_3d} ukazuje widok~3D pełnej mapy jednoznacznej, natomiast rysunek~\ref{fig:impl_range_doppler_2d} prezentuje zbliżenie~2D na strefę celów ($R \in [0,\ 30]~\mathrm{m}$, $v \in [-25,\ +25]~\mathrm{m/s}$).
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{img/ch3_impl/rys_3_2_mapa_range_doppler.png}
-    \caption{Porównanie mapy odległość--prędkość dla scenariusza referencyjnego: a, c)~periodogram bazowy bez tłumienia ech stałych, b, d)~mapa po tłumieniu ech stałych, interpolacji DC i~oknowaniu 2D Blackmana--Harrisa z~wykryciami detektora z~koherentnym odejmowaniem ech}
-    \label{fig:impl_range_doppler}
+    \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_2a_mapa_range_doppler_3d.png}
+    \caption{Widok~3D pełnej mapy odległość--prędkość: a)~periodogram bazowy, b)~mapa po kondycjonowaniu}
+    \label{fig:impl_range_doppler_3d}
 \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_2b_mapa_range_doppler_2d.png}
+    \caption{Zbliżenie~2D na strefę celów: a)~periodogram bazowy, b)~mapa po kondycjonowaniu z~wykryciami \textit{Coherent STC}}
+    \label{fig:impl_range_doppler_2d}
+\end{figure}
+
+Na surowym periodogramie (panele~a na obu rysunkach) pik DPI w~$(0~\mathrm{m},\ 0~\mathrm{m/s})$ sięga $+55{,}7~\mathrm{dB}$ przy medianie tła $-33{,}9~\mathrm{dB}$. Przeciek okna prostokątnego tworzy dwa grzbiety wzdłuż osi $v = 0~\mathrm{m/s}$ i~$R = 0~\mathrm{m}$ powyżej $+10~\mathrm{dB}$, całkowicie zasłaniając oba cele. Po usunięciu ech stałych, interpolacji~DC i~oknowaniu Blackmana--Harrisa (panele~b) grzbiety znikają, a~tło opada do płaskiej podłogi o~medianie $-37{,}4~\mathrm{dB}$ (szczyt celu $+12{,}6~\mathrm{dB}$). Detektor z~odejmowaniem koherentnym (\textit{Coherent STC}) wykrywa bez fałszywych alarmów samochód ($12{,}0~\mathrm{m},\ +13{,}9~\mathrm{m/s}$) i~pieszego ($16{,}0~\mathrm{m},\ -7{,}1~\mathrm{m/s}$ wobec rzeczywistych $-4{,}0~\mathrm{m/s}$). Przesunięcie prędkości pieszego wynika z~częściowego wycięcia jego listka głównego przy $v = 0~\mathrm{m/s}$ dla rozdzielczości $\Delta v \approx 7{,}2~\mathrm{m/s}$.
 
 \subsection{Detekcja i~ekstrakcja celów}
 \label{subsec:detection_implementation}
 
-Moduł \texttt{step4\_\allowbreak interpreter.m} wywołuje przez \texttt{get\_\allowbreak detection\_\allowbreak algorithm.m} wariant z~maskowaniem binarnym (\textit{Binary STC}) lub odejmowaniem koherentnym (\textit{Coherent STC}). Oba detektory wyznaczają próg CFAR~\eqref{eq:ml_noise_estimator}--\eqref{eq:cfar_threshold} w~sposób pokazany na listingu~\ref{lst:rx_cfar}. Moc szumu \texttt{sigma2\_hat} estymowano poza zasięgiem prefiksu \texttt{N\_max} z~marginesem \texttt{n\_\allowbreak guard} na obu końcach osi (linie~1--5). Przy przeliczaniu prawdopodobieństwa fałszywego alarmu $p_{\mathrm{FA}} = 10^{-3}$ na pojedynczą komórkę (linia~7) zastosowano rozmiar nieskorelowanej macierzy wejściowej \texttt{N * M} oraz funkcje \texttt{log1p} i~\texttt{expm1}, zachowujące dokładność numeryczną dla małych argumentów.
+Moduł \texttt{step4\_\allowbreak interpreter.m} wybiera przez funkcję \texttt{get\_\allowbreak detection\_\allowbreak algorithm.m} wariant z~maskowaniem binarnym (\textit{Binary STC}) lub odejmowaniem koherentnym (\textit{Coherent STC}). Oba detektory wyznaczają próg CFAR~\eqref{eq:ml_noise_estimator}--\eqref{eq:cfar_threshold} w~sposób pokazany na listingu~\ref{lst:rx_cfar}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/03_receiver/07_cfar_threshold.m}
@@ -145,7 +226,9 @@ Moduł \texttt{step4\_\allowbreak interpreter.m} wywołuje przez \texttt{get\_\a
     \label{lst:rx_cfar}
 \end{listing}
 
-W~pętli STC (z~limitem \texttt{max\_iter = 200}) położenie maksimów powyżej progu \texttt{eta} doprecyzowano interpolacją paraboliczną (podrozdział~\ref{subsec:target_detection_extraction}), po czym eliminowano kolejne cele. W~wariancie binarnym~\eqref{eq:binary_stc_ellipse} (listing~\ref{lst:rx_binary_stc}) maska logiczna \texttt{B} wykluczała w~każdej iteracji elipsę szerokości listka głównego między pierwszymi zerami (linie~1--10) z~cyklicznym zawijaniem indeksów na brzegach mapy.
+Moc szumu \texttt{sigma2\_hat} oszacowano w~strefie poza zasięgiem prefiksu cyklicznego \texttt{N\_max}, wolnej od ech celów (linie~1--5). Margines ochronny \texttt{n\_guard} dodano po obu końcach tej strefy. Przy granicy \texttt{N\_max} chroni on przed przeciekiem dalekich obiektów, a~na końcu osi przed okresowym zawinięciem energii z~początku mapy. Przeliczenie ramkowego $p_{\mathrm{FA}} = 10^{-3}$ na komórkę oparto na rozmiarze nieskorelowanej macierzy wejściowej \texttt{N * M}, ponieważ dopełnianie zerami nie zwiększa liczby niezależnych stopni swobody (linia~7). Funkcje \texttt{log1p} i~\texttt{expm1} zapobiegają utracie precyzji zmiennoprzecinkowej dla małych wartości $p_{\mathrm{FA}}$ przed wyznaczeniem progu \texttt{eta} (linia~8).
+
+W~pętli STC (z~limitem \texttt{max\_iter = 200} chroniącym przed zapętleniem) maksima powyżej progu \texttt{eta} doprecyzowano interpolacją paraboliczną (podrozdział~\ref{subsec:target_detection_extraction}). Wariant z~maskowaniem binarnym (\textit{Binary STC}, funkcja \texttt{binary\_\allowbreak successive\_\allowbreak target\_\allowbreak cancellation.m}) przedstawiono na listingu~\ref{lst:rx_binary_stc}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/03_receiver/08_binary_stc_masking.m}
@@ -153,7 +236,9 @@ W~pętli STC (z~limitem \texttt{max\_iter = 200}) położenie maksimów powyżej
     \label{lst:rx_binary_stc}
 \end{listing}
 
-W~wariancie koherentnym~\eqref{eq:coherent_stc_subtraction} (listing~\ref{lst:rx_coherent_stc}) przed dodaniem obiektu odrzucano pozostałości wewnątrz węższej elipsy $-3~\mathrm{dB}$. Replikę celu syntetyzowano jako iloczyn dwóch transformat 1D zamiast kosztownej transformaty 2D (linie~1--7), uwzględniając odjęcie średniej czasowej przy aktywnej fladze \texttt{mti\_applied} (linie~3--5). Następnie dopasowano replikę w~amplitudzie i~fazie do szczytu w~\texttt{CPer\_F} i~zaktualizowano \texttt{Per\_F} (linie~8--10).
+W~każdej iteracji z~wyszukiwania wykluczono komórki zablokowane w~masce logicznej \texttt{B} (linie~1--3). Po wykryciu celu wygaszono elipsę~\eqref{eq:binary_stc_ellipse} dopasowaną do szerokości listka głównego między pierwszymi zerami (linie~5--10). Okresowe zawijanie indeksów gwarantuje poprawne maskowanie również na brzegach mapy. Rozwiązanie to jest bardzo szybkie, gdyż nie wymaga dodatkowych transformat. Pozostawia jednak nieusunięte listki boczne i~tworzy strefę ślepą zasłaniającą słabsze obiekty w~sąsiedztwie.
+
+Wariant z~odejmowaniem koherentnym (\textit{Coherent STC}, funkcja \texttt{coherent\_\allowbreak successive\_\allowbreak target\_\allowbreak cancellation.m}) realizujący zależność~\eqref{eq:coherent_stc_subtraction} przedstawiono na listingu~\ref{lst:rx_coherent_stc}.
 
 \begin{listing}[H]
     \inputminted{matlab}{listings/03_receiver/09_coherent_stc_subtraction.m}
@@ -161,7 +246,9 @@ W~wariancie koherentnym~\eqref{eq:coherent_stc_subtraction} (listing~\ref{lst:rx
     \label{lst:rx_coherent_stc}
 \end{listing}
 
-Działanie obu detektorów zilustrowano skryptem \texttt{run\_\allowbreak random\_\allowbreak demo.m} dla scenariusza referencyjnego (ziarno~7) na rysunku~\ref{fig:impl_demo_result}. W~scenie umieszczono bliższy samochód ($27{,}0~\mathrm{m}$, $+14{,}2~\mathrm{m/s}$), pieszego ($20{,}2~\mathrm{m}$, $-3{,}4~\mathrm{m/s}$) oraz dalszy samochód ($38{,}8~\mathrm{m}$, $+11{,}3~\mathrm{m/s}$, poniżej progu). Maskowanie binarne (panel~b) wykryło wyłącznie bliższy samochód, zakrywając pieszego elipsą wykluczenia. Odejmowanie koherentne (panel~c) usunęło listki samochodu i~odsłoniło pieszego (wykrytego przy ok.~$-6{,}8~\mathrm{m/s}$) bez fałszywych alarmów. Kontrast każdego wykrycia wyznaczono w~funkcji \texttt{compute\_\allowbreak pnfr.m} według~\eqref{eq:pnfr_metric}, wyszukując lokalne maksimum w~otoczeniu $\pm 1$~komórki mapy przed ekstrakcją i~wyłączając ze średniej tła strefy ochronne wszystkich celów o~szerokości do pierwszych zer.
+Przed dopisaniem nowego obiektu sprawdzono, czy maksimum nie leży w~węższej elipsie $-3~\mathrm{dB}$ wokół już usuniętego celu. Odrzuca to drobne pozostałości wynikające z~niedokładnego dopasowania repliki. Zamiast kosztownej transformaty 2D w~każdej iteracji wykorzystano separowalność okna i~zsyntetyzowano replikę jako iloczyn dwóch transformat 1D (linie~1--2, 6--7), co znacząco przyspiesza pętlę ekstrakcji. Przy aktywnej fladze \texttt{mti\_applied} z~wektora czasowego odjęto średnią (linie~3--5). Dzięki temu replika dokładnie odwzorowuje wycięcie przy zerowej prędkości i~nie pozostawia fałszywego residuum przy wolnych celach. Na końcu replikę dopasowano w~amplitudzie i~fazie do szczytu w~\texttt{CPer\_F}, odjęto ją od zespolonego periodogramu i~zaktualizowano mapę mocy \texttt{Per\_F} (linie~8--10). Usuwa to z~mapy jednocześnie listek główny i~listki boczne wykrytego obiektu.
+
+Różnicę w~działaniu obu wariantów zilustrowano skryptem \texttt{run\_\allowbreak random\_\allowbreak demo.m} dla parametrów scenariusza referencyjnego (ziarno~7) na rysunku~\ref{fig:impl_demo_result}. Scena zawiera bliższy samochód ($27{,}0~\mathrm{m}$, $+14{,}2~\mathrm{m/s}$), pieszego ($20{,}2~\mathrm{m}$, $-3{,}4~\mathrm{m/s}$) oraz dalszy samochód ($38{,}8~\mathrm{m}$, $+11{,}3~\mathrm{m/s}$, poniżej progu).
 
 \begin{figure}[htbp]
     \centering
@@ -169,3 +256,5 @@ Działanie obu detektorów zilustrowano skryptem \texttt{run\_\allowbreak random
     \caption{Ekstrakcja celów w~losowym scenariuszu wielocelowym (\texttt{run\_random\_demo.m}): a)~mapa przed ekstrakcją, b)~po maskowaniu binarnym, c)~po odejmowaniu koherentnym}
     \label{fig:impl_demo_result}
 \end{figure}
+
+Maskowanie binarne (panel~b) wykryło wyłącznie bliższy samochód, ponieważ szeroka elipsa wykluczenia całkowicie przykryła pieszego. Odejmowanie koherentne (panel~c) usunęło listki samochodu i~odsłoniło pieszego (wykrytego przy ok.~$-6{,}8~\mathrm{m/s}$ wskutek wycięcia przy $v = 0~\mathrm{m/s}$) bez fałszywych alarmów. Widoczna w~górnej części panelu~c) plama przy $38{,}8~\mathrm{m}$ odpowiada trzeciemu obiektowi poniżej progu. Kontrast wykryć obliczono w~funkcji \texttt{compute\_\allowbreak pnfr.m} według~\eqref{eq:pnfr_metric}. Dla każdego celu szukano lokalnego maksimum w~otoczeniu $\pm 1$~komórki mapy sprzed ekstrakcji. Z~estymacji średniego tła wyłączono strefy ochronne wszystkich wykrytych obiektów o~szerokości do pierwszych zer, dzięki czemu nieusunięte listki boczne i~echa stałe obniżają wynik PNFR.
