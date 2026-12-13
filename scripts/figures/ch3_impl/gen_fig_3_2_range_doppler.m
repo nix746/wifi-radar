@@ -1,22 +1,25 @@
-function fig = gen_fig_3_2_range_doppler(show_figure, save_png)
+function figs = gen_fig_3_2_range_doppler(show_figure, save_png)
 % GEN_FIG_3_2_RANGE_DOPPLER
 % Experiment IMPL-2: Comparison of Baseline vs. Conditioned 2D Range-Doppler
 % periodograms for IEEE 802.11ax (CBW40, 40 MHz, MCS 5) in a multipath TGax
-% Model-C channel with two moving targets (pedestrian and vehicle).
+% Model-C channel with two moving targets (pedestrian and vehicle), split
+% into two separate two-panel (1x2) figures on a unified unnormalized Per_F [dB] scale:
+%   Fig 3.2a (3D full unambiguous map):
+%     (a) Baseline - 3D mesh (no static echo removal, rectangular window)
+%     (b) Conditioned - 3D mesh (slow-time mean subtraction + DC interpolation + 2D Blackman-Harris)
+%   Fig 3.2b (2D zoom on target zone: R: 0-30 m, v: +/-25 m/s):
+%     (a) Baseline - 2D zoom
+%     (b) Conditioned - 2D zoom with Coherent STC detections
 %
-% Layout (2x2, unified unnormalized Per_F [dB] scale):
-%   (a) Baseline - 3D mesh (full unambiguous map, no static echo removal, rectangular window)
-%   (b) Conditioned - 3D mesh (slow-time mean subtraction + DC interpolation + 2D Blackman-Harris)
-%   (c) Baseline - 2D zoom on target zone (R: 0-30 m, v: +/-25 m/s)
-%   (d) Conditioned - 2D zoom on target zone with Coherent STC detections
-%
-% Output file: thesis/img/ch3_impl/rys_3_2_mapa_range_doppler.png
+% Output files:
+%   thesis/img/ch3_impl/rys_3_2a_mapa_range_doppler_3d.png
+%   thesis/img/ch3_impl/rys_3_2b_mapa_range_doppler_2d.png
 
 if nargin < 1 || isempty(show_figure), show_figure = true; end
 if nargin < 2 || isempty(save_png),    save_png    = true; end
 
 fprintf('=================================================================\n');
-fprintf('  Generating Fig. 3.2: Range-Doppler Map (Baseline vs Conditioned, CBW40, MCS 5)\n');
+fprintf('  Generating Fig. 3.2a-b: Range-Doppler Maps 3D & 2D (CBW40, MCS 5)\n');
 fprintf('=================================================================\n');
 
 project_root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
@@ -58,13 +61,7 @@ P_proc_dB = 10 * log10(radar_data.Per_F + 1e-12);
 fprintf('  [Baseline]    Per_F [median, max] = [%.1f, %+.1f] dB\n', median(P_raw_dB(:)), max(P_raw_dB(:)));
 fprintf('  [Conditioned] Per_F [median, max] = [%.1f, %+.1f] dB\n', median(P_proc_dB(:)), max(P_proc_dB(:)));
 
-% 3. 2x2 figure with unified real Per_F [dB] scale across all panels
-fig = figure('Name', 'Figure 3.2 - Range-Doppler Map: Baseline vs Conditioned (CBW40, MCS 5)', ...
-    'Color', 'white', 'Position', [60, 60, 1340, 960], 'Visible', 'off');
-tl = tiledlayout(fig, 2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-title(tl, sprintf('Periodogram Range-Doppler: bazowy oraz po usunięciu echa stałego, interpolacji DC i oknowaniu (802.11ax, %s, MCS %d)', cbw, mcs), ...
-    'FontSize', 12.5, 'FontWeight', 'bold', 'Interpreter', 'none');
-
+% 3. Figure 3.2a: 1x2 3D mesh comparison (full unambiguous map)
 c_lims = [-45, 55];
 z_lims = [-45, 55];
 
@@ -73,8 +70,14 @@ step_v = 4;
 idx_r  = 1:step_r:length(axis_range);
 idx_v  = 1:step_v:length(axis_velocity);
 
+fig3d = figure('Name', 'Figure 3.2a - Range-Doppler Map 3D: Baseline vs Conditioned (CBW40, MCS 5)', ...
+    'Color', 'white', 'Position', [100, 100, 1280, 540], 'Visible', 'off');
+tl3d = tiledlayout(fig3d, 1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
+title(tl3d, sprintf('Periodogram Range-Doppler — widok 3D (802.11ax, %s, MCS %d)', cbw, mcs), ...
+    'FontSize', 13, 'FontWeight', 'bold', 'Interpreter', 'none');
+
 % Panel (a): Before DSP - 3D mesh
-ax1 = nexttile(tl, 1);
+ax1 = nexttile(tl3d, 1);
 mesh(ax1, axis_velocity(idx_v), axis_range(idx_r), max(P_raw_dB(idx_r, idx_v), z_lims(1)));
 colormap(ax1, 'parula');
 clim(ax1, c_lims);
@@ -82,16 +85,16 @@ view(ax1, -35, 42);
 xlim(ax1, [axis_velocity(1), axis_velocity(end)]);
 ylim(ax1, [0, axis_range(end)]);
 zlim(ax1, z_lims);
-title(ax1, 'a) Periodogram bazowy — widok 3D (cała mapa)', ...
+title(ax1, 'a) Periodogram bazowy (bez tłumienia ech stałych)', ...
     'FontSize', 11.5, 'FontWeight', 'bold', 'Interpreter', 'none');
-xlabel(ax1, 'Prędkość radialna [m/s]', 'FontSize', 10, 'Interpreter', 'none');
-ylabel(ax1, 'Odległość [m]', 'FontSize', 10, 'Interpreter', 'none');
-zlabel(ax1, 'Moc periodogramu [dB]', 'FontSize', 10, 'Interpreter', 'none');
-set(ax1, 'FontSize', 9.5, 'LineWidth', 0.9);
+xlabel(ax1, 'Prędkość radialna [m/s]', 'FontSize', 10.5, 'Interpreter', 'none');
+ylabel(ax1, 'Odległość [m]', 'FontSize', 10.5, 'Interpreter', 'none');
+zlabel(ax1, 'Moc periodogramu [dB]', 'FontSize', 10.5, 'Interpreter', 'none');
+set(ax1, 'FontSize', 10, 'LineWidth', 0.9);
 grid(ax1, 'on');
 
 % Panel (b): After DSP - 3D mesh (identical uniform grid and real Z scale)
-ax2 = nexttile(tl, 2);
+ax2 = nexttile(tl3d, 2);
 mesh(ax2, axis_velocity(idx_v), axis_range(idx_r), max(P_proc_dB(idx_r, idx_v), z_lims(1)));
 colormap(ax2, 'parula');
 clim(ax2, c_lims);
@@ -99,19 +102,34 @@ view(ax2, -35, 42);
 xlim(ax2, [axis_velocity(1), axis_velocity(end)]);
 ylim(ax2, [0, axis_range(end)]);
 zlim(ax2, z_lims);
-title(ax2, 'b) Po usunięciu echa stałego, interpolacji DC i oknie 2D — 3D', ...
-    'FontSize', 11, 'FontWeight', 'bold', 'Interpreter', 'none');
-xlabel(ax2, 'Prędkość radialna [m/s]', 'FontSize', 10, 'Interpreter', 'none');
-ylabel(ax2, 'Odległość [m]', 'FontSize', 10, 'Interpreter', 'none');
-zlabel(ax2, 'Moc periodogramu [dB]', 'FontSize', 10, 'Interpreter', 'none');
-set(ax2, 'FontSize', 9.5, 'LineWidth', 0.9);
+title(ax2, 'b) Po usunięciu echa stałego, interpolacji DC i oknie 2D', ...
+    'FontSize', 11.5, 'FontWeight', 'bold', 'Interpreter', 'none');
+xlabel(ax2, 'Prędkość radialna [m/s]', 'FontSize', 10.5, 'Interpreter', 'none');
+ylabel(ax2, 'Odległość [m]', 'FontSize', 10.5, 'Interpreter', 'none');
+zlabel(ax2, 'Moc periodogramu [dB]', 'FontSize', 10.5, 'Interpreter', 'none');
+set(ax2, 'FontSize', 10, 'LineWidth', 0.9);
 grid(ax2, 'on');
 
+cb3d = colorbar(ax2);
+cb3d.Layout.Tile = 'east';
+cb3d.Label.String = 'Moc periodogramu [dB]';
+cb3d.Label.FontSize = 10.5;
+cb3d.Label.Interpreter = 'none';
+
+save_thesis_figure(fig3d, 'ch3_impl', 'rys_3_2a_mapa_range_doppler_3d.png', show_figure, save_png);
+
+% 4. Figure 3.2b: 1x2 2D zoom comparison on target zone
 zoom_r = [0, 30];
 zoom_v = [-25, 25];
 
-% Panel (c): Before DSP - 2D zoom
-ax3 = nexttile(tl, 3);
+fig2d = figure('Name', 'Figure 3.2b - Range-Doppler Map 2D: Baseline vs Conditioned (CBW40, MCS 5)', ...
+    'Color', 'white', 'Position', [100, 100, 1240, 540], 'Visible', 'off');
+tl2d = tiledlayout(fig2d, 1, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
+title(tl2d, sprintf('Periodogram Range-Doppler — zbliżenie 2D na strefę celów (802.11ax, %s, MCS %d)', cbw, mcs), ...
+    'FontSize', 13, 'FontWeight', 'bold', 'Interpreter', 'none');
+
+% Panel (a): Before DSP - 2D zoom
+ax3 = nexttile(tl2d, 1);
 imagesc(ax3, axis_velocity, axis_range, P_raw_dB);
 axis(ax3, 'xy');
 colormap(ax3, 'parula');
@@ -124,17 +142,17 @@ plot(ax3, targets(1).velocity_mps, targets(1).range_m, 'r+', 'MarkerSize', 11, '
 plot(ax3, targets(2).velocity_mps, targets(2).range_m, 'mx', 'MarkerSize', 11, 'LineWidth', 2.0, ...
     'DisplayName', sprintf('Samochód (%.1f m, %+.1f m/s)', targets(2).range_m, targets(2).velocity_mps));
 hold(ax3, 'off');
-legend(ax3, 'Location', 'northwest', 'FontSize', 9, 'Interpreter', 'none');
-title(ax3, 'c) Periodogram bazowy — zbliżenie na strefę celów (2D)', ...
+legend(ax3, 'Location', 'northwest', 'FontSize', 9.5, 'Interpreter', 'none');
+title(ax3, 'a) Periodogram bazowy (bez tłumienia ech stałych)', ...
     'FontSize', 11.5, 'FontWeight', 'bold', 'Interpreter', 'none');
-xlabel(ax3, 'Prędkość radialna [m/s]', 'FontSize', 10.5, 'Interpreter', 'none');
-ylabel(ax3, 'Odległość [m]', 'FontSize', 10.5, 'Interpreter', 'none');
+xlabel(ax3, 'Prędkość radialna [m/s]', 'FontSize', 11, 'Interpreter', 'none');
+ylabel(ax3, 'Odległość [m]', 'FontSize', 11, 'Interpreter', 'none');
 set(ax3, 'FontSize', 10, 'LineWidth', 1.0, 'Box', 'on');
 grid(ax3, 'on');
 set(ax3, 'GridColor', [1 1 1], 'GridAlpha', 0.25);
 
-% Panel (d): After DSP - 2D zoom with target detections
-ax4 = nexttile(tl, 4);
+% Panel (b): After DSP - 2D zoom with target detections
+ax4 = nexttile(tl2d, 2);
 imagesc(ax4, axis_velocity, axis_range, P_proc_dB);
 axis(ax4, 'xy');
 colormap(ax4, 'parula');
@@ -151,24 +169,26 @@ if ~isempty(targets_det)
         'DisplayName', sprintf('Wykrycia %s', diag_info.algorithm.name));
 end
 hold(ax4, 'off');
-legend(ax4, 'Location', 'northwest', 'FontSize', 9, 'Interpreter', 'none');
-title(ax4, 'd) Po usunięciu echa stałego, interpolacji DC i oknie 2D — 2D', ...
-    'FontSize', 11, 'FontWeight', 'bold', 'Interpreter', 'none');
-xlabel(ax4, 'Prędkość radialna [m/s]', 'FontSize', 10.5, 'Interpreter', 'none');
-ylabel(ax4, 'Odległość [m]', 'FontSize', 10.5, 'Interpreter', 'none');
+legend(ax4, 'Location', 'northwest', 'FontSize', 9.5, 'Interpreter', 'none');
+title(ax4, 'b) Po usunięciu echa stałego, interpolacji DC i oknie 2D', ...
+    'FontSize', 11.5, 'FontWeight', 'bold', 'Interpreter', 'none');
+xlabel(ax4, 'Prędkość radialna [m/s]', 'FontSize', 11, 'Interpreter', 'none');
 set(ax4, 'FontSize', 10, 'LineWidth', 1.0, 'Box', 'on');
 grid(ax4, 'on');
 set(ax4, 'GridColor', [1 1 1], 'GridAlpha', 0.25);
 
-cb = colorbar(ax4);
-cb.Layout.Tile = 'east';
-cb.Label.String = 'Moc periodogramu [dB]';
-cb.Label.FontSize = 10.5;
-cb.Label.Interpreter = 'none';
+cb2d = colorbar(ax4);
+cb2d.Layout.Tile = 'east';
+cb2d.Label.String = 'Moc periodogramu [dB]';
+cb2d.Label.FontSize = 10.5;
+cb2d.Label.Interpreter = 'none';
 
-save_thesis_figure(fig, 'ch3_impl', 'rys_3_2_mapa_range_doppler.png', show_figure, save_png);
-if ~show_figure
-    fig = [];
+save_thesis_figure(fig2d, 'ch3_impl', 'rys_3_2b_mapa_range_doppler_2d.png', show_figure, save_png);
+
+if show_figure
+    figs = [fig3d, fig2d];
+else
+    figs = gobjects(0);
 end
 fprintf('=================================================================\n');
 end
