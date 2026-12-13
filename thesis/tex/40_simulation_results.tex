@@ -4,40 +4,171 @@
 
 % ------------------------------------------------------------------------
 % Rozdział 4: Badania symulacyjne
-% 4.1 Założenia badań
-% 4.2 Ograniczenia technologii
-%     4.2.1 Rozdzielczość odległościowa
-%     4.2.2 Rozdzielczość prędkościowa i aliasing
-%     4.2.3 Wzmocnienie szumu (MCS)
-% 4.3 Wyniki detekcji
-%     4.3.1 Scenariusz badawczy
-%     4.3.2 Zasięg graniczny
-%     4.3.3 Skuteczność detekcji (Monte Carlo)
+% Wstęp (założenia badań bez podtytułu)
+% 4.1 Ograniczenia technologii
+%     4.1.1 Rozdzielczość odległościowa i prędkościowa
+%     4.1.2 Zakres jednoznaczności, prefiks cykliczny i aliasing
+%     4.1.3 Wzmocnienie szumu przy wyższych modulacjach (MCS)
+%     4.1.4 Synteza kompromisu sygnał--rezultat
+% 4.2 Wyniki detekcji
+%     4.2.1 Scenariusz badawczy
+%     4.2.2 Zasięg graniczny
+%     4.2.3 Skuteczność detekcji (Monte Carlo)
 % ------------------------------------------------------------------------
 
-\subsection{Założenia badań}
-\label{subsec:sim_scenarios}
+Wszystkie badania symulacyjne przeprowadzono dla układu współlokowanego w~konfiguracji monostatycznej z~parametrami referencyjnymi uzasadnionymi w~rozdziałach~\ref{sec:passive_radar} i~\ref{sec:radar_implementation} (podrozdziały~\ref{subsec:pbr_fundamentals}, \ref{subsec:target_detection_extraction}, \ref{subsec:transmitter_implementation} oraz~\ref{subsec:channel_implementation}). Główne założenia zestawiono w~tabeli~\ref{tab:sim_ref_params}. Poprzez automatyczne skalowanie ładunku utrzymano stały czas koherentnej integracji ramki CPI (ang.~\textit{Coherent Processing Interval}) równy $T_{\mathrm{CPI}} \approx 3{,}81~\mathrm{ms}$. Próg detektora CFAR z~równania~\eqref{eq:cfar_threshold} wyznaczono dla $p_{\mathrm{FA}} = 10^{-3}$ na ramkę, a~powtarzalność prób zagwarantowano przez ustalenie ziarna generatora losowego.
+
+\input{tables/tab_sim_ref_params}
+
+Rozdział podzielono na dwie części, przypisując im odrębne profile kanału z~tabeli~\ref{tab:channel_tgax_rcs}~\cite{erceg2004tgn}. Podrozdział~\ref{subsec:tech_limitations} analizuje ograniczenia narzucane przez parametry sygnału Wi-Fi oraz kompromisy między własnościami transmisji a~wynikiem radarowym. Zastosowano w~nim bezodbiciowy kanał odniesienia \texttt{Model-A}, aby odizolować pojedyncze bariery warstwy fizycznej od zakłóceń wielodrogowych. Podrozdział~\ref{subsec:sim_results} zestawia teoretyczny zasięg graniczny ze statystyką Monte Carlo dla sceny wielocelowej i~konfrontuje wyniki z~literaturą. Przyjęto w~nim realistyczny profil biurowo-mieszkalny \texttt{Model-C}. Pozwoliło to ocenić detekcję w~obecności clutteru stacjonarnego i~przejścia ze strefy LOS do strefy bez widoczności bezpośredniej NLOS (ang.~\textit{Non-Line of Sight}).
 
 \subsection{Ograniczenia technologii}
 \label{subsec:tech_limitations}
 
-\subsubsection{Rozdzielczość odległościowa}
+Parametry warstwy fizycznej IEEE~802.11 zoptymalizowano pod kątem przepływności i~odporności łącza radiowego, a~nie detekcji obiektów. Każda zmiana szerokości pasma, numerologii symboli lub rzędu modulacji poprawiająca wybraną cechę komunikacyjną wywołuje bezpośredni kompromis po stronie czułości, jednoznaczności albo dynamiki mapy radarowej.
+
+\subsubsection{Rozdzielczość odległościowa i~prędkościowa}
 \label{subsec:sim_bandwidth_resolution}
 
-\subsubsection{Rozdzielczość prędkościowa i~aliasing}
+Z~przeliczenia osi fizycznych~\eqref{eq:grid_to_physical_axes} wynika nominalna rozdzielczość odległościowa Rayleigha $\Delta R = c/(2B)$, gdzie czynnik~$2$ w~mianowniku wynika z~dwudrożnej propagacji fali. Ze względu na nieaktywne pasma ochronne (tabela~\ref{tab:wifi_params}) efektywna szerokość pasma wynosi $B_{\mathrm{act}} = K_{\mathrm{act}}\Delta f$, co pogarsza rzeczywistą rozdzielczość $\Delta R_{\mathrm{act}} = c/(2 B_{\mathrm{act}})$ do $9{,}23~\mathrm{m}$ w~standardzie 802.11a ($K_{\mathrm{act}} = 52$) oraz do wartości zestawionych w~tabeli~\ref{tab:sim_bandwidth_resolution} dla standardu 802.11ax~\cite{braun2014}.
+
+Zdolność rozróżniania bliskich celów zbadano dla czterech szerokości kanału 802.11ax w~kanale \texttt{Model-A}. Zastosowano indeks MCS~0 (stałoamplitudowa modulacja BPSK), co wyeliminowało wpływ wzmocnienia szumu. W~scenie umieszczono dwa cele o~jednakowej prędkości $v = +6{,}0~\mathrm{m/s}$, oddalone o~$3{,}75~\mathrm{m}$: pieszego ($\sigma_{\mathrm{RCS}} = 1~\mathrm{m}^2$, $R_1 = 7{,}50~\mathrm{m}$) oraz samochód ($\sigma_{\mathrm{RCS}} = 10~\mathrm{m}^2$, $R_2 = 11{,}25~\mathrm{m}$). Przekroje odległościowe periodogramu mocy pokazano na rysunku~\ref{fig:sim_bandwidth_cut}, a~odczytane wartości liczbowe oraz budżet szumu zebrano w~tabeli~\ref{tab:sim_bandwidth_resolution}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{img/ch4_sim/rys_4_1_przekroj_odleglosci_pasma.png}
+    \caption{Przekroje odległościowe periodogramu mocy dwóch obiektów dla różnych szerokości pasma IEEE~802.11ax}
+    \label{fig:sim_bandwidth_cut}
+\end{figure}
+
+\input{tables/tab_sim_bandwidth_resolution}
+
+Analiza danych z~tabeli~\ref{tab:sim_bandwidth_resolution} oraz przebiegów z~rysunku~\ref{fig:sim_bandwidth_cut} prowadzi do trzech wniosków:
+\begin{enumerate}
+    \item \textbf{Próg separacji celów między $40$ a~$80~\mathrm{MHz}$:} pewne rozdzielenie obiektów oddalonych o~$3{,}75~\mathrm{m}$ wymaga pasma co najmniej $80~\mathrm{MHz}$. W~kanale $20~\mathrm{MHz}$ rozdzielczość jest ponad dwukrotnie gorsza od odstępu celów, więc oba echa zlewają się w~jeden szeroki listek. W~paśmie $40~\mathrm{MHz}$ nominalny krok $\Delta R$ dorównuje odstępowi obiektów, lecz pasma ochronne oraz okno Blackmana--Harrisa~\eqref{eq:window_2d_sep} poszerzają listek główny. Ponieważ przy $f_c = 5{,}5~\mathrm{GHz}$ różnica drogi dwudrożnej wynosi $2\Delta R / \lambda = 137{,}5$~długości fali, echa nakładają się w~przeciwfazie ($\Delta\phi = 180^\circ$). Tworzy to głębokie wcięcie dokładnie w~położeniu pieszego ($7{,}50~\mathrm{m}$) i~odpycha oba maksima na zewnątrz. Dopiero kanały $80$ i~$160~\mathrm{MHz}$ rozdzielają cele z~separacją przekraczającą $20~\mathrm{dB}$, przy czym bezbłędną lokalizację maksimów zapewnia pasmo $160~\mathrm{MHz}$. Niższa separacja nad siodłem w~$160~\mathrm{MHz}$ niż w~$80~\mathrm{MHz}$ wynika z~wyższego poziomu sąsiednich listków oraz dyskretnego próbkowania zera interferencyjnego.
+    \item \textbf{Kompensacja szumu termicznego przez zysk koherentny:} poszerzenie pasma przy stałej mocy nadajnika nie pogarsza wyjściowego SNR w~ramce. Każde podwojenie pasma~$B$ podnosi moc szumu termicznego~\eqref{eq:thermal_noise_power} o~$10\log_{10} 2 \approx 3{,}01~\mathrm{dB}$. Między $20$ a~$160~\mathrm{MHz}$ daje to łączny przyrost $10\log_{10} 8 \approx 9{,}03~\mathrm{dB}$ i~identyczny spadek wejściowego $\mathrm{SNR}_{\mathrm{eff}}$ (tabela~\ref{tab:sim_bandwidth_resolution}). Ubytek ten w~pełni kompensuje $8{,}23$-krotny wzrost liczby aktywnych podnośnych $K_{\mathrm{act}}$ ($242 \to 1992$), który przy stałym $T_{\mathrm{CPI}}$ podnosi zysk koherentny~\eqref{eq:per_power_gain} o~$+9{,}15~\mathrm{dB}$.
+    \item \textbf{Podniesienie podłogi w~strefie dalekiej dla $160~\mathrm{MHz}$:} na nieunormowanym periodogramie sam wzrost szumu termicznego między $40$ a~$160~\mathrm{MHz}$ podnosi tło o~$6{,}02~\mathrm{dB}$ (z~$-40{,}95$ do $-34{,}93~\mathrm{dB}$ względem mocy odniesienia). Zmierzony poziom strefy $20$--$45~\mathrm{m}$ rośnie jednak o~$18{,}86~\mathrm{dB}$ (tabela~\ref{tab:sim_bandwidth_resolution}). Nadwyżkę ok.~$7~\mathrm{dB}$ ponad poziom szumu termicznego w~paśmie $160~\mathrm{MHz}$ wywołuje liniowa interpolacja~\eqref{eq:dc_linear_interp} rozległych luk~DC: 23~podnośnych w~centrum kanału oraz dwóch 5-podnośnych luk podkanałów $80~\mathrm{MHz}$.
+\end{enumerate}
+
+W~osi prędkości rozdzielczość $\Delta v = c/(2 f_c T_{\mathrm{CPI}})$ wynika z~zależności~\eqref{eq:grid_to_physical_axes} i~zależy wyłącznie od nośnej oraz czasu integracji. Dla pojedynczej ramki 802.11ax ($T_{\mathrm{CPI}} \approx 3{,}81~\mathrm{ms}$, $f_c = 5{,}5~\mathrm{GHz}$) wynosi ona $\Delta v \approx 7{,}16~\mathrm{m/s}$ ($25{,}8~\mathrm{km/h}$), a~okno Blackmana--Harrisa dodatkowo poszerza listek główny czterokrotnie między pierwszymi zerami (podrozdział~\ref{subsec:range_doppler_map}). Powoduje to ostrą dysproporcję osi: pasma $80$--$160~\mathrm{MHz}$ rozdzielają obiekty co $1$--$2~\mathrm{m}$, ale pojedyncza ramka nie rozróżnia prędkości w~ruchu miejskim. Skutkiem tej zgrubności, widocznym w~podrozdziale~\ref{subsec:sim_results}, jest tłumienie celów wolnych ($|v| \le 2~\mathrm{m/s}$) przy usuwaniu ech stałych oraz wysoki błąd $\mathrm{RMSE}_v \approx 5{,}2$--$6{,}2~\mathrm{m/s}$. Zejście poniżej $\Delta v < 0{,}5~\mathrm{m/s}$ wymagałoby koherentnej integracji wieloramkowej ($T_{\mathrm{CPI}} > 55~\mathrm{ms}$).
+
+\subsubsection{Zakres jednoznaczności, prefiks cykliczny i~aliasing}
 \label{subsec:sim_doppler_aliasing}
 
-\subsubsection{Wzmocnienie szumu (MCS)}
+Granice jednoznaczności w~obu wymiarach wyznacza dwuwymiarowa siatka sygnału OFDM. Z~przeliczenia osi~\eqref{eq:grid_to_physical_axes} wynika maksymalny zasięg jednoznaczny $R_{\mathrm{unamb}} = c/(2\Delta f)$, z~czynnikiem~$2$ dla drogi dwudrożnej. Czterokrotne zagęszczenie podnośnych w~802.11ax wobec 802.11a zwiększa $R_{\mathrm{unamb}}$ czterokrotnie (tabela~\ref{tab:sim_unambiguous_limits}).
+
+Praktyczny zasięg pracy wyznacza jednak nie $R_{\mathrm{unamb}}$, lecz czas trwania prefiksu cyklicznego $T_{\mathrm{CP}}$ (podrozdział~\ref{subsec:ofdm_modulation}). Dopóki opóźnienie echa spełnia $\tau \le T_{\mathrm{CP}}$, prefiks chroni układ w~dwóch aspektach:
+\begin{itemize}
+    \item \textbf{Eliminacja interferencji międzysymbolowej ISI (ang.~\textit{Inter-Symbol Interference}):} przy $T_{\mathrm{CP}} = 0{,}8~\mu\mathrm{s}$ zasięg bez ISI wynosi $\Delta R_{\mathrm{CP}} = c T_{\mathrm{CP}}/2 \approx 120~\mathrm{m}$ (do $240$ i~$480~\mathrm{m}$ dla $T_{\mathrm{CP}} = 1{,}6$ oraz $3{,}2~\mu\mathrm{s}$~\cite{braun2014}), bezpiecznie przekraczając zasięg detekcji z~podrozdziału~\ref{subsec:sim_range_limits} ($< 45~\mathrm{m}$).
+    \item \textbf{Splot kołowy i~estymacja szumu:} w~strefie $\tau \le T_{\mathrm{CP}}$ splot kanału przechodzi w~kołowy, upraszczając estymację do dzielenia podnośnych~\eqref{eq:cfr_zf_estimator}, natomiast obszar powyżej $\Delta R_{\mathrm{CP}}$ tworzy strefę~$\Omega_N$ do estymacji tła szumowego~\eqref{eq:ml_noise_estimator}.
+\end{itemize}
+
+Zagęszczenie podnośnych w~802.11ax niesie jednak koszt po stronie osi prędkości, ponieważ wydłuża czas symbolu $T_{\mathrm{sym}}$~\eqref{eq:ofdm_symbol_duration} aż $3{,}4$-krotnie (tabela~\ref{tab:sim_unambiguous_limits}). Połączenie warunku Nyquista $|f_D| \le 1/(2 T_{\mathrm{PRI}})$ dla okresu powtarzania symboli PRI (ang.~\textit{Pulse Repetition Interval}, $T_{\mathrm{PRI}} = k_{\mathrm{PRI}} T_{\mathrm{sym}}$) ze wzorem~\eqref{eq:two_way_delay_doppler} wyznacza maksymalną prędkość jednoznaczną:
+\begin{equation}
+    |v| \le v_{\max} = \frac{c}{4 f_c T_{\mathrm{PRI}}},
+    \label{eq:v_unamb}
+\end{equation}
+gdzie czynnik~$4$ w~mianowniku wynika ze złożenia połowy częstości próbkowania z~dwudrożnym przesunięciem Dopplera.
+
+Z~zestawienia w~tabeli~\ref{tab:sim_unambiguous_limits} wynika, że dla ciągłych symboli pojedynczej ramki ($k_{\mathrm{PRI}} = 1$) granica $v_{\max}$ przekracza $1000~\mathrm{m/s}$ w~obu standardach, więc w~ruchu naziemnym aliasing nie występuje. Ograniczenie ujawnia się natomiast przy podpróbkowaniu czasu wolnego ($k_{\mathrm{PRI}} > 1$), stosowanym do redukcji kosztu obliczeniowego odbiornika lub przy przetwarzaniu okresowo nadawanych pakietów. Dla $k_{\mathrm{PRI}} = 60$ ($T_{\mathrm{PRI}} = 240~\mu\mathrm{s}$ w~802.11a wobec $816~\mu\mathrm{s}$ w~802.11ax) okno jednoznaczności w~802.11ax kurczy się do zaledwie $\pm 16{,}71~\mathrm{m/s}$ ($60{,}2~\mathrm{km/h}$), czyli poniżej prędkości ruchu podmiejskiego.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{img/ch4_sim/rys_4_2_aliasing_dopplera.png}
+    \caption{Porównanie profili prędkościowych w~IEEE~802.11a i~802.11ax przy podpróbkowaniu ($k_{\mathrm{PRI}} = 60$)}
+    \label{fig:sim_doppler_aliasing}
+\end{figure}
+
+\input{tables/tab_sim_unambiguous_limits}
+
+Skutek przekroczenia $v_{\max}$ zweryfikowano dla samochodu zbliżającego się z~prędkością $v = +20{,}0~\mathrm{m/s}$ ($72~\mathrm{km/h}$) w~odległości $R = 12{,}0~\mathrm{m}$ ($20~\mathrm{MHz}$, \texttt{Model-A}, MCS~0, $k_{\mathrm{PRI}} = 60$). Jak pokazują rysunek~\ref{fig:sim_doppler_aliasing} i~tabela~\ref{tab:sim_unambiguous_limits}, w~standardzie 802.11a cel mieści się w~zakresie jednoznaczności i~zostaje odczytany bezbłędnie. W~standardzie 802.11ax prędkość przekracza próg jednoznaczności i~ulega okresowemu zawinięciu (teoretycznie $20{,}00 - 2 \cdot 16{,}71 = -13{,}42~\mathrm{m/s}$). Zysk w~jednoznaczności odległościowej 802.11ax wiąże się więc z~istotnym ryzykiem przy rzadkim próbkowaniu: przekroczenie $v_{\max}$ nie tylko zaniża moduł prędkości, ale również odwraca zwrot ruchu ze zbliżania na oddalanie.
+
+\subsubsection{Wzmocnienie szumu przy wyższych modulacjach (MCS)}
 \label{subsec:sim_mcs_noise_enhancement}
+
+Wpływ rzędu modulacji QAM na estymator przez dzielenie podnośnych~\eqref{eq:cfr_zf_estimator} zbadano w~kanale $40~\mathrm{MHz}$ (\texttt{Model-A}) dla indeksów MCS~0--11 (od BPSK/QPSK do 1024-QAM). Wykorzystano pojedynczy samochód ($R = 12{,}0~\mathrm{m}$, $v = +14{,}0~\mathrm{m/s}$) przy stałej długości ramki ($M = 281$~symboli), uśredniając wynik po $N = 10$~losowaniach na każdy MCS. Przebieg współczynnika wzmocnienia szumu $\zeta$~\eqref{eq:zf_noise_enhancement} oraz kontrastu PNFR przedstawiono na rysunku~\ref{fig:sim_mcs_noise_enhancement}, a~wartości średnie dla poszczególnych konstelacji zestawiono w~tabeli~\ref{tab:sim_mcs_noise}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{img/ch4_sim/rys_4_3_wzmocnienie_szumu_mcs.png}
+    \caption{Zależność wzmocnienia szumu~$\zeta$ oraz kontrastu~PNFR od indeksu~MCS (802.11ax, $40~\mathrm{MHz}$)}
+    \label{fig:sim_mcs_noise_enhancement}
+\end{figure}
+
+\input{tables/tab_sim_mcs_noise}
+
+Krzywa niebieska na rysunku~\ref{fig:sim_mcs_noise_enhancement} (lewa oś) ilustruje wzrost współczynnika~$\zeta$, natomiast krzywa pomarańczowa (prawa oś) pokazuje odpowiadający mu spadek kontrastu~PNFR. Z~tabeli~\ref{tab:sim_mcs_noise} wynikają dwa zasadnicze wnioski:
+\begin{enumerate}
+    \item \textbf{Schodkowa zależność od rzędu modulacji i~symetria straty kontrastu:} zmiana samej sprawności kodowania w~obrębie jednej konstelacji (np.~MCS~5--7 dla 64-QAM) nie zmienia rozkładu amplitud symboli $X[k,l]$, więc obie miary pozostają stałe na każdym stopniu. Przejście od stałoamplitudowych modulacji BPSK/QPSK do 1024-QAM zwiększa $\zeta$ o~$6{,}14~\mathrm{dB}$ i~niemal symetrycznie obniża kontrast PNFR o~$6{,}05~\mathrm{dB}$.
+    \item \textbf{Zgodność z~literaturą i~konflikt z~adaptacją łącza:} zmierzona strata dla 16-QAM (tabela~\ref{tab:sim_mcs_noise}) potwierdza analizę teoretyczną Brauna (ok.~$2{,}7~\mathrm{dB}$~\cite{braun2014}), a~spadek kontrastu dla 256-QAM koresponduje z~wynikami dla radaru pasywnego 5G~NR~\cite{wypich2026} (ok.~$4{,}5~\mathrm{dB}$ między 4-QAM a~256-QAM). W~warunkach dobrego łącza punkt dostępowy automatycznie zwiększa MCS dla maksymalizacji przepływności, lecz bez zmiany mocy nadawania traci ponad $6~\mathrm{dB}$ budżetu radarowego. W~strefie NLOS o~spadku mocy $1/R^7$ ($2 n_{\mathrm{NLOS}} = 2 \cdot 3{,}5$) skraca to zasięg detekcji o~ok.~$18\%$.
+\end{enumerate}
+
+\subsubsection{Synteza kompromisu sygnał--rezultat}
+\label{subsec:sim_signal_radar_tradeoff}
+
+Zestawienie kompromisów w~tabeli~\ref{tab:sim_signal_tradeoff} wskazuje, że poprawa jednej własności transmisji Wi-Fi niemal zawsze obciąża wybrane parametry detekcji. Szerokie pasmo poprawia lokalizację odległościową poniżej $1~\mathrm{m}$, ale podnosi szum termiczny i~poziom tła z~interpolowanych luk~DC. Dłuższy symbol i~prefiks cykliczny w~802.11ax zabezpieczają kanał przed wielodrogowością, lecz przy rzadkim próbkowaniu zawężają zakres jednoznaczności prędkości poniżej prędkości drogowych.
+
+\input{tables/tab_sim_signal_tradeoff}
+
+Istotny kompromis dotyczy także czasu integracji $T_{\mathrm{CPI}}$ i~oknowania dwuwymiarowego. Krótka pojedyncza ramka (pakiet $3{,}87~\mathrm{ms}$, $T_{\mathrm{CPI}} \approx 3{,}81~\mathrm{ms}$) gwarantuje małe opóźnienia dostępu do medium, a~okno Blackmana--Harrisa tłumi listki boczne do $-92{,}1~\mathrm{dB}$. Ceną jest jednak zgrubna rozdzielczość $\Delta v \approx 7{,}16~\mathrm{m/s}$, czterokrotne poszerzenie listka głównego oraz łączna strata SNR rzędu $6{,}1~\mathrm{dB}$ (ze stratą $3{,}04~\mathrm{dB}$ w~jednym wymiarze według podrozdziału~\ref{subsec:range_doppler_map}~\cite{braun2014}). Podobnie wyższe indeksy MCS podnoszą przepływność łącza kosztem utraty ponad $6~\mathrm{dB}$ kontrastu słabych obiektów. Wpływ tych barier na wykrywalność celów w~obecności silnego clutteru wielodrogowego zbadano w~podrozdziale~\ref{subsec:sim_results}.
 
 \subsection{Wyniki detekcji}
 \label{subsec:sim_results}
 
+W~drugiej części badań oceniono skuteczność detekcji w~warunkach zbliżonych do rzeczywistego środowiska pracy radaru Wi-Fi. Zestawiono teoretyczną granicę wykrywalności pojedynczego celu z~wynikami statystycznymi Monte Carlo w~obecności wielu obiektów ruchomych i~silnego clutteru wielodrogowego.
+
 \subsubsection{Scenariusz badawczy}
 \label{subsec:sim_results_scenario}
+
+Otoczenie biurowo-mieszkalne zamodelowano profilem \texttt{Model-C} przy założeniach budżetu mocy z~tabeli~\ref{tab:sim_ref_params}. W~takim środowisku echa celów współistnieją z~silnym resztkowym przesłuchem DPI oraz rozbudowanym clutterem statycznym~\cite{zhuCommodityWiFiBasedWireless2024}, który usunięto w~odbiorniku przez odjęcie średniej czasowej~\eqref{eq:mti_slow_time_mean}.
+
+Badania przeprowadzono dwuetapowo, zestawiając wszystkie parametry klas celów w~tabeli~\ref{tab:sim_results_scenario}:
+\begin{itemize}
+    \item \textbf{Eksperyment zasięgu granicznego:} wyznaczono granicę wykrywalności odizolowanego pojedynczego celu w~typowych nastawach sieci (\texttt{802.11ax}, pasmo $40~\mathrm{MHz}$, \texttt{MCS~5} -- 64-QAM, $r = 2/3$). Pomiar prowadzono na gęstej siatce odległości $R \in [1;\, 42]~\mathrm{m}$ z~krokiem $0{,}5~\mathrm{m}$ ($N_{\mathrm{MC}} = 4$ realizacje kanału na punkt) dla sześciu profili ruchu.
+    \item \textbf{Symulacja wielocelowa Monte Carlo:} zweryfikowano skuteczność detekcji w~scenie wieloobiektowej dla $N = 240$ niezależnych prób losowych. W~każdej próbie losowano nową realizację kanału \texttt{Model-C} i~szumu termicznego, szerokość kanału ($20$--$160~\mathrm{MHz}$) oraz indeks modulacji (\texttt{MCS~0--8}, od BPSK do 256-QAM). Równocześnie losowano liczbę i~parametry ruchu obiektów z~pięciu klas w~zakresie do $50~\mathrm{m}$ (prezentowanym na wykresie do $45~\mathrm{m}$), porównując na tych samych danych wariant z~maskowaniem binarnym (\textit{Binary STC}) oraz z~odejmowaniem koherentnym (\textit{Coherent STC}).
+\end{itemize}
+
+\input{tables/tab_sim_results_scenario}
+
+W~symulacji Monte Carlo przyjęto kryterium asocjacji jeden do jednego w~pojedynczej komórce rozdzielczości Rayleigha. Jej wymiar wynosi $\delta_R = c/(2B) \in [0{,}94;\, 7{,}50]~\mathrm{m}$ na osi odległości oraz $\delta_v = \Delta v \approx 7{,}16~\mathrm{m/s}$ na osi prędkości (z~wymogiem zgodności znaku prędkości). Dla przedziałów odległości ($1$--$5~\mathrm{m}$, a~następnie co $5~\mathrm{m}$) wyznaczono $95$-procentowe przedziały ufności Wilsona. W~dodatkowym teście kontrolnym dla pustego kanału ($K = 0$ celów, $N = 10$~prób) sprawdzono, czy resztkowy DPI i~clutter statyczny nie generują systematycznych fałszywych alarmów.
 
 \subsubsection{Zasięg graniczny}
 \label{subsec:sim_range_limits}
 
+Krzywe średniego kontrastu $\mathrm{PNFR}(R)$~\eqref{eq:pnfr_metric} dla sześciu odizolowanych profili celów w~kanale \texttt{Model-C} przedstawiono na rysunku~\ref{fig:sim_range_limits}. Rzeczywisty próg detekcji CFAR~\eqref{eq:cfar_threshold} dla $p_{\mathrm{FA}} = 10^{-3}$ wyniósł $12{,}72~\mathrm{dB}$ ponad estymowany poziom tła szumowego. Przecięcie krzywych z~tym progiem wyznacza zasięg graniczny $R_{\max}$ dla każdej klasy obiektu: od $11{,}4~\mathrm{m}$ (idące zwierzę) i~$15{,}3~\mathrm{m}$ (pieszy) do $37{,}3~\mathrm{m}$ dla szybkiego samochodu (komplet wartości zestawiono w~tabeli~\ref{tab:sim_mc_summary}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{img/ch4_sim/rys_4_6_zasieg_graniczny.png}
+    \caption{Zasięg graniczny detekcji $\mathrm{PNFR}(R)$ dla sześciu profili obiektów w~kanale \texttt{Model-C}}
+    \label{fig:sim_range_limits}
+\end{figure}
+
+Analiza przebiegów z~rysunku~\ref{fig:sim_range_limits} prowadzi do trzech zasadniczych wniosków fizycznych:
+\begin{enumerate}
+    \item \textbf{Rola zysku koherentnego przy ujemnym SNR próbki:} wskutek tłumienia proporcjonalnego do $1/R^4$--$1/R^7$ echo obiektu w~pojedynczej próbce czasowej na dystansie kilkunastu metrów leży głęboko poniżej podłogi szumu termicznego ($\mathrm{SNR} < 0~\mathrm{dB}$). Przekroczenie progu $12{,}72~\mathrm{dB}$ umożliwia dopiero koherentne całkowanie z~$K_{\mathrm{act}} = 484$~podnośnych i~$M \approx 280$~symboli~\eqref{eq:per_power_gain}, zapewniające ponad $51~\mathrm{dB}$ zysku przetwarzania.
+    \item \textbf{Załamanie na granicy LOS/NLOS ($d_{\mathrm{bp}} = 5~\mathrm{m}$) oraz nasycenie bliskozasięgowe:} powyżej $5~\mathrm{m}$ do straty swobodnej przestrzeni $1/R^4$~\eqref{eq:radar_equation_los} dochodzi dwudrożne tłumienie przesłonięcia, podnosząc wykładnik spadku mocy do $2 n_{\mathrm{NLOS}} = 2 \cdot 3{,}5 = 7$ i~wyjaśniając krótkodystansowy charakter detekcji Wi-Fi~\cite{zhuCommodityWiFiBasedWireless2024,sorbianWykorzystanieSieciWifi2025}. W~strefie $R < 5~\mathrm{m}$ dla bardzo silnych ech (samochód w~$R = 1~\mathrm{m}$ ma moc echa ok.~$22~\mathrm{dB}$ powyżej DPI) widoczne jest natomiast nasycenie $\mathrm{PNFR}(R)$: podłogę tła $P_{\mathrm{floor}}$ przestaje ograniczać szum termiczny, a~zaczynają dominować artefakty własne celu (listki boczne i~podłoga interpolacji luk~DC). Z~tego względu przy $R = 1~\mathrm{m}$ krzywa szybkiego samochodu ulega spłaszczeniu i~chwilowo ustępuje rowerzyście, a~wyraźne kolano przy $5~\mathrm{m}$ wynika zarówno ze zmiany wykładnika $1/R^4 \to 1/R^7$, jak i~z~wyjścia z~obszaru nasycenia.
+    \item \textbf{Dominacja prędkości radialnej nad RCS przy wycięciu $v = 0~\mathrm{m/s}$:} wolny samochód ($\sigma_{\mathrm{RCS}} = 10~\mathrm{m}^2$, $2~\mathrm{m/s}$) osiąga krótszy zasięg ($24{,}4~\mathrm{m}$) niż dziesięciokrotnie mniejszy rowerzysta ($1~\mathrm{m}^2$, $5{,}5~\mathrm{m/s}$, $25{,}3~\mathrm{m}$). Analogicznie pieszy ($1~\mathrm{m}^2$, $1{,}4~\mathrm{m/s}$, $15{,}3~\mathrm{m}$) ustępuje biegnącemu zwierzęciu ($0{,}1~\mathrm{m}^2$, $6~\mathrm{m/s}$, $18{,}7~\mathrm{m}$). Przyczyną jest tłumienie składowych bliskich zeru przez filtr odjęcia średniej czasowej~\eqref{eq:mti_slow_time_mean} wewnątrz szerokiego listka głównego ($\Delta v \approx 7{,}16~\mathrm{m/s}$). Zjawisko to potwierdzają badania eksperymentalne Colone i~in.~\cite{colone2014}, w~których strefa wycięcia filtra clutteru (ok.~$20~\mathrm{Hz}$ wokół $v = 0$) przerywa detekcję pojazdów wolnych ($4{,}5~\mathrm{m/s}$) i~poruszających się prostopadle.
+\end{enumerate}
+
 \subsubsection{Skuteczność detekcji (Monte Carlo)}
 \label{subsec:sim_monte_carlo_results}
+
+Statystyczną ocenę obu wariantów ekstrakcji celów przeprowadzono w~ramach $N = 240$~prób Monte Carlo (wszystkie próby zakończono poprawnie). W~teście kontrolnym dla pustego kanału ($K = 0$, $N = 10$~prób) oba detektory nie wygenerowały żadnego fałszywego alarmu, co potwierdza brak systematycznych przecieków resztkowego DPI i~clutteru statycznego. Krzywe prawdopodobieństwa detekcji $P_D(R)$ z~$95$-procentowymi przedziałami ufności Wilsona przedstawiono na rysunku~\ref{fig:sim_mc_environment}, a~zbiorcze metryki zestawiono w~tabeli~\ref{tab:sim_mc_summary}. Należy przy tym zauważyć, że zbiorcza kolumna $P_D$ w~tabeli uśrednia wykrywalność po całym zakresie losowania do $50~\mathrm{m}$, gdzie większość dystansu leży poza zasięgiem słabszych klas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{img/ch4_sim/rys_4_7_statystyka_otoczenie_wlan_rowny_zasieg.png}
+    \caption{Skuteczność detekcji $P_D(R)$ w~symulacji Monte Carlo (\texttt{Model-C}): a)~\textit{Binary STC}, b)~\textit{Coherent STC}}
+    \label{fig:sim_mc_environment}
+\end{figure}
+
+\input{tables/tab_sim_mc_summary}
+
+Konfrontacja danych z~rysunku~\ref{fig:sim_mc_environment} i~tabeli~\ref{tab:sim_mc_summary} z~granicami z~rysunku~\ref{fig:sim_range_limits} oraz wynikami innych prac prowadzi do czterech wniosków:
+\begin{enumerate}
+    \item \textbf{Osiąganie granicy detekcji dzięki odejmowaniu koherentnemu:} w~wariancie \textit{Coherent STC} (rysunek~\ref{fig:sim_mc_environment}b) praktyczny zasięg połowicznej detekcji $R_{50}$ pokrywa się z~krzywą zasięgu granicznego $R_{\max}$ (odpowiadającą przecięciu średniego kontrastu z~progiem CFAR, czyli $P_D \approx 50\%$). Dla szybkiego samochodu $R_{50} = 38{,}9~\mathrm{m}$ nieznacznie przewyższa $R_{\max} = 37{,}3~\mathrm{m}$ (przy $P_D = 81$--$100\%$ w~strefie $5$--$30~\mathrm{m}$ i~$R_{80} = 32{,}1~\mathrm{m}$). Wynika to z~losowania \texttt{MCS~0--8} (średnie $\bar{\zeta} \approx 2{,}58~\mathrm{dB}$ wobec $4{,}20~\mathrm{dB}$ dla stałego \texttt{MCS~5} z~eksperymentu zasięgu granicznego, czyli ok.~$1{,}6~\mathrm{dB}$ wyższego SNR i~ok.~$5{,}5\%$ dłuższego zasięgu w~strefie $1/R^7$), a~dla wolnego samochodu także z~prędkości losowanych do $3~\mathrm{m/s}$. Zasięgi rzędu kilkunastu metrów dla pieszych i~$35$--$40~\mathrm{m}$ dla pojazdów są spójne z~literaturą~\cite{colone2014,sorbianWykorzystanieSieciWifi2025,zhuCommodityWiFiBasedWireless2024}.
+    \item \textbf{Straty maskowania w~wariancie binarnym:} przy \textit{Binary STC} (rysunek~\ref{fig:sim_mc_environment}a) silniejsze i~bliższe obiekty zasłaniają słabsze echa. W~rezultacie $R_{50}$ spada ponaddwukrotnie dla pieszego, zwierzęcia oraz wolnego samochodu (tabela~\ref{tab:sim_mc_summary}), a~szybki samochód traci stabilność wykrywania w~pobliżu radaru ($R_{80}$ maleje z~$32{,}1$ do $11{,}0~\mathrm{m}$).
+    \item \textbf{Kompromis fałszywych alarmów, kosztu obliczeniowego i~detekcji w~strefie bliskiej:} większa czułość \textit{Coherent STC} zwiększa liczbę fałszywych alarmów blisko czterokrotnie ($2{,}64$ vs~$0{,}69$ na ramkę) wskutek interferencji bliskich celów i~zniekształceń listków wokół $v = 0$. Co więcej, rozszczepienie i~odpychanie listka przez filtr MTI wokół $v = 0$ tłumaczy, dlaczego nawet w~strefie $1$--$5~\mathrm{m}$ skuteczność detekcji najwolniejszych pieszych nie przekracza ok.~$75\%$ (odwrócony znak lub przekroczenie bramki $\delta_v$). Liczba iteracji rośnie ponad $13$-krotnie ($32{,}6$ vs~$2{,}4$), co w~kontekście wymagań złożoności obliczeniowej z~pracy Di~Seglio i~in.~\cite{diseglioReducingComputationalComplexity2022} przemawia za stosowaniem odejmowania koherentnego selektywnie -- wyłącznie dla silnych ech maskujących sąsiadów.
+    \item \textbf{Zależność błędów estymacji od selekcji celów i~filtracji MTI:} dla celów szybkich (szybki samochód i~rowerzysta) dokładność odległościowa obu metod jest porównywalna ($\mathrm{RMSE}_R \approx 1{,}09$--$1{,}14~\mathrm{m}$). Dla klas wolnych i~słabych \textit{Coherent STC} wykazuje jednak $2{,}3$--$2{,}7$-krotnie wyższy błąd odległości ($\mathrm{RMSE}_R = 1{,}34$--$1{,}43~\mathrm{m}$ wobec $0{,}50$--$0{,}62~\mathrm{m}$ w~\textit{Binary STC}). Jest to bezpośredni efekt selekcji: wariant binarny wykrywa słabe cele niemal wyłącznie w~strefie bliskiej (wysoki SNR) i~w~szerszych pasmach, podczas gdy \textit{Coherent STC} odzyskuje je także na większym dystansie oraz w~węższych kanałach o~szerszej bramce $\delta_R$. Jednocześnie błąd prędkości $\mathrm{RMSE}_v$ dla wolnego samochodu ($5{,}23$--$5{,}39~\mathrm{m/s}$) i~pieszego ($6{,}00$--$6{,}18~\mathrm{m/s}$) pozostaje około trzykrotnie wyższy niż dla klas szybkich, co potwierdza efekt odpychania szczytu przez filtrację ech stałych przy $\Delta v \approx 7{,}16~\mathrm{m/s}$.
+\end{enumerate}
