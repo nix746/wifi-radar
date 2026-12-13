@@ -15,12 +15,14 @@ Dokument stanowi kompletny, śledzony plan pisania **Rozdziału 3** pracy dyplom
 | **3.2** | Architektura oprogramowania | 1,5 str. | **Rys. 3.1** ([`fig_software_architecture.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tex/fig_software_architecture.tex)), 1 tab. ([`tab_software_modules.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_software_modules.tex) — zwarty Wariant T1), 0 list. | [x] Napisano | [x] Zweryfikowano |
 | **3.3** | Nadajnik sygnału IEEE 802.11 | 0,8–1,0 str. | 0 rys., 0 tab., **0 list.** *(pominięty celowo)* | [x] Napisano | [ ] Do weryfikacji |
 | **3.4** | Model kanału i celów ruchomych | 1,8–2,0 str. | 0 rys., 1 tab. ([`tab_channel_tgax_rcs.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tables/tab_channel_tgax_rcs.tex)), **3 mikrolistingi** (`02_channel/01`–`03`) | [x] Napisano | [ ] Do weryfikacji |
-| **3.5** | Przetwarzanie sygnału w odbiorniku *(wprowadzenie + 3.5.1–3.5.3)* | **3,0–3,8 str.** | **2 rys.** (`rys_3_1_macierz_transmitancji_h.png`, `rys_3_2_mapa_range_doppler.png`), 0 tab., **6 mikrolistingów** (`03_receiver/01`–`06`) | [x] Napisano | [x] Zweryfikowano |
+| **3.5** | Przetwarzanie sygnału w odbiorniku *(wprowadzenie + 3.5.1–3.5.5)* | **3,5–4,5 str.** | **4 rys.** (`rys_3_1a`–`rys_3_1c`, `rys_3_2_mapa_range_doppler.png`), 0 tab., **6 mikrolistingów** (`03_receiver/01`–`06`) | [x] Napisano | [x] Zweryfikowano |
 | *3.5.1* | *Synchronizacja i demodulacja OFDM* | 0,8–1,0 str. | 0 rys., **1 mikrolisting** (`03_receiver/01`) | [x] Napisano | [x] Zweryfikowano |
-| *3.5.2* | *Estymacja kanału, MTI i luka DC* | 1,3–1,5 str. | **Rys. 3.2** (`rys_3_1_macierz_transmitancji_h.png`), **2 mikrolistingi** (`03_receiver/02`–`03`) | [x] Napisano | [x] Zweryfikowano |
-| *3.5.3* | *Mapa odległość–prędkość i kalibracja osi* | 1,2–1,4 str. | **Rys. 3.3** (`rys_3_2_mapa_range_doppler.png`), **3 mikrolistingi** (`03_receiver/04`–`06`) | [x] Napisano | [x] Zweryfikowano |
-| **3.6** | Detekcja i ekstrakcja celów | **1,5–1,8 str.** | **Rys. 3.4** (`rys_3_4_demo_ekstrakcja_celow.png`), 0 tab., **3 mikrolistingi** (`03_receiver/07`–`09`) | [x] Napisano | [x] Zweryfikowano |
-| **SUMA** | **Rozdział 3 (całość)** | **10,0–12,0 str.** | **4 rys., 3 tab., 12 mikrolistingów (0 + 3 + 9)** | **Postęp: 6/6** | **Do weryfikacji: 3.3–3.4** |
+| *3.5.2* | *Estymacja odpowiedzi kanału i tłumienie ech stałych* | 1,0–1,2 str. | **Rys. 3.2** (`rys_3_1a_macierz_h_tlumienie_ech.png`), **1 mikrolisting** (`03_receiver/02`) | [x] Napisano | [x] Zweryfikowano |
+| *3.5.3* | *Interpolacja luk DC* | 0,8–1,0 str. | **Rys. 3.3** (`rys_3_1b_macierz_h_interpolacja_dc.png`), **1 mikrolisting** (`03_receiver/03`) | [x] Napisano | [x] Zweryfikowano |
+| *3.5.4* | *Oknowanie 2D Blackmana–Harrisa* | 0,8–1,0 str. | **Rys. 3.4** (`rys_3_1c_macierz_h_okno_2d.png`), **1 mikrolisting** (`03_receiver/04`) | [x] Napisano | [x] Zweryfikowano |
+| *3.5.5* | *Mapa odległość–prędkość i kalibracja osi* | 1,0–1,2 str. | **Rys. 3.5** (`rys_3_2_mapa_range_doppler.png`), **2 mikrolistingi** (`03_receiver/05`–`06`) | [x] Napisano | [x] Zweryfikowano |
+| **3.6** | Detekcja i ekstrakcja celów | **1,5–1,8 str.** | **Rys. 3.6** (`rys_3_4_demo_ekstrakcja_celow.png`), 0 tab., **3 mikrolistingi** (`03_receiver/07`–`09`) | [x] Napisano | [x] Zweryfikowano |
+| **SUMA** | **Rozdział 3 (całość)** | **10,5–13,0 str.** | **6 rys., 3 tab., 12 mikrolistingów (0 + 3 + 9)** | **Postęp: 6/6** | **Do weryfikacji: 3.3–3.4** |
 
 ---
 
@@ -40,13 +42,13 @@ Dokument stanowi kompletny, śledzony plan pisania **Rozdziału 3** pracy dyplom
      - Używamy krótkich, prostych zdań w formie bezosobowej czasu przeszłego; numery linii podajemy pomocniczo w nawiasach `(linie 3--4)` zamiast sztywnej wyliczanki *„W linii 1..., W linii 2...”*.
      - **Spójne położenie listingów i styl opisu:** każdy listing w podrozdziałach 3.5 i 3.6 umieszczamy bezpośrednio **nad jego pełnym opisem** (po krótkim, 1-zdaniowym wprowadzeniu odsyłającym do listingu) — nigdy w środku wyjaśnienia. Piszemy krótkimi, czytelnymi zdaniami. W tytułach podrozdziałów i w prozie Rozdziału 3 nie używamy skrótów `MTI` ani `ZF` (zastępujemy je opisem słownym), a angielskie nazwy z wykresów (`Binary STC`, `Coherent STC`) wprowadzamy w nawiasach przy opisie wariantów polskich. Nie wyliczamy też list argumentów wejściowych ani pól struktur przekazywanych do funkcji, a nazwy plików w prozie zapisujemy bez przedrostków katalogów.
 4. **Wszystkie obiekty jawnie przywołane i zinterpretowane:**
-   - Każdy z **4 rysunków** (`Rys. 3.1` schemat TikZ oraz `Rys. 3.2–3.4`), każda z **3 tabel** i każdy z **12 listingów** musi mieć jawne odwołanie `\ref{...}` oraz komentarz inżynierski w tekście.
+   - Każdy z **6 rysunków** (`Rys. 3.1` schemat TikZ oraz `Rys. 3.2–3.6`), każda z **3 tabel** i każdy z **12 listingów** musi mieć jawne odwołanie `\ref{...}` oraz komentarz inżynierski w tekście.
 5. **Status pakietów narzędziowych MATLAB-a:**
    - Zgodnie z [`docs/plan_deliverables.md`](plan_deliverables.md) pakiety MathWorks (**WLAN Toolbox**, **Communications Toolbox**, **Signal Processing Toolbox**) oraz przykłady MathWorks **nie wchodzą do bibliografii jako artykuły naukowe** — ich rolę i zakres użytych funkcji dokumentuje się jawnie w podrozdziale **3.1** oraz na schemacie blokowym w **3.2**.
 
 ---
 
-## 3. Schemat Blokowy Zależności (Rys. 3.1) i Wykresy Rozdziału 3 (Rys. 3.2–3.4)
+## 3. Schemat Blokowy Zależności (Rys. 3.1) i Wykresy Rozdziału 3 (Rys. 3.2–3.6)
 
 ### 3.1. Forma graficzna schematu Rys. 3.1
 - Wektorowy diagram **TikZ** wyodrębniony do pliku [`thesis/tex/fig_software_architecture.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tex/fig_software_architecture.tex) i włączany w podrozdziale 3.2.
@@ -120,12 +122,14 @@ flowchart TB
 ```
 
 ### 3.3. Przypisanie i numeracja wszystkich rysunków w Rozdziale 3
-Rysunki **3.2–3.4** dotyczą jednolitego scenariusza referencyjnego (**802.11ax, `CBW40`, `MCS 5`, `Model-C`**, domyślne $P_{\mathrm{rx}} = -50\ \text{dBm}$, $F = 7\ \text{dB}$): w podrozdziałach **3.5.2–3.5.3** dla pary celów (**samochód $12{,}0\ \text{m}, +14{,}0\ \text{m/s}$** oraz **pieszy $16{,}0\ \text{m}, -4{,}0\ \text{m/s}$**), a w podrozdziale **3.6** dla losowej sceny wielocelowej z programu demonstracyjnego:
+Rysunki **3.2–3.6** dotyczą jednolitego scenariusza referencyjnego (**802.11ax, `CBW40`, `MCS 5`, `Model-C`**, domyślne $P_{\mathrm{rx}} = -50\ \text{dBm}$, $F = 7\ \text{dB}$): w podrozdziałach **3.5.2–3.5.5** dla pary celów (**samochód $12{,}0\ \text{m}, +14{,}0\ \text{m/s}$** oraz **pieszy $16{,}0\ \text{m}, -4{,}0\ \text{m/s}$**), a w podrozdziale **3.6** dla losowej sceny wielocelowej z programu demonstracyjnego:
 
 - **Rys. 3.1** *(podrozdział **3.2**, TikZ: [`fig_software_architecture.tex`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/tex/fig_software_architecture.tex))*: Schemat blokowy architektury oprogramowania i zależności między funkcjami (`\label{fig:software_architecture}`).
-- **Rys. 3.2** *(podrozdział **3.5.2**, plik [`rys_3_1_macierz_transmitancji_h.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_1_macierz_transmitancji_h.png), skrypt [`gen_fig_3_1_channel_matrix_h.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/scripts/figures/ch3_impl/gen_fig_3_1_channel_matrix_h.m))*: Macierz transmitancji $|H(k,l)|$ przed (`H_raw`) i po odjęciu średniej czasowej (`H_no_static` — przed interpolacją DC, stąd wyraźna centralna luka 5 pustych podnośnych DC wymagająca kolejnego kroku) (`\label{fig:impl_channel_matrix}`).
-- **Rys. 3.3** *(podrozdział **3.5.3**, plik [`rys_3_2_mapa_range_doppler.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_2_mapa_range_doppler.png), skrypt [`gen_fig_3_2_range_doppler.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/scripts/figures/ch3_impl/gen_fig_3_2_range_doppler.m))*: Zestawienie $2 \times 2$ (widok 3D całej mapy jednoznacznej oraz zbliżenie 2D $R \in [0, 30]\ \text{m}, v \in [-25, +25]\ \text{m/s}$, oś Y `Odległość [m]`) porównujące periodogram bazowy z mapą po tłumieniu ech stałych, interpolacji DC i oknie 2D Blackmana–Harrisa z wykryciami detektora z koherentnym odejmowaniem ech (`\label{fig:impl_range_doppler}`).
-- **Rys. 3.4** *(podrozdział **3.6**, plik [`rys_3_4_demo_ekstrakcja_celow.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_4_demo_ekstrakcja_celow.png), skrypt [`gen_fig_3_4_demo_extraction.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/scripts/figures/ch3_impl/gen_fig_3_4_demo_extraction.m), `\label{fig:impl_demo_result}`)*: Wynikowa mapa odległość–prędkość z programu demonstracyjnego (`run_random_demo(3, 7)`), pokazująca mapę przed i po iteracyjnej ekstrakcji celów (maskowanie binarne vs odejmowanie koherentne) dla scenariusza wielocelowego.
+- **Rys. 3.2** *(podrozdział **3.5.2**, plik [`rys_3_1a_macierz_h_tlumienie_ech.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_1a_macierz_h_tlumienie_ech.png), skrypt [`gen_fig_3_1_channel_matrix_h.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/scripts/figures/ch3_impl/gen_fig_3_1_channel_matrix_h.m))*: Macierz transmitancji $|H(k,l)|$ przed (`H_raw`) i po odjęciu średniej czasowej (`H_no_static`, wyraźna 5-podnośna luka DC przy $k = 0$, wspólna oś $k \in [-256,+255]$ i skala $[-42, 10]\ \mathrm{dB}$) (`\label{fig:impl_channel_matrix}`).
+- **Rys. 3.3** *(podrozdział **3.5.3**, plik [`rys_3_1b_macierz_h_interpolacja_dc.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_1b_macierz_h_interpolacja_dc.png), skrypt [`gen_fig_3_1_channel_matrix_h.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/scripts/figures/ch3_impl/gen_fig_3_1_channel_matrix_h.m))*: Macierz transmitancji $|H(k,l)|$ przed (`H_no_static`) i po interpolacji liniowej luk DC (`H_shifted`, zanik ciemnej linii przy $k = 0$, skala $[-42, 10]\ \mathrm{dB}$) (`\label{fig:impl_h_dc_interp}`).
+- **Rys. 3.4** *(podrozdział **3.5.4**, plik [`rys_3_1c_macierz_h_okno_2d.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_1c_macierz_h_okno_2d.png), skrypt [`gen_fig_3_1_channel_matrix_h.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/scripts/figures/ch3_impl/gen_fig_3_1_channel_matrix_h.m))*: Macierz transmitancji $|H(k,l)|$ przed (`H_shifted`) i po nałożeniu okna 2D Blackmana–Harrisa (`H_win`, skala $[-42, 10]\ \mathrm{dB}$) (`\label{fig:impl_h_window}`).
+- **Rys. 3.5** *(podrozdział **3.5.5**, plik [`rys_3_2_mapa_range_doppler.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_2_mapa_range_doppler.png), skrypt [`gen_fig_3_2_range_doppler.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/scripts/figures/ch3_impl/gen_fig_3_2_range_doppler.m))*: Zestawienie $2 \times 2$ (widok 3D całej mapy jednoznacznej oraz zbliżenie 2D $R \in [0, 30]\ \text{m}, v \in [-25, +25]\ \text{m/s}$, oś Y `Odległość [m]`) porównujące periodogram bazowy z mapą po tłumieniu ech stałych, interpolacji DC i oknie 2D Blackmana–Harrisa z wykryciami detektora z koherentnym odejmowaniem ech (`\label{fig:impl_range_doppler}`).
+- **Rys. 3.6** *(podrozdział **3.6**, plik [`rys_3_4_demo_ekstrakcja_celow.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_4_demo_ekstrakcja_celow.png), skrypt [`gen_fig_3_4_demo_extraction.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/scripts/figures/ch3_impl/gen_fig_3_4_demo_extraction.m), `\label{fig:impl_demo_result}`)*: Wynikowa mapa odległość–prędkość z programu demonstracyjnego (`run_random_demo(3, 7)`), pokazująca mapę przed i po iteracyjnej ekstrakcji celów (maskowanie binarne vs odejmowanie koherentne) dla scenariusza wielocelowego.
 
 > [!NOTE]
 > Plik [`rys_3_3_etapy_przetwarzania.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_3_etapy_przetwarzania.png) zostaje na dysku jako nieużyty w Rozdziale 3, a [`rys_4_5_porownanie_stc.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch4_sim/rys_4_5_porownanie_stc.png) pozostaje wyłącznie w Rozdziale 4 (Eksperyment E5). Nazwy istniejących plików PNG w `thesis/img/ch3_impl/` i skryptów w `scripts/figures/ch3_impl/` pozostają bez zmian, aby nie naruszać działania `scripts/figures/run_all_figures.m`; LaTeX automatycznie nadaje numery 3.1–3.4 w kolejności pojawienia się w tekście.
@@ -180,8 +184,8 @@ Rysunki **3.2–3.4** dotyczą jednolitego scenariusza referencyjnego (**802.11a
 ---
 
 ### Podrozdział 3.5: Przetwarzanie sygnału w odbiorniku *(napisano, zweryfikowano)*
-- **Docelowa objętość:** 3,0–3,8 strony.
-- **Akapit wprowadzający:** moduł przetwarzania sygnałowego [`src/step3_receiver.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/src/step3_receiver.m) w podrozdziałach `3.5.1`–`3.5.3` oraz odesłanie dla detekcji do podrozdziału `3.6`; jednolity scenariusz referencyjny (`802.11ax`, `CBW40`, `MCS 5`, `Model-C`, samochód $12{,}0\ \text{m}, +14{,}0\ \text{m/s}$ i pieszy $16{,}0\ \text{m}, -4{,}0\ \text{m/s}$).
+- **Docelowa objętość:** 3,5–4,5 strony.
+- **Akapit wprowadzający:** moduł przetwarzania sygnałowego [`src/step3_receiver.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/src/step3_receiver.m) w podrozdziałach `3.5.1`–`3.5.5` oraz odesłanie dla detekcji do podrozdziału `3.6`; jednolity scenariusz referencyjny (`802.11ax`, `CBW40`, `MCS 5`, `Model-C`, samochód $12{,}0\ \text{m}, +14{,}0\ \text{m/s}$ i pieszy $16{,}0\ \text{m}, -4{,}0\ \text{m/s}$).
 
 #### 3.5.1. Synchronizacja i demodulacja OFDM
 - **Docelowa objętość:** 0,8–1,0 strony.
@@ -191,35 +195,45 @@ Rysunki **3.2–3.4** dotyczą jednolitego scenariusza referencyjnego (**802.11a
   - Współlokowane wyzwalanie sprzętowe (`sync_idx` kompensujące opóźnienie filtru `wlanTGaxChannel`, `payload_start_rx = sync_idx + params.payload_start`) i odcięcie preambuły w obu torach (`y_cut`, `x_cut`).
   - Ręczna demodulacja w [`lib/demodulate.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/demodulate.m) + **Listing `01_ofdm_demodulation.m`**: wyznaczenie liczby pełnych symboli, przekształcenie do macierzy `(n_fft + n_cp) x n_syms`, odrzucenie prefiksu cyklicznego CP, kolumnowe `fft` i wyrównanie liczby kolumn `n_symbols = min(n_symbols_rx, n_symbols_tx)`.
 
-#### 3.5.2. Estymacja kanału, MTI i luka DC
-- **Docelowa objętość:** 1,3–1,5 strony.
-- **Obiekty:** **Rys. 3.2** ([`rys_3_1_macierz_transmitancji_h.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_1_macierz_transmitancji_h.png), `\label{fig:impl_channel_matrix}`), **2 mikrolistingi**:
-  - `thesis/listings/03_receiver/02_cfr_zf_and_mti.m` (`\label{lst:rx_cfr_mti}`),
-  - `thesis/listings/03_receiver/03_dc_null_interpolation.m` (`\label{lst:rx_dc_interp}`).
+#### 3.5.2. Estymacja odpowiedzi kanału i tłumienie ech stałych
+- **Docelowa objętość:** 1,0–1,2 strony.
+- **Obiekty:** **Rys. 3.2** ([`rys_3_1a_macierz_h_tlumienie_ech.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_1a_macierz_h_tlumienie_ech.png), `\label{fig:impl_channel_matrix}`), **1 mikrolisting**: `thesis/listings/03_receiver/02_cfr_zf_and_mti.m` (`\label{lst:rx_cfr_mti}`).
 - **Odwołania do teorii:** Rozdział 1 (`\ref{subsec:wifi_signal}`), Rozdział 2 (`\ref{subsec:channel_estimation}`, `\ref{subsec:clutter_filtering}`).
 - **Treść:**
-  - Omówienie [`lib/estimate_channel.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/estimate_channel.m) z **Listingiem `02_cfr_zf_and_mti.m`**: estymacja odpowiedzi kanału przez dzielenie podnośnych z regularyzacją $\varepsilon = 10^{-9}$ i maską `ifftshift(params.active_mask)`, współczynnik wzmocnienia szumu `zeta_dB` (wykorzystany w `\ref{subsec:sim_mcs_noise_enhancement}`), centrowanie `fftshift` i tłumienie ech stałych przez odjęcie średniej czasowej każdego wiersza.
-  - Omówienie [`lib/interpolate_dc_nulls.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/interpolate_dc_nulls.m) z **Listingiem `03_dc_null_interpolation.m`**: wykrywanie spójnych luk wewnętrznych przez `diff(dc) > 1` i wektorowa interpolacja liniowa między skrajnymi aktywnymi podnośnymi (jednolita obsługa 802.11a oraz 802.11ax `CBW20`–`CBW160`, w tym podwójnych luk podkanałów).
-  - **Prezentacja i interpretacja Rys. 3.2 (`rys_3_1_macierz_transmitancji_h.png`):** scenariusz referencyjny (`802.11ax, CBW40, MCS 5, Model-C`, samochód $12{,}0\ \text{m}, +14{,}0\ \text{m/s}$, pieszy $16{,}0\ \text{m}, -4{,}0\ \text{m/s}$); panel (a) `H_raw` zdominowany przez DPI i kanał wielodrogowy (do $+8{,}6\ \text{dB}$, mediana $+3{,}6\ \text{dB}$); panel (b) `H_no_static` po odjęciu średniej czasowej (spadek mocy o ponad $35\ \text{dB}$ do mediany $-32{,}2\ \text{dB}$, ziarnistość szumu od 64-QAM i wyraźna 5-podnośna luka DC przy $k = 0$ przed interpolacją).
+  - Omówienie [`lib/estimate_channel.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/estimate_channel.m) z **Listingiem `02_cfr_zf_and_mti.m`**: estymacja odpowiedzi kanału przez dzielenie podnośnych z regularyzacją $\varepsilon = 10^{-9}$, maska `ifftshift(params.active_mask)`, współczynnik wzmocnienia szumu `zeta_dB`, centrowanie `fftshift` oraz tłumienie ech stałych przez odjęcie średniej czasowej każdego wiersza.
+  - **Prezentacja i interpretacja Rys. 3.2 (`rys_3_1a_macierz_h_tlumienie_ech.png`):** wspólna wycentrowana oś $k \in [-256, +255]$ i skala $[-42, +10]\ \mathrm{dB}$ dla całej sekwencji trzech rysunków; panel (a) `H_raw` (zdominowany przez DPI i kanał wielodrogowy do $+8{,}6\ \text{dB}$, mediana $+3{,}6\ \text{dB}$); panel (b) `H_no_static` po odjęciu średniej czasowej (spadek mocy o ponad $35\ \text{dB}$ do mediany $-32{,}2\ \text{dB}$, ziarnistość szumu od 64-QAM i wyraźna ciemna 5-podnośna luka DC przy $k = 0$).
 
-#### 3.5.3. Mapa odległość–prędkość i kalibracja osi
-- **Docelowa objętość:** 1,2–1,4 strony.
-- **Obiekty:** **Rys. 3.3** ([`rys_3_2_mapa_range_doppler.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_2_mapa_range_doppler.png), `\label{fig:impl_range_doppler}`), **3 mikrolistingi**:
-  - `thesis/listings/03_receiver/04_window_2d_blackman_harris.m` (`\label{lst:rx_window_2d}`),
+#### 3.5.3. Interpolacja luk DC
+- **Docelowa objętość:** 0,8–1,0 strony.
+- **Obiekty:** **Rys. 3.3** ([`rys_3_1b_macierz_h_interpolacja_dc.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_1b_macierz_h_interpolacja_dc.png), `\label{fig:impl_h_dc_interp}`), **1 mikrolisting**: `thesis/listings/03_receiver/03_dc_null_interpolation.m` (`\label{lst:rx_dc_interp}`).
+- **Odwołania do teorii:** Rozdział 2 (`\ref{subsec:clutter_filtering}`).
+- **Treść:**
+  - Omówienie [`lib/interpolate_dc_nulls.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/interpolate_dc_nulls.m) z **Listingiem `03_dc_null_interpolation.m`**: wykrywanie spójnych luk wewnętrznych przez `diff(dc) > 1` i wektorowa interpolacja liniowa między skrajnymi aktywnymi podnośnymi (jednolita obsługa 802.11a oraz 802.11ax `CBW20`–`CBW160`, w tym podwójnych luk podkanałów).
+  - **Prezentacja i interpretacja Rys. 3.3 (`rys_3_1b_macierz_h_interpolacja_dc.png`):** panel (a) `H_no_static` z wyraźną ciemną linią pięciu zerowych podnośnych przy $k = 0$ ($-180\ \mathrm{dB}$); panel (b) `H_shifted` po interpolacji DC (zanik ciemnej linii, wypełnienie do mediany $-32{,}2\ \mathrm{dB}$ zgodnej z otoczeniem).
+
+#### 3.5.4. Oknowanie 2D Blackmana–Harrisa
+- **Docelowa objętość:** 0,8–1,0 strony.
+- **Obiekty:** **Rys. 3.4** ([`rys_3_1c_macierz_h_okno_2d.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_1c_macierz_h_okno_2d.png), `\label{fig:impl_h_window}`), **1 mikrolisting**: `thesis/listings/03_receiver/04_window_2d_blackman_harris.m` (`\label{lst:rx_window_2d}`).
+- **Odwołania do teorii:** Rozdział 2 (`\ref{subsec:range_doppler_map}`).
+- **Treść:**
+  - Okno 2D w [`lib/compute_range_doppler_map.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/compute_range_doppler_map.m) z **Listingiem `04_window_2d_blackman_harris.m`** i **Rys. 3.4 (`rys_3_1c_macierz_h_okno_2d.png`)**: dopasowanie okna `blackmanharris` wyłącznie do pasma aktywnego `L_active` (`idx(1):idx(end)`), normalizacja obu wektorów 1D do jednostkowej średniej energii (`w * sqrt(L) / norm(w)`) oraz bezpośrednie porównanie `H_shifted` $\to$ `H_win` (wygaszenie brzegów poniżej $-42\ \mathrm{dB}$ i podbicie centrum do $-7{,}3\ \mathrm{dB}$).
+
+#### 3.5.5. Mapa odległość–prędkość i kalibracja osi
+- **Docelowa objętość:** 1,0–1,2 strony.
+- **Obiekty:** **Rys. 3.5** ([`rys_3_2_mapa_range_doppler.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_2_mapa_range_doppler.png), `\label{fig:impl_range_doppler}`), **2 mikrolistingi**:
   - `thesis/listings/03_receiver/05_range_doppler_periodogram.m` (`\label{lst:rx_periodogram}`),
   - `thesis/listings/03_receiver/06_physical_axes.m` (`\label{lst:rx_axes}`).
 - **Odwołania do teorii:** Rozdział 2 (`\ref{subsec:pbr_fundamentals}`, `\ref{subsec:range_doppler_map}`).
 - **Treść:**
-  - Okno 2D w [`lib/compute_range_doppler_map.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/compute_range_doppler_map.m) z **Listingiem `04_window_2d_blackman_harris.m`**: dopasowanie okna `blackmanharris` wyłącznie do pasma aktywnego `L_active` (`idx(1):idx(end)`) oraz normalizacja obu wektorów 1D do jednostkowej średniej energii (`w * sqrt(L) / norm(w)`).
   - Periodogram 2D z **Listingiem `05_range_doppler_periodogram.m`**: 4-krotne dopełnianie zerami do potęg dwójki (`N_per = 2048`, `M_per = 2048` dla `CBW40`), mnożenie przez `N_per`, wycentrowanie `fftshift(..., 2)` wyłącznie osi Dopplera oraz normalizacja mocy `Per_F` przez `N_act * n_symbols`.
   - Kalibracja osi w [`lib/calculate_physical_axes.m`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/lib/calculate_physical_axes.m) z **Listingiem `06_physical_axes.m`**: uwzględnienie `k_pri` w okresie symbolu $T_O$ oraz symetryczne indeksowanie `m_idx = floor(-M_per/2) : (ceil(M_per/2)-1)` (dlaczego `linspace` wprowadzałoby przesunięcie o pół binu wobec `fftshift`).
-  - **Prezentacja i interpretacja Rys. 3.3 (`rys_3_2_mapa_range_doppler.png`):** zestawienie $2 \times 2$ (widok 3D całej mapy oraz zbliżenie 2D $R \in [0, 30]\ \text{m}, v \in [-25, +25]\ \text{m/s}$, oś Y `Odległość [m]`) dla tego samego scenariusza co Rys. 3.2 — kontrast między surowym periodogramem bazowym (pik $+55{,}7\ \text{dB}$ w $(0,0)$, przeciek widmowy) a mapą po kondycjonowaniu (mediana tła $-37{,}4\ \text{dB}$, pik $+12{,}6\ \text{dB}$) z dwiema czystymi detekcjami (samochód dokładnie w $12{,}0\ \text{m}, +13{,}9\ \text{m/s}$, pieszy przesunięty do $-7{,}1\ \text{m/s}$ przez wycięcie w $v=0$ przy $\Delta v \approx 7{,}2\ \text{m/s}$).
+  - **Prezentacja i interpretacja Rys. 3.5 (`rys_3_2_mapa_range_doppler.png`):** zestawienie $2 \times 2$ (widok 3D całej mapy oraz zbliżenie 2D $R \in [0, 30]\ \text{m}, v \in [-25, +25]\ \text{m/s}$, oś Y `Odległość [m]`) dla tego samego scenariusza co Rys. 3.2–3.4 — kontrast między surowym periodogramem bazowym (pik $+55{,}7\ \text{dB}$ w $(0,0)$, przeciek widmowy) a mapą po kondycjonowaniu (mediana tła $-37{,}4\ \text{dB}$, pik $+12{,}6\ \text{dB}$) z dwiema czystymi detekcjami (samochód dokładnie w $12{,}0\ \text{m}, +13{,}9\ \text{m/s}$, pieszy przesunięty do $-7{,}1\ \text{m/s}$ przez wycięcie w $v=0$ przy $\Delta v \approx 7{,}2\ \text{m/s}$).
 
 ---
 
 ### Podrozdział 3.6: Detekcja i ekstrakcja celów *(napisano, zweryfikowano)*
 - **Docelowa objętość:** 1,5–1,8 strony.
-- **Obiekty:** **Rys. 3.4** ([`rys_3_4_demo_ekstrakcja_celow.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_4_demo_ekstrakcja_celow.png), `\label{fig:impl_demo_result}`), **0 tabel**, **3 mikrolistingi**:
+- **Obiekty:** **Rys. 3.6** ([`rys_3_4_demo_ekstrakcja_celow.png`](file:///c:/Users/tymwo/Projects/MATLAB/WiFi%20Radar/thesis/img/ch3_impl/rys_3_4_demo_ekstrakcja_celow.png), `\label{fig:impl_demo_result}`), **0 tabel**, **3 mikrolistingi**:
   - `thesis/listings/03_receiver/07_cfar_threshold.m` (`\label{lst:rx_cfar}`),
   - `thesis/listings/03_receiver/08_binary_stc_masking.m` (`\label{lst:rx_binary_stc}`),
   - `thesis/listings/03_receiver/09_coherent_stc_subtraction.m` (`\label{lst:rx_coherent_stc}`).
@@ -263,21 +277,21 @@ Rysunki **3.2–3.4** dotyczą jednolitego scenariusza referencyjnego (**802.11a
 | | `02_target_fractional_delay.m` | 9 | `\label{lst:ch_fractional_delay}` | 3.4 | [x] Wygenerowano |
 | | `03_thermal_noise_awgn.m` | 6 | `\label{lst:ch_thermal_noise}` | 3.4 | [x] Wygenerowano |
 | **3. Odbiornik** (`03_receiver/`) | `01_ofdm_demodulation.m` | 7 | `\label{lst:rx_demodulation}` | 3.5.1 | [x] Wygenerowano |
-| | `02_cfr_zf_and_mti.m` | 12 | `\label{lst:rx_cfr_mti}` | 3.5.2 | [x] Wygenerowano |
-| | `03_dc_null_interpolation.m` | 12 | `\label{lst:rx_dc_interp}` | 3.5.2 | [x] Wygenerowano |
-| | `04_window_2d_blackman_harris.m` | 9 | `\label{lst:rx_window_2d}` | 3.5.3 | [x] Wygenerowano |
-| | `05_range_doppler_periodogram.m` | 5 | `\label{lst:rx_periodogram}` | 3.5.3 | [x] Wygenerowano |
-| | `06_physical_axes.m` | 8 | `\label{lst:rx_axes}` | 3.5.3 | [x] Wygenerowano |
+| | `02_cfr_zf_and_mti.m` | 11 | `\label{lst:rx_cfr_mti}` | 3.5.2 | [x] Wygenerowano |
+| | `03_dc_null_interpolation.m` | 12 | `\label{lst:rx_dc_interp}` | 3.5.3 | [x] Wygenerowano |
+| | `04_window_2d_blackman_harris.m` | 9 | `\label{lst:rx_window_2d}` | 3.5.4 | [x] Wygenerowano |
+| | `05_range_doppler_periodogram.m` | 5 | `\label{lst:rx_periodogram}` | 3.5.5 | [x] Wygenerowano |
+| | `06_physical_axes.m` | 8 | `\label{lst:rx_axes}` | 3.5.5 | [x] Wygenerowano |
 | | `07_cfar_threshold.m` | 8 | `\label{lst:rx_cfar}` | 3.6 | [x] Wygenerowano |
 | | `08_binary_stc_masking.m` | 10 | `\label{lst:rx_binary_stc}` | 3.6 | [x] Wygenerowano |
 | | `09_coherent_stc_subtraction.m` | 10 | `\label{lst:rx_coherent_stc}` | 3.6 | [x] Wygenerowano |
 
 ### 6.2. Checklista weryfikacyjna Rozdziału 3
-- [x] **Spójność ze strukturą pracy:** Numeracja podrozdziałów `3.1`–`3.6` (`3.5` z `3.5.1`–`3.5.3` + osobne `3.6`), tytuł rozdziału `Opis oprogramowania`, poprawne odwołania do Rozdziału 1 (`1. Sygnał 802.11`) i Rozdziału 2 (`2. Radar pasywny`).
+- [x] **Spójność ze strukturą pracy:** Numeracja podrozdziałów `3.1`–`3.6` (`3.5` z `3.5.1`–`3.5.5` + osobne `3.6`), tytuł rozdziału `Opis oprogramowania`, poprawne odwołania do Rozdziału 1 (`1. Sygnał 802.11`) i Rozdziału 2 (`2. Radar pasywny`).
 - [ ] **Zgodność 1:1 z kodem:** Każda wymieniona w tekście nazwa pliku, funkcji i parametru (`sync_idx`, `p_rx_dBm = -50.0`, `nf_dB = 7.0`, `epsilon = 1e-9`, `pad_factor = 4`, `max_iter = 200`, `mti_applied = true`, `LargeScaleFadingEffect = 'None'`) odpowiada aktualnej zawartości `src/` i `lib/`.
 - [x] **Toolboxy:** Jawnie i poprawnie wymienione wszystkie 3 użyte toolboxy (*WLAN Toolbox*, *Communications Toolbox*, *Signal Processing Toolbox* dla `blackmanharris`), bez umieszczania ich jako artykuły w bibliografii i bez nieaktualnego `wlanPacketDetect` / *leading-edge*.
 - [ ] **Uproszczenia modelowe:** Brak *ray-tracingu* 3D i modelu SIC jawnie opisany i uzasadniony w podrozdziale 3.4.
-- [x] **Rysunki, tabele i listingi:** Schemat blokowy (Rys. 3.1), 2 wykresy w jednolitym scenariuszu `CBW40, MCS 5, Model-C` (`rys_3_1_macierz_transmitancji_h.png` jako Rys. 3.2, `rys_3_2_mapa_range_doppler.png` jako Rys. 3.3), wynikowy wykres z `run_random_demo.m` (`rys_3_4_demo_ekstrakcja_celow.png` jako Rys. 3.4), 3 tabele (w tym zwarta `tab_software_modules.tex` Wariant T1) i wszystkie 12 mikrolistingów z `thesis/listings/` przywołane i zinterpretowane w tekście (`rys_3_3_etapy_przetwarzania.png` pozostaje nieużyty, a `rys_4_5_porownanie_stc.png` należy wyłącznie do Rozdziału 4).
+- [x] **Rysunki, tabele i listingi:** Schemat blokowy (Rys. 3.1), 4 wykresy w jednolitym scenariuszu `CBW40, MCS 5, Model-C` (`rys_3_1a_macierz_h_tlumienie_ech.png` jako Rys. 3.2, `rys_3_1b_macierz_h_interpolacja_dc.png` jako Rys. 3.3, `rys_3_1c_macierz_h_okno_2d.png` jako Rys. 3.4, `rys_3_2_mapa_range_doppler.png` jako Rys. 3.5), wynikowy wykres z `run_random_demo.m` (`rys_3_4_demo_ekstrakcja_celow.png` jako Rys. 3.6), 3 tabele (w tym zwarta `tab_software_modules.tex` Wariant T1) i wszystkie 12 mikrolistingów z `thesis/listings/` przywołane i zinterpretowane w tekście (`rys_3_3_etapy_przetwarzania.png` pozostaje nieużyty, a `rys_4_5_porownanie_stc.png` należy wyłącznie do Rozdziału 4).
 - [ ] **Kompilacja PDF:** `pdflatex -shell-escape` + `bibtex` przechodzą bez błędów, brakujących odwołań `??` i przepełnień marginesów.
 
 ### 6.3. Zasady kompilacji PDF i ochrony spisu treści
