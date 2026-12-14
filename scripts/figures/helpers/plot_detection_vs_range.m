@@ -83,15 +83,20 @@ for a = 1:n_alg
             ls = styles(c).ls;
         end
 
+        marker_sz = 6.5;
+        if numel(centers) > 12
+            marker_sz = 5.0;
+        end
+
         if use_band
             h = plot(ax, centers, pd, ...
                 'Color', styles(c).color, 'LineStyle', ls, 'Marker', styles(c).marker, ...
-                'MarkerFaceColor', styles(c).color, 'MarkerSize', 6.5, ...
+                'MarkerFaceColor', styles(c).color, 'MarkerSize', marker_sz, ...
                 'LineWidth', 1.9, 'DisplayName', styles(c).label);
         else
             h = errorbar(ax, centers + offsets(c), pd, pd - lo, hi - pd, ...
                 'Color', styles(c).color, 'LineStyle', ls, 'Marker', styles(c).marker, ...
-                'MarkerFaceColor', styles(c).color, 'MarkerSize', 6.5, ...
+                'MarkerFaceColor', styles(c).color, 'MarkerSize', marker_sz, ...
                 'LineWidth', 1.8, 'CapSize', 6, 'DisplayName', styles(c).label);
         end
         if a == 1
@@ -115,7 +120,11 @@ for a = 1:n_alg
         xticks(ax, edges(edges >= x_lim(1) & edges <= x_lim(2)));
     end
     yticks(ax, 0:0.2:1);
-    title(ax, sprintf('%s) %s (%s)', letters(a), mc.alg_names{a}, mc.alg_desc{a}), ...
+    desc_pl = mc.alg_desc{a};
+    if ~isempty(desc_pl)
+        desc_pl = [upper(desc_pl(1)), desc_pl(2:end)];
+    end
+    title(ax, sprintf('%s) %s', letters(a), desc_pl), ...
         'FontSize', 11, 'FontWeight', 'bold', 'Interpreter', 'none');
     xlabel(ax, 'Odległość [m]', 'FontSize', 11, 'FontWeight', 'bold');
     ylabel(ax, 'Prawdopodobieństwo detekcji P_D', 'FontSize', 11, 'FontWeight', 'bold');
@@ -126,6 +135,8 @@ end
 n_cols = min(n_leg, 3);
 if n_leg == 4
     n_cols = 2;
+elseif n_leg == 7 || n_leg == 8
+    n_cols = 4;
 end
 leg = legend(h_leg, 'Orientation', 'horizontal', 'NumColumns', n_cols, ...
     'FontSize', 9.5, 'Interpreter', 'none');

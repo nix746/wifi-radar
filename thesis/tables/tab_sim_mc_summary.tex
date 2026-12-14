@@ -1,7 +1,7 @@
 \begin{table}[htbp]
     \centering
     \linespread{1.05}\selectfont
-    \caption[Zestawienie statystyk detekcji Monte Carlo z~zasięgiem granicznym]{Zestawienie statystyk detekcji Monte Carlo ($N = 240$~prób, \texttt{Model-C}) z~teoretycznym zasięgiem granicznym $R_{\max}$}
+    \caption[Zestawienie statystyk detekcji Monte Carlo z~zasięgiem granicznym]{Zestawienie statystyk detekcji Monte Carlo ($N = 600$~prób, \texttt{Model-C}) z~teoretycznym zasięgiem granicznym $R_{\max}$}
     \label{tab:sim_mc_summary}
     \small
     \renewcommand{\arraystretch}{1.16}
@@ -11,20 +11,22 @@
         \textbf{Klasa celu} & \textbf{$R_{\max}$} & \textbf{$P_D$} & \textbf{$R_{50}$} & \textbf{$R_{80}$} & \textbf{$\mathrm{RMSE}_R$} & \textbf{$\mathrm{RMSE}_v$} \\
         & \textbf{[m]} & \textbf{[\%]} & \textbf{[m]} & \textbf{[m]} & \textbf{[m]} & \textbf{[m/s]} \\
         \midrule
-        \multicolumn{7}{l}{\textit{a) Maskowanie binarne -- Binary STC}} \\
-        Samochód szybki & $37{,}3$ & $57$ & $38{,}1$ & $11{,}0$ & $1{,}1$ & $1{,}9$ \\
-        Samochód wolny & $24{,}4$ & $21$ & $12{,}5$ & --- & $0{,}6$ & $5{,}4$ \\
-        Rowerzysta & $25{,}3$ & $33$ & $21{,}5$ & --- & $1{,}1$ & $2{,}0$ \\
-        Pieszy & $15{,}3$ & $12$ & $4{,}8$ & --- & $0{,}5$ & $6{,}2$ \\
-        Zwierzę & $11{,}4$--$18{,}7$ & $12$ & $5{,}8$ & --- & $0{,}5$ & $3{,}7$ \\
+        \multicolumn{7}{l}{\textit{a) Maskowanie binarne}} \\
+        Samochód szybki & $37{,}3$ & $64$ & $39{,}1$ & $12{,}4$ & $1{,}2$ & $1{,}5$ \\
+        Samochód wolny & $24{,}4$ & $23$ & $11{,}7$ & --- & $0{,}8$ & $5{,}4$ \\
+        Rowerzysta & $25{,}3$ & $27$ & $13{,}2$ & --- & $1{,}2$ & $2{,}0$ \\
+        Pieszy & $15{,}3$ & $13$ & $5{,}8$ & --- & $0{,}8$ & $6{,}1$ \\
+        Zwierzę szybkie & $18{,}7$ & $21$ & $7{,}1$ & $4{,}0$ & $1{,}0$ & $2{,}3$ \\
+        Zwierzę wolne & $11{,}4$ & $8$ & --- & --- & $1{,}0$ & $6{,}3$ \\
         \midrule
         \addlinespace[3pt]
-        \multicolumn{7}{l}{\textit{b) Odejmowanie koherentne -- Coherent STC}} \\
-        Samochód szybki & $37{,}3$ & $67$ & $38{,}9$ & $32{,}1$ & $1{,}1$ & $1{,}4$ \\
-        Samochód wolny & $24{,}4$ & $31$ & $24{,}6$ & --- & $1{,}4$ & $5{,}2$ \\
-        Rowerzysta & $25{,}3$ & $42$ & $24{,}9$ & $17{,}9$ & $1{,}1$ & $1{,}6$ \\
-        Pieszy & $15{,}3$ & $20$ & $13{,}6$ & --- & $1{,}3$ & $6{,}0$ \\
-        Zwierzę & $11{,}4$--$18{,}7$ & $23$ & $13{,}3$ & $3{,}0$ & $1{,}4$ & $3{,}7$ \\
+        \multicolumn{7}{l}{\textit{b) Odejmowanie koherentne}} \\
+        Samochód szybki & $37{,}3$ & $74$ & $39{,}8$ & $34{,}8$ & $1{,}1$ & $1{,}3$ \\
+        Samochód wolny & $24{,}4$ & $33$ & $22{,}7$ & --- & $0{,}7$ & $5{,}4$ \\
+        Rowerzysta & $25{,}3$ & $38$ & $25{,}9$ & $8{,}1$ & $1{,}3$ & $1{,}7$ \\
+        Pieszy & $15{,}3$ & $21$ & $13{,}1$ & $3{,}9$ & $1{,}2$ & $6{,}0$ \\
+        Zwierzę szybkie & $18{,}7$ & $32$ & $17{,}4$ & $8{,}3$ & $1{,}6$ & $2{,}3$ \\
+        Zwierzę wolne & $11{,}4$ & $16$ & $8{,}2$ & --- & $1{,}2$ & $5{,}9$ \\
         \bottomrule
     \end{tabular}
     \par\vspace{8pt}
@@ -34,10 +36,10 @@
         \textbf{Metoda} & \textbf{Detekcje} & \textbf{FA} & \textbf{Iteracje} & \textbf{Odrzucone} \\
         & \textbf{[/ramkę]} & \textbf{[/ramkę]} & \textbf{[/ramkę]} & \textbf{[/ramkę]} \\
         \midrule
-        \textit{Binary STC} & $2{,}4$ & $0{,}7$ & $2{,}4$ & $0{,}0$ \\
-        \textit{Coherent STC} & $5{,}0$ & $2{,}6$ & $32{,}6$ & $27{,}6$ \\
+        Maskowanie binarne & $2{,}7$ & $0{,}8$ & $2{,}7$ & $0{,}0$ \\
+        Odejmowanie koherentne & $5{,}7$ & $3{,}0$ & $38{,}1$ & $32{,}4$ \\
         \bottomrule
     \end{tabular}
     \par\vspace{4pt}
-    {\footnotesize\raggedright Zapis ,,---'' oznacza $P_D < 80\%$ już w~pierwszym przedziale odległości; dla wolnego samochodu w~\textit{Coherent STC} wykrywalność przekracza lokalnie $88\%$ w~strefie $10$--$15~\mathrm{m}$.\par}
+    {\footnotesize\raggedright Zapis ,,---'' oznacza wykrywalność poniżej zadanego progu ($50\%$ lub $80\%$) już w~pierwszym przedziale odległości ($1$--$5~\mathrm{m}$; dla wolnego zwierzęcia w~maskowaniu binarnym $P_D = 49\%$, a~dla wolnego samochodu przy odejmowaniu koherentnym $P_D$ osiąga $75\%$ w~strefie $10$--$15~\mathrm{m}$).\par}
 \end{table}

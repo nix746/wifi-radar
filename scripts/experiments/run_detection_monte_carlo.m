@@ -1,4 +1,4 @@
-function mc = run_detection_monte_carlo(cfg, cache_file, force_recompute)
+function mc = run_detection_monte_carlo(cfg, cache_file, force_recompute, shard_opts)
 % RUN_DETECTION_MONTE_CARLO Multi-target Monte Carlo evaluation of Binary STC and
 % Coherent STC: detection probability vs. target range for each target class.
 % Metrics follow Braun (2014, Sec. 5.2: p_D, false alarms, RMSE) and
@@ -19,6 +19,9 @@ function mc = run_detection_monte_carlo(cfg, cache_file, force_recompute)
 %                                   range_lim [m] (optional per-class override)
 %   cache_file      - (Optional) .mat path; reused when its stored cfg matches (default: '')
 %   force_recompute - (Optional) Ignore cache and rerun the simulation (default: false)
+%   shard_opts      - (Optional) Multi-process sharding struct:
+%                       struct('id', k, 'total', N, 'file', path) to run shard k of N, or
+%                       struct('merge_files', {{path1, ...}}) to merge shard outputs.
 %
 % Output:
 %   mc              - Struct with cfg, algorithm names, per-bin P_D with 95% Wilson
@@ -26,15 +29,38 @@ function mc = run_detection_monte_carlo(cfg, cache_file, force_recompute)
 
 if nargin < 2, cache_file = ''; end
 if nargin < 3 || isempty(force_recompute), force_recompute = false; end
+if nargin < 4, shard_opts = []; end
 
-if ~isempty(cache_file) && ~force_recompute && isfile(cache_file)
+is_shard_worker = isstruct(shard_opts) && isfield(shard_opts, 'id');
+is_shard_merge  = isstruct(shard_opts) && isfield(shard_opts, 'merge_files');
+
+if ~is_shard_worker && ~is_shard_merge && ~isempty(cache_file) && ~force_recompute && isfile(cache_file)
     S = load(cache_file, 'mc');
-    if isfield(S, 'mc') && isfield(S.mc, 'cfg') && isequaln(S.mc.cfg, cfg) ...
-            && isfield(S.mc, 'summary') && ~isfield(S.mc.summary, 'pd_comp')
-        mc = S.mc;
-        fprintf('  Loaded cached Monte Carlo results: %s\n', cache_file);
-        fprintf('%s', mc.report);
-        return;
+    if isfield(S, 'mc') && isfield(S.mc, 'cfg') && isfield(S.mc, 'summary') && ~isfield(S.mc.summary, 'pd_comp')
+        if isequaln(S.mc.cfg, cfg)
+            mc = S.mc;
+            fprintf('  Loaded cached Monte Carlo results: %s\n', cache_file);
+            fprintf('%s', mc.report);
+            return;
+        elseif isfield(S.mc.cfg, 'range_edges') && isfield(cfg, 'range_edges') && isfield(S.mc, 'raw') ...
+                && isequaln(rmfield(S.mc.cfg, 'range_edges'), rmfield(cfg, 'range_edges'))
+            mc = S.mc;
+            mc.cfg.range_edges = cfg.range_edges;
+            mc.bins = compute_bins(mc.raw.range_m, mc.raw.class, mc.raw.hit, ...
+                cfg.range_edges, numel(mc.alg_names), numel(mc.class_keys));
+            for c = 1:numel(mc.class_keys)
+                for a = 1:numel(mc.alg_names)
+                    pd_bins = reshape(mc.bins.pd(a, c, :), 1, []);
+                    mc.summary.r50(a, c) = range_at_level(mc.bins.centers, pd_bins, 0.5);
+                    mc.summary.r80(a, c) = range_at_level(mc.bins.centers, pd_bins, 0.8);
+                end
+            end
+            mc.report = build_report(mc);
+            save(cache_file, 'mc');
+            fprintf('  Re-binned cached Monte Carlo results: %s\n', cache_file);
+            fprintf('%s', mc.report);
+            return;
+        end
     end
     fprintf('  Cache %s does not match the current schema/config. Recomputing.\n', cache_file);
 end
@@ -75,15 +101,171 @@ fprintf('  Monte Carlo [%s]: %s %s %s, %s, %s, %d trials\n', ...
     cfg.channel_model, p_rx_str, cfg.n_trials);
 
 rng(cfg.seed, 'twister');
-tx_cache = cell(numel(cbw_pool), numel(mcs_pool));
-if numel(cbw_pool) == 1 && numel(mcs_pool) == 1
-    [wf0, fs0, prm0, cfg0] = run_quiet(@step1_transmitter, 4, cfg.standard, cbw_pool{1}, mcs_pool(1));
-    tx_cache{1, 1} = make_tx_entry(wf0, fs0, prm0, cfg0, cbw_pool{1});
-end
+n_cbw = numel(cbw_pool);
+n_mcs = numel(mcs_pool);
+tx_cache = cell(n_cbw, n_mcs);
 fc = [];
 
-% Raw per-target records
-max_tgt     = cfg.n_trials * sum(arrayfun(@(c) max(c.count_set), cfg.classes));
+% Pre-generate deterministic per-trial inputs (identical across serial and sharded runs)
+trial_icbw    = ones(cfg.n_trials, 1);
+trial_imcs    = ones(cfg.n_trials, 1);
+trial_targets = cell(cfg.n_trials, 1);
+trial_seeds   = zeros(cfg.n_trials, 1);
+for tr = 1:cfg.n_trials
+    if n_cbw > 1
+        trial_icbw(tr) = randi(n_cbw);
+    end
+    if n_mcs > 1
+        trial_imcs(tr) = randi(n_mcs);
+    end
+    trial_targets{tr} = draw_scene(cfg.classes, default_range_lim);
+    trial_seeds(tr)   = randi(2^31 - 1);
+end
+
+% Per-trial records
+trial_cbw_mhz = nan(cfg.n_trials, 1);
+trial_mcs     = nan(cfg.n_trials, 1);
+trial_fs      = nan(cfg.n_trials, 1);
+trial_fc      = nan(cfg.n_trials, 1);
+trial_gate_r  = nan(cfg.n_trials, 1);
+trial_gate_v  = nan(cfg.n_trials, 1);
+trial_dv_ray  = nan(cfg.n_trials, 1);
+trial_failed  = false(cfg.n_trials, 1);
+trial_n_det   = nan(cfg.n_trials, n_alg);
+trial_n_fa    = nan(cfg.n_trials, n_alg);
+trial_iter    = nan(cfg.n_trials, n_alg);
+trial_resid   = nan(cfg.n_trials, n_alg);
+
+res_hit   = cell(cfg.n_trials, 1);
+res_err_r = cell(cfg.n_trials, 1);
+res_err_v = cell(cfg.n_trials, 1);
+res_pnfr  = cell(cfg.n_trials, 1);
+
+channel_model = cfg.channel_model;
+p_FA          = cfg.p_FA;
+gate_v_factor = cfg.gate_v_factor;
+n_trials      = cfg.n_trials;
+
+if is_shard_merge
+    merge_files = cellstr(shard_opts.merge_files);
+    seen = false(n_trials, 1);
+    shard_elapsed = zeros(numel(merge_files), 1);
+    for sf = 1:numel(merge_files)
+        S = load(merge_files{sf});
+        tr_list = S.tr_list(:);
+        for k = 1:numel(tr_list)
+            tr = tr_list(k);
+            seen(tr)          = true;
+            trial_cbw_mhz(tr) = S.s_cbw_mhz(k);
+            trial_mcs(tr)     = S.s_mcs(k);
+            trial_fs(tr)      = S.s_fs(k);
+            trial_fc(tr)      = S.s_fc(k);
+            trial_gate_r(tr)  = S.s_gate_r(k);
+            trial_gate_v(tr)  = S.s_gate_v(k);
+            trial_dv_ray(tr)  = S.s_dv_ray(k);
+            trial_failed(tr)  = S.s_failed(k);
+            trial_n_det(tr,:) = S.s_n_det(k, :);
+            trial_n_fa(tr,:)  = S.s_n_fa(k, :);
+            trial_iter(tr,:)  = S.s_iter(k, :);
+            trial_resid(tr,:) = S.s_resid(k, :);
+            res_hit{tr}       = S.s_hit{k};
+            res_err_r{tr}     = S.s_err_r{k};
+            res_err_v{tr}     = S.s_err_v{k};
+            res_pnfr{tr}      = S.s_pnfr{k};
+        end
+        shard_elapsed(sf) = S.shard_elapsed_s;
+    end
+    if ~all(seen)
+        error('Shard merge incomplete: missing %d of %d trials.', nnz(~seen), n_trials);
+    end
+    elapsed_s = max(shard_elapsed);
+    fprintf('  Merged %d shards (%d trials, max worker elapsed %.1f s)\n', ...
+        numel(merge_files), n_trials, elapsed_s);
+else
+    if is_shard_worker
+        tr_list = shard_opts.id : shard_opts.total : n_trials;
+        fprintf('  Shard %d/%d: running %d trials...\n', shard_opts.id, shard_opts.total, numel(tr_list));
+    else
+        tr_list = 1:n_trials;
+    end
+
+    t_start = tic;
+    for idx_tr = 1:numel(tr_list)
+        tr   = tr_list(idx_tr);
+        icbw = trial_icbw(tr);
+        imcs = trial_imcs(tr);
+        if isempty(tx_cache{icbw, imcs})
+            [wf_t, fs_t, prm_t, cfg_t] = run_quiet(@step1_transmitter, 4, cfg.standard, cbw_pool{icbw}, mcs_pool(imcs));
+            tx_cache{icbw, imcs} = make_tx_entry(wf_t, fs_t, prm_t, cfg_t, cbw_pool{icbw});
+        end
+
+        rng(trial_seeds(tr), 'twister');
+        tx      = tx_cache{icbw, imcs};
+        mcs_val = mcs_pool(imcs);
+        targets = trial_targets{tr};
+
+        [t_cbw, t_mcs, t_fs, t_fc, t_gr, t_gv, t_dv, t_fail, t_ndet, t_nfa, t_it, t_res, ...
+            t_hit, t_er, t_ev, t_pn] = run_single_trial(tx, mcs_val, targets, ...
+            channel_model, p_rx_arg, p_FA, algs, gate_r_factor, gate_v_factor, c0, tr);
+
+        trial_cbw_mhz(tr) = t_cbw;
+        trial_mcs(tr)     = t_mcs;
+        trial_fs(tr)      = t_fs;
+        trial_fc(tr)      = t_fc;
+        trial_gate_r(tr)  = t_gr;
+        trial_gate_v(tr)  = t_gv;
+        trial_dv_ray(tr)  = t_dv;
+        trial_failed(tr)  = t_fail;
+        trial_n_det(tr,:) = t_ndet;
+        trial_n_fa(tr,:)  = t_nfa;
+        trial_iter(tr,:)  = t_it;
+        trial_resid(tr,:) = t_res;
+        res_hit{tr}       = t_hit;
+        res_err_r{tr}     = t_er;
+        res_err_v{tr}     = t_ev;
+        res_pnfr{tr}      = t_pn;
+
+        if mod(idx_tr, 25) == 0 || idx_tr == numel(tr_list)
+            fprintf('    progress %3d/%d (trial %d) | elapsed %.1f s\n', ...
+                idx_tr, numel(tr_list), tr, toc(t_start));
+        end
+    end
+    elapsed_s = toc(t_start);
+
+    if is_shard_worker
+        s_cbw_mhz       = trial_cbw_mhz(tr_list);
+        s_mcs           = trial_mcs(tr_list);
+        s_fs            = trial_fs(tr_list);
+        s_fc            = trial_fc(tr_list);
+        s_gate_r        = trial_gate_r(tr_list);
+        s_gate_v        = trial_gate_v(tr_list);
+        s_dv_ray        = trial_dv_ray(tr_list);
+        s_failed        = trial_failed(tr_list);
+        s_n_det         = trial_n_det(tr_list, :);
+        s_n_fa          = trial_n_fa(tr_list, :);
+        s_iter          = trial_iter(tr_list, :);
+        s_resid         = trial_resid(tr_list, :);
+        s_hit           = res_hit(tr_list);
+        s_err_r         = res_err_r(tr_list);
+        s_err_v         = res_err_v(tr_list);
+        s_pnfr          = res_pnfr(tr_list);
+        shard_elapsed_s = elapsed_s;
+
+        shard_dir = fileparts(shard_opts.file);
+        if ~isempty(shard_dir) && ~isfolder(shard_dir)
+            mkdir(shard_dir);
+        end
+        save(shard_opts.file, 'tr_list', 's_cbw_mhz', 's_mcs', 's_fs', 's_fc', ...
+            's_gate_r', 's_gate_v', 's_dv_ray', 's_failed', 's_n_det', 's_n_fa', ...
+            's_iter', 's_resid', 's_hit', 's_err_r', 's_err_v', 's_pnfr', 'shard_elapsed_s');
+        fprintf('  Shard %d/%d saved to: %s\n', shard_opts.id, shard_opts.total, shard_opts.file);
+        mc = [];
+        return;
+    end
+end
+
+% Unpack per-trial results into flat per-target records
+max_tgt     = sum(cellfun(@numel, trial_targets));
 rec_trial   = zeros(max_tgt, 1);
 rec_class   = zeros(max_tgt, 1);
 rec_rcs     = zeros(max_tgt, 1);
@@ -97,52 +279,8 @@ rec_err_v   = nan(max_tgt, n_alg);
 rec_pnfr    = nan(max_tgt, n_alg);
 n_rec       = 0;
 
-% Per-trial records
-trial_cbw_mhz = nan(cfg.n_trials, 1);
-trial_mcs     = nan(cfg.n_trials, 1);
-trial_fs      = nan(cfg.n_trials, 1);
-trial_gate_r  = nan(cfg.n_trials, 1);
-trial_gate_v  = nan(cfg.n_trials, 1);
-trial_dv_ray  = nan(cfg.n_trials, 1);
-trial_failed  = false(cfg.n_trials, 1);
-trial_n_det   = nan(cfg.n_trials, n_alg);
-trial_n_fa    = nan(cfg.n_trials, n_alg);
-trial_iter    = nan(cfg.n_trials, n_alg);
-trial_resid   = nan(cfg.n_trials, n_alg);
-
-t_start = tic;
-for tr = 1:cfg.n_trials
-    if numel(cbw_pool) > 1
-        icbw = randi(numel(cbw_pool));
-    else
-        icbw = 1;
-    end
-    if numel(mcs_pool) > 1
-        imcs = randi(numel(mcs_pool));
-    else
-        imcs = 1;
-    end
-    if isempty(tx_cache{icbw, imcs})
-        [wf_t, fs_t, prm_t, cfg_t] = run_quiet(@step1_transmitter, 4, cfg.standard, cbw_pool{icbw}, mcs_pool(imcs));
-        tx_cache{icbw, imcs} = make_tx_entry(wf_t, fs_t, prm_t, cfg_t, cbw_pool{icbw});
-    end
-    tx       = tx_cache{icbw, imcs};
-    waveform = tx.waveform;
-    fs       = tx.fs;
-    params   = tx.params;
-    cfg_wlan = tx.cfg_wlan;
-    cbw_mhz  = tx.cbw_mhz;
-    mcs_val  = mcs_pool(imcs);
-
-    dr_ray_tr  = c0 / (2 * fs); % One range resolution cell (Rayleigh, c/2B)
-    gate_r_tr  = gate_r_factor * dr_ray_tr;
-
-    trial_cbw_mhz(tr) = cbw_mhz;
-    trial_mcs(tr)     = mcs_val;
-    trial_fs(tr)      = fs;
-    trial_gate_r(tr)  = gate_r_tr;
-
-    targets = draw_scene(cfg.classes, default_range_lim);
+for tr = 1:n_trials
+    targets = trial_targets{tr};
     n_t     = numel(targets);
     idx     = n_rec + (1:n_t);
     n_rec   = n_rec + n_t;
@@ -151,105 +289,22 @@ for tr = 1:cfg.n_trials
     rec_rcs(idx)     = [targets.rcs];
     rec_range(idx)   = [targets.range_m];
     rec_vel(idx)     = [targets.velocity_mps];
-    rec_cbw_mhz(idx) = cbw_mhz;
-    rec_mcs(idx)     = mcs_val;
-
-    try
-        [rx, fc, intrinsic_delay] = run_quiet(@step2_channel, 3, waveform, fs, ...
-            cfg.channel_model, cfg_wlan, targets, p_rx_arg);
-        radar_data = run_quiet(@step3_receiver, 1, rx, waveform, fs, fc, params, [], [], intrinsic_delay);
-    catch err
-        trial_failed(tr) = true;
-        warning('Trial %d failed in receiver chain: %s', tr, err.message);
-        continue;
-    end
-
-    T_cpi_tr  = radar_data.n_symbols * (radar_data.Nfft + radar_data.Ncp) / fs;
-    dv_ray_tr = c0 / (2 * fc * T_cpi_tr); % Doppler (velocity) Rayleigh resolution
-    gate_v_tr = cfg.gate_v_factor * dv_ray_tr;
-    trial_dv_ray(tr) = dv_ray_tr;
-    trial_gate_v(tr) = gate_v_tr;
-
-    r_true = [targets.range_m];
-    v_true = [targets.velocity_mps];
-
-    for a = 1:n_alg
-        [det, ~, ~, ~, pnfr, dg] = run_quiet(@step4_interpreter, 6, radar_data, fs, fc, ...
-            cfg.p_FA, algs{a}, p_rx_arg, false);
-        if isempty(det)
-            d_hat = zeros(1, 0);
-            v_hat = zeros(1, 0);
-        else
-            d_hat = [det.d_hat];
-            v_hat = [det.v_hat];
-        end
-
-        [hit, det_idx] = associate(d_hat, v_hat, r_true, v_true, gate_r_tr, gate_v_tr);
-        rec_hit(idx, a) = hit;
-
-        m = find(hit);
-        if ~isempty(m)
-            d_m = d_hat(det_idx(m));
-            v_m = v_hat(det_idx(m));
-            p_m = pnfr.pnfr_dB(det_idx(m));
-            rec_err_r(idx(m), a) = d_m(:) - r_true(m).';
-            rec_err_v(idx(m), a) = v_m(:) - v_true(m).';
-            rec_pnfr(idx(m), a)  = p_m(:);
-        end
-
-        trial_n_det(tr, a) = numel(d_hat);
-        trial_n_fa(tr, a)  = numel(d_hat) - nnz(hit);
-        trial_iter(tr, a)  = dg.num_iterations;
-        trial_resid(tr, a) = dg.num_residuals;
-    end
-
-    if mod(tr, 10) == 0 || tr == cfg.n_trials
-        fprintf('    trial %3d/%d | elapsed %.1f s\n', tr, cfg.n_trials, toc(t_start));
-    end
+    rec_cbw_mhz(idx) = trial_cbw_mhz(tr);
+    rec_mcs(idx)     = trial_mcs(tr);
+    rec_hit(idx, :)  = res_hit{tr};
+    rec_err_r(idx,:) = res_err_r{tr};
+    rec_err_v(idx,:) = res_err_v{tr};
+    rec_pnfr(idx, :) = res_pnfr{tr};
 end
-elapsed_s = toc(t_start);
 
-% Trim raw records
-keep        = 1:n_rec;
-rec_trial   = rec_trial(keep);
-rec_class   = rec_class(keep);
-rec_rcs     = rec_rcs(keep);
-rec_range   = rec_range(keep);
-rec_vel     = rec_vel(keep);
-rec_cbw_mhz = rec_cbw_mhz(keep);
-rec_mcs     = rec_mcs(keep);
-rec_hit     = rec_hit(keep, :);
-rec_err_r   = rec_err_r(keep, :);
-rec_err_v   = rec_err_v(keep, :);
-rec_pnfr    = rec_pnfr(keep, :);
+last_ok = find(~trial_failed & isfinite(trial_fc), 1, 'last');
+if ~isempty(last_ok)
+    fc = trial_fc(last_ok);
+end
 
 % Per-bin detection probability with 95% Wilson intervals
-edges   = cfg.range_edges(:).';
-n_bin   = numel(edges) - 1;
-centers = (edges(1:end-1) + edges(2:end)) / 2;
-bin_idx = discretize(rec_range, edges);
-
-bins = struct('edges', edges, 'centers', centers, ...
-    'n', zeros(n_alg, n_cls, n_bin), 'k', zeros(n_alg, n_cls, n_bin), ...
-    'pd', nan(n_alg, n_cls, n_bin), 'ci_lo', nan(n_alg, n_cls, n_bin), 'ci_hi', nan(n_alg, n_cls, n_bin));
-
-for a = 1:n_alg
-    for c = 1:n_cls
-        for b = 1:n_bin
-            sel = (rec_class == c) & (bin_idx == b);
-            n   = nnz(sel);
-            k   = nnz(rec_hit(sel, a));
-            [lo, hi] = wilson_ci(k, n);
-            bins.n(a, c, b) = n;
-            bins.k(a, c, b) = k;
-            if n > 0
-                bins.pd(a, c, b) = k / n;
-            end
-            bins.ci_lo(a, c, b) = lo;
-            bins.ci_hi(a, c, b) = hi;
-        end
-    end
-end
+bins    = compute_bins(rec_range, rec_class, rec_hit, cfg.range_edges, n_alg, n_cls);
+centers = bins.centers;
 
 % Summary metrics per algorithm and class
 summary = struct();
@@ -453,6 +508,36 @@ while true
 end
 end
 
+function bins = compute_bins(rec_range, rec_class, rec_hit, range_edges, n_alg, n_cls)
+% COMPUTE_BINS Aggregates raw per-target detections into range bins with 95% Wilson CIs.
+edges   = range_edges(:).';
+n_bin   = numel(edges) - 1;
+centers = (edges(1:end-1) + edges(2:end)) / 2;
+bin_idx = discretize(rec_range, edges);
+
+bins = struct('edges', edges, 'centers', centers, ...
+    'n', zeros(n_alg, n_cls, n_bin), 'k', zeros(n_alg, n_cls, n_bin), ...
+    'pd', nan(n_alg, n_cls, n_bin), 'ci_lo', nan(n_alg, n_cls, n_bin), 'ci_hi', nan(n_alg, n_cls, n_bin));
+
+for a = 1:n_alg
+    for c = 1:n_cls
+        for b = 1:n_bin
+            sel = (rec_class == c) & (bin_idx == b);
+            n   = nnz(sel);
+            k   = nnz(rec_hit(sel, a));
+            [lo, hi] = wilson_ci(k, n);
+            bins.n(a, c, b) = n;
+            bins.k(a, c, b) = k;
+            if n > 0
+                bins.pd(a, c, b) = k / n;
+            end
+            bins.ci_lo(a, c, b) = lo;
+            bins.ci_hi(a, c, b) = hi;
+        end
+    end
+end
+end
+
 function [lo, hi] = wilson_ci(k, n)
 % WILSON_CI 95% Wilson score interval for a binomial proportion.
 if n == 0
@@ -557,4 +642,80 @@ function varargout = run_quiet(fn, n_out, varargin)
 % RUN_QUIET Calls a pipeline function while suppressing its console log.
 varargout = cell(1, n_out);
 evalc('[varargout{1:n_out}] = fn(varargin{:});');
+end
+
+function [t_cbw, t_mcs, t_fs, t_fc, t_gr, t_gv, t_dv, t_fail, t_ndet, t_nfa, t_it, t_res, ...
+    t_hit, t_er, t_ev, t_pn] = run_single_trial(tx, mcs_val, targets, ...
+    channel_model, p_rx_arg, p_FA, algs, gate_r_factor, gate_v_factor, c0, tr)
+% RUN_SINGLE_TRIAL Executes one Monte Carlo trial across channel, receiver, and detectors.
+n_alg = numel(algs);
+n_t   = numel(targets);
+
+waveform = tx.waveform;
+fs       = tx.fs;
+params   = tx.params;
+cfg_wlan = tx.cfg_wlan;
+t_cbw    = tx.cbw_mhz;
+t_mcs    = mcs_val;
+t_fs     = fs;
+t_fc     = NaN;
+t_gr     = gate_r_factor * (c0 / (2 * fs));
+t_gv     = NaN;
+t_dv     = NaN;
+t_fail   = false;
+t_ndet   = nan(1, n_alg);
+t_nfa    = nan(1, n_alg);
+t_it     = nan(1, n_alg);
+t_res    = nan(1, n_alg);
+t_hit    = false(n_t, n_alg);
+t_er     = nan(n_t, n_alg);
+t_ev     = nan(n_t, n_alg);
+t_pn     = nan(n_t, n_alg);
+
+try
+    [rx, fc, intrinsic_delay] = run_quiet(@step2_channel, 3, waveform, fs, ...
+        channel_model, cfg_wlan, targets, p_rx_arg);
+    radar_data = run_quiet(@step3_receiver, 1, rx, waveform, fs, fc, params, [], [], intrinsic_delay);
+catch err
+    t_fail = true;
+    warning('Trial %d failed in receiver chain: %s', tr, err.message);
+    return;
+end
+
+t_fc      = fc;
+T_cpi_tr  = radar_data.n_symbols * (radar_data.Nfft + radar_data.Ncp) / fs;
+dv_ray_tr = c0 / (2 * fc * T_cpi_tr); % Doppler (velocity) Rayleigh resolution
+gate_v_tr = gate_v_factor * dv_ray_tr;
+t_dv      = dv_ray_tr;
+t_gv      = gate_v_tr;
+
+r_true = [targets.range_m];
+v_true = [targets.velocity_mps];
+
+for a = 1:n_alg
+    [det, ~, ~, ~, pnfr, dg] = run_quiet(@step4_interpreter, 6, radar_data, fs, fc, ...
+        p_FA, algs{a}, p_rx_arg, false);
+    if isempty(det)
+        d_hat = zeros(1, 0);
+        v_hat = zeros(1, 0);
+    else
+        d_hat = [det.d_hat];
+        v_hat = [det.v_hat];
+    end
+
+    [hit, det_idx] = associate(d_hat, v_hat, r_true, v_true, t_gr, gate_v_tr);
+    t_hit(:, a) = hit;
+
+    m = find(hit);
+    if ~isempty(m)
+        t_er(m, a) = d_hat(det_idx(m)).' - r_true(m).';
+        t_ev(m, a) = v_hat(det_idx(m)).' - v_true(m).';
+        t_pn(m, a) = pnfr.pnfr_dB(det_idx(m)).';
+    end
+
+    t_ndet(a) = numel(d_hat);
+    t_nfa(a)  = numel(d_hat) - nnz(hit);
+    t_it(a)   = dg.num_iterations;
+    t_res(a)  = dg.num_residuals;
+end
 end
