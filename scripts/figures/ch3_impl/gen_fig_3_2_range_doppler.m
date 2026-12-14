@@ -9,7 +9,7 @@ function figs = gen_fig_3_2_range_doppler(show_figure, save_png)
 %     (b) Conditioned - 3D mesh (slow-time mean subtraction + DC interpolation + 2D Blackman-Harris)
 %   Fig 3.2b (2D zoom on target zone: R: 0-30 m, v: +/-25 m/s):
 %     (a) Baseline - 2D zoom
-%     (b) Conditioned - 2D zoom with Coherent STC detections
+%     (b) Conditioned - 2D zoom with true target positions
 %
 % Output files:
 %   thesis/img/ch3_impl/rys_3_2a_mapa_range_doppler_3d.png
@@ -36,7 +36,7 @@ targets = [ ...
     struct('range_m', 12.0, 'velocity_mps', +14.0, 'type', 'car') ...
     ];
 
-% 1. Run transmitter, TGax channel, receiver, and Coherent STC interpreter
+% 1. Run transmitter, TGax channel, and receiver
 rng(42);
 [waveform, fs, params, cfg] = step1_transmitter(wifi_standard, cbw, mcs);
 
@@ -44,8 +44,6 @@ rng(23); % Deterministic seed for reproducible TGax Model-C channel realization
 [rx_signal, fc, intrinsic_delay] = step2_channel(waveform, fs, channel_model, cfg, targets);
 
 radar_data = step3_receiver(rx_signal, waveform, fs, fc, params, [], [], intrinsic_delay);
-[targets_det, ~, ~, ~, ~, diag_info] = step4_interpreter( ...
-    radar_data, fs, fc, 1e-3, 'coherent', [], false);
 
 axis_range    = radar_data.axis_range;
 axis_velocity = radar_data.axis_velocity;
@@ -151,7 +149,7 @@ set(ax3, 'FontSize', 10, 'LineWidth', 1.0, 'Box', 'on');
 grid(ax3, 'on');
 set(ax3, 'GridColor', [1 1 1], 'GridAlpha', 0.25);
 
-% Panel (b): After DSP - 2D zoom with target detections
+% Panel (b): After DSP - 2D zoom with true target positions
 ax4 = nexttile(tl2d, 2);
 imagesc(ax4, axis_velocity, axis_range, P_proc_dB);
 axis(ax4, 'xy');
@@ -160,14 +158,10 @@ clim(ax4, c_lims);
 xlim(ax4, zoom_v);
 ylim(ax4, zoom_r);
 hold(ax4, 'on');
-plot(ax4, targets(1).velocity_mps, targets(1).range_m, 'r+', 'MarkerSize', 10, 'LineWidth', 1.8, ...
+plot(ax4, targets(1).velocity_mps, targets(1).range_m, 'r+', 'MarkerSize', 11, 'LineWidth', 2.0, ...
     'DisplayName', sprintf('Pieszy (%.1f m, %+.1f m/s)', targets(1).range_m, targets(1).velocity_mps));
-plot(ax4, targets(2).velocity_mps, targets(2).range_m, 'mx', 'MarkerSize', 10, 'LineWidth', 1.8, ...
+plot(ax4, targets(2).velocity_mps, targets(2).range_m, 'mx', 'MarkerSize', 11, 'LineWidth', 2.0, ...
     'DisplayName', sprintf('Samochód (%.1f m, %+.1f m/s)', targets(2).range_m, targets(2).velocity_mps));
-if ~isempty(targets_det)
-    plot(ax4, [targets_det.v_hat], [targets_det.d_hat], 'ko', 'MarkerSize', 10, 'LineWidth', 1.8, ...
-        'DisplayName', sprintf('Wykrycia %s', diag_info.algorithm.name));
-end
 hold(ax4, 'off');
 legend(ax4, 'Location', 'northwest', 'FontSize', 9.5, 'Interpreter', 'none');
 title(ax4, 'b) Po usunięciu echa stałego, interpolacji DC i oknie 2D', ...
