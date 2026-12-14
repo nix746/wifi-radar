@@ -209,11 +209,11 @@ Działanie pełnego toru kondycjonowania dla scenariusza referencyjnego przedsta
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{img/ch3_impl/rys_3_2b_mapa_range_doppler_2d.png}
-    \caption{Zbliżenie~2D na strefę celów: a)~periodogram bazowy, b)~mapa po kondycjonowaniu z~wykryciami \textit{Coherent STC}}
+    \caption{Zbliżenie~2D na strefę celów z~zaznaczonymi rzeczywistymi położeniami obiektów: a)~periodogram bazowy, b)~mapa po kondycjonowaniu}
     \label{fig:impl_range_doppler_2d}
 \end{figure}
 
-Na surowym periodogramie (panele~a na obu rysunkach) pik DPI w~$(0~\mathrm{m},\ 0~\mathrm{m/s})$ sięga $+55{,}7~\mathrm{dB}$ przy medianie tła $-33{,}9~\mathrm{dB}$. Przeciek okna prostokątnego tworzy dwa grzbiety wzdłuż osi $v = 0~\mathrm{m/s}$ i~$R = 0~\mathrm{m}$ powyżej $+10~\mathrm{dB}$, całkowicie zasłaniając oba cele. Po usunięciu ech stałych, interpolacji~DC i~oknowaniu Blackmana--Harrisa (panele~b) grzbiety znikają, a~tło opada do płaskiej podłogi o~medianie $-37{,}4~\mathrm{dB}$ (szczyt celu $+12{,}6~\mathrm{dB}$). Detektor z~odejmowaniem koherentnym (\textit{Coherent STC}) wykrywa bez fałszywych alarmów samochód ($12{,}0~\mathrm{m},\ +13{,}9~\mathrm{m/s}$) i~pieszego ($16{,}0~\mathrm{m},\ -7{,}1~\mathrm{m/s}$ wobec rzeczywistych $-4{,}0~\mathrm{m/s}$). Przesunięcie prędkości pieszego wynika z~częściowego wycięcia jego listka głównego przy $v = 0~\mathrm{m/s}$ dla rozdzielczości $\Delta v \approx 7{,}2~\mathrm{m/s}$.
+Na surowym periodogramie (panele~a na obu rysunkach) pik DPI w~$(0~\mathrm{m},\ 0~\mathrm{m/s})$ sięga $+55{,}7~\mathrm{dB}$ przy medianie tła $-33{,}9~\mathrm{dB}$. Przeciek okna prostokątnego tworzy dwa grzbiety wzdłuż osi $v = 0~\mathrm{m/s}$ i~$R = 0~\mathrm{m}$ powyżej $+10~\mathrm{dB}$, całkowicie zasłaniając oba cele. Po usunięciu ech stałych, interpolacji~DC i~oknowaniu Blackmana--Harrisa (panele~b) grzbiety znikają, a~tło opada do płaskiej podłogi o~medianie $-37{,}4~\mathrm{dB}$ (szczyt samochodu $+12{,}6~\mathrm{dB}$). Na zbliżeniu~2D (rysunek~\ref{fig:impl_range_doppler_2d}b) wyraźnie wyodrębnia się maksimum odpowiadające rzeczywistemu położeniu samochodu ($12{,}0~\mathrm{m},\ +14{,}0~\mathrm{m/s}$), natomiast znacznie słabsze echo pieszego ($16{,}0~\mathrm{m},\ -4{,}0~\mathrm{m/s}$) pozostaje częściowo osłabione i~przesunięte w~stronę ujemnych prędkości wskutek wycięcia przy $v = 0~\mathrm{m/s}$ dla rozdzielczości $\Delta v \approx 7{,}2~\mathrm{m/s}$.
 
 \subsection{Detekcja i~ekstrakcja celów}
 \label{subsec:detection_implementation}
