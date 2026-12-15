@@ -53,6 +53,7 @@ for i = 1:numel(cbw_list)
     [rx_signal, fc, intrinsic_delay] = step2_channel(waveform, fs, channel_model, cfg, targets, [], [], nf_dB);
 
     radar_data = step3_receiver(rx_signal, waveform, fs, fc, params, [], [], intrinsic_delay);
+    [det, ~, pnfr, eta, ~, dg] = step4_interpreter(radar_data, fs, fc, 1e-3, 'coherent', [], false);
 
     P_map = radar_data.Per_F;
     [~, max_idx] = max(P_map(:));
@@ -61,8 +62,14 @@ for i = 1:numel(cbw_list)
     cuts_dB{i} = 10 * log10(P_map(:, dop_col) + 1e-12);
     axes_r{i}  = radar_data.axis_range;
 
-    fprintf('  [%s] Delta_R_th = %.2f m | Peak Per_F = %+.1f dB | 2D median Per_F = %.1f dB\n', ...
-        cbw, delta_r_th(i), max(cuts_dB{i}), median(10 * log10(P_map(:) + 1e-12)));
+    ax_r       = radar_data.axis_range;
+    far_mask   = (ax_r >= 60) & (ax_r <= 300);
+    bg_2d_dB   = median(10 * log10(P_map(far_mask, :) + 1e-12), 'all');
+    cfar_rel   = 10 * log10(eta / dg.sigma2_hat);
+    r_ests     = sort([det.d_hat]);
+    r_ests_str = sprintf('%.2f ', r_ests(1:min(2, numel(r_ests))));
+    fprintf('  [%s] Delta_R_th = %.2f m | R_hat = [%s] m | PNFR(1) = %.1f dB | BG(60-300m) = %.1f dB | sigma2 = %.1f dB | CFAR_rel = %.2f dB\n', ...
+        cbw, delta_r_th(i), strtrim(r_ests_str), pnfr.pnfr_dB(1), bg_2d_dB, 10 * log10(dg.sigma2_hat), cfar_rel);
 end
 
 fig = figure('Name', 'Figure 4.1 - Range Resolution vs Bandwidth', ...

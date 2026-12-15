@@ -33,22 +33,36 @@ end
 mk_step = max(1, round(2.0 / median(diff(ranges_m))));
 mk_idx  = 1 : mk_step : numel(ranges_m);
 
+nd = char(8211);
+label_map = struct( ...
+    'car_fast',   sprintf('Samochód %s szybki', nd), ...
+    'car_slow',   sprintf('Samochód %s wolny', nd), ...
+    'cyclist',    'Rowerzysta', ...
+    'pedestrian', 'Pieszy', ...
+    'pet_fast',   sprintf('Zwierzę %s szybkie', nd), ...
+    'pet_slow',   sprintf('Zwierzę %s wolne', nd));
+
 h_leg = gobjects(1, n_cls + 2);
 hold(ax, 'on');
 for c = 1:n_cls
     prof  = profiles(c);
     curve = reshape(res.pnfr_dB(1, c, :), 1, []);
+    if isfield(prof, 'key') && isfield(label_map, prof.key)
+        disp_label = label_map.(prof.key);
+    else
+        disp_label = prof.label;
+    end
     h_leg(c) = plot(ax, ranges_m, curve, ...
         'Color', prof.color, 'LineStyle', prof.ls, 'Marker', prof.marker, ...
         'MarkerIndices', mk_idx, ...
         'MarkerFaceColor', prof.color, 'MarkerSize', 4.5, 'LineWidth', 1.7, ...
-        'DisplayName', prof.label);
+        'DisplayName', disp_label);
 end
 h_leg(n_cls + 1) = yline(ax, res.cfar_dB(1), '-.k', 'LineWidth', 1.5, ...
-    'DisplayName', 'Próg detekcji CFAR (p_FA = 10^-3)');
+    'DisplayName', 'Próg detekcji CFAR');
 if isfinite(tgax_p.d_bp)
     h_leg(n_cls + 2) = xline(ax, tgax_p.d_bp, ':k', 'LineWidth', 1.4, ...
-        'DisplayName', sprintf('Granica LoS/NLOS (d_BP = %g m)', tgax_p.d_bp));
+        'DisplayName', 'Granica LOS/NLOS');
 end
 hold(ax, 'off');
 
@@ -57,9 +71,6 @@ ylim(ax, [5, 85]);
 xticks(ax, 0:tick_step:ranges_m(end));
 yticks(ax, 10:10:80);
 title(ax, title_str, 'FontSize', 12.5, 'FontWeight', 'bold', 'Interpreter', 'none');
-if isfield(panel, 'title') && ~isempty(panel.title)
-    subtitle(ax, panel.title, 'FontSize', 10.5, 'Interpreter', 'none');
-end
 xlabel(ax, 'Odległość [m]', 'FontSize', 10.5, 'FontWeight', 'bold');
 ylabel(ax, 'Kontrast celu PNFR [dB]', 'FontSize', 10.5, 'FontWeight', 'bold');
 grid(ax, 'on');

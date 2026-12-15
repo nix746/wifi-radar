@@ -105,7 +105,7 @@ for a = 1:n_alg
     end
     if has_dbp
         h_dbp = xline(ax, d_bp_m, ':k', 'LineWidth', 1.5, ...
-            'DisplayName', 'Granica LoS/NLOS');
+            'DisplayName', 'Granica LOS/NLOS');
         if a == 1
             h_leg(n_cls + 1) = h_dbp;
         end
