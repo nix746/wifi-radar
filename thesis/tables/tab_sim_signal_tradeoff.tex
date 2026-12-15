@@ -1,21 +1,21 @@
 \begin{table}[H]
     \centering
     \linespread{1.05}\selectfont
-    \caption[Synteza kompromisów pomiędzy parametrami sygnału Wi-Fi a~rezultatem radarowym]{Synteza kompromisów pomiędzy parametrami sygnału komunikacyjnego IEEE~802.11 a~rezultatem radarowym w~badanym układzie}
+    \caption{Synteza kompromisów pomiędzy parametrami sygnału Wi-Fi a~rezultatem radarowym}
     \label{tab:sim_signal_tradeoff}
     \small
     \renewcommand{\arraystretch}{1.2}
     \setlength{\tabcolsep}{6pt}
-    \begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.4cm}}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{4.0cm}}
         \toprule
-        \textbf{Parametr sygnału} & \textbf{Korzyść dla transmisji} & \textbf{Korzyść dla radaru} & \textbf{Ograniczenie radarowe} \\
+        \textbf{Zmiana parametru} & \textbf{Korzyść dla transmisji} & \textbf{Korzyść dla radaru} & \textbf{Ograniczenie radarowe} \\
         \midrule
-        Szerokość pasma $B$ & Wyższa przepływność & Rozdzielczość $\Delta R < 1~\mathrm{m}$ & Podłoga luk~DC do $-28~\mathrm{dB}$ \\
-        Numerologia 802.11ax & Odporność na wielodrogowość & $4\times$ większy zasięg $R_{\mathrm{unamb}}$ & $3{,}4\times$ niższa prędkość $v_{\max}$ \\
-        Prefiks cykliczny $T_{\mathrm{CP}}$ & Brak zakłóceń ISI & Splot kołowy do $120$--$480~\mathrm{m}$ & Dłuższy symbol i~niższe $v_{\max}$ \\
-        Krótka ramka ($T_{\mathrm{CPI}} \approx 3{,}8~\mathrm{ms}$) & Małe opóźnienie dostępu do medium & Proste przetwarzanie pojedynczej ramki & Zgrubna rozdzielczość $\Delta v \approx 7{,}16~\mathrm{m/s}$ \\
-        Okno 2D Blackmana--Harrisa & --- & Tłumienie listków bocznych do $-92{,}1~\mathrm{dB}$ & $4\times$ szerszy listek, strata SNR ok.~$6{,}1~\mathrm{dB}$~\cite{braun2014} \\
-        Wyższy indeks MCS & Wyższa przepływność łącza & Brak & Strata kontrastu ponad $6~\mathrm{dB}$, zasięg krótszy o~ok.~$18\%$ \\
+        Poszerzenie pasma $B$ & Wyższa przepływność & Wyższa rozdzielczość odległościowa & Wzrost tła od luk~DC i~szumu termicznego \\
+        Zagęszczenie podnośnych (802.11ax) & Odporność na wielodrogowość & Większy zasięg jednoznaczny & Węższy zakres jednoznaczności prędkości \\
+        Wydłużenie prefiksu cyklicznego $T_{\mathrm{CP}}$ & Brak zakłóceń ISI & Większy zasięg bez~ISI i~splot kołowy & Dłuższy symbol i~niższa prędkość jednoznaczna \\
+        Skrócenie czasu ramki $T_{\mathrm{CPI}}$ & Małe opóźnienie dostępu do medium & Proste przetwarzanie pojedynczej ramki & Zgrubna rozdzielczość prędkościowa \\
+        Zastosowanie okna 2D Blackmana--Harrisa & --- & Głębokie tłumienie listków bocznych & Szerszy listek główny i~strata SNR~\cite{braun2014} \\
+        Zwiększenie indeksu MCS & Wyższa przepływność łącza & Brak & Wzmocnienie szumu, niższy kontrast i~krótszy zasięg \\
         \bottomrule
     \end{tabular}
 \end{table}
