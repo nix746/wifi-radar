@@ -81,7 +81,7 @@ Ograniczenie prędkości jednoznacznej ujawnia się przy podpróbkowaniu czasu w
 
 Z~zestawienia w~tabeli~\ref{tab:sim_unambiguous_limits} wynika, że dla ciągłych symboli pojedynczej ramki przy $k_{\mathrm{PRI}} = 1$ granica $v_{\max}$ przekracza $1000~\mathrm{m/s}$ w~obu standardach, więc w~ruchu naziemnym aliasing nie występuje. Dla $k_{\mathrm{PRI}} = 60$ okres powtarzania wynosi $T_{\mathrm{PRI}} = 240~\mu\mathrm{s}$ w~802.11a wobec $816~\mu\mathrm{s}$ w~802.11ax. W~efekcie okno jednoznaczności w~802.11ax kurczy się do zaledwie $\pm 16{,}7~\mathrm{m/s}$, czyli $60~\mathrm{km/h}$, spadając poniżej prędkości ruchu podmiejskiego.
 
-Na rysunku~\ref{fig:sim_doppler_aliasing} widać bezpośredni skutek tej różnicy. W~standardzie 802.11a badany samochód mieści się w~zakresie jednoznaczności $\pm 56{,}8~\mathrm{m/s}$ i~jego prędkość zostaje odczytana bezbłędnie jako $+20{,}0~\mathrm{m/s}$. W~standardzie 802.11ax prędkość przekracza próg $v_{\max}$ i~ulega okresowemu zawinięciu do teoretycznej wartości $20{,}0 - 2 \cdot 16{,}7 = -13{,}4~\mathrm{m/s}$. Zysk w~jednoznaczności odległościowej 802.11ax wiąże się więc z~istotnym ryzykiem przy rzadkim próbkowaniu: przekroczenie $v_{\max}$ nie tylko zaniża wartość prędkości, lecz także odwraca zwrot ruchu ze zbliżania na oddalanie.
+Na rysunku~\ref{fig:sim_doppler_aliasing} widać bezpośredni skutek tej różnicy. W~standardzie 802.11a badany samochód mieści się w~zakresie jednoznaczności $\pm 56{,}8~\mathrm{m/s}$ i~jego prędkość zostaje odczytana bezbłędnie jako $+20{,}0~\mathrm{m/s}$. W~standardzie 802.11ax prędkość przekracza próg $v_{\max}$ i~ulega okresowemu zawinięciu do wartości $20{,}0 - 2 \cdot 16{,}7 = -13{,}4~\mathrm{m/s}$. Zysk w~jednoznaczności odległościowej 802.11ax wiąże się więc z~istotnym ryzykiem przy rzadkim próbkowaniu, pomyłce spowodowanej z zawinięciem okresowym.
 
 \subsubsection{Wzmocnienie szumu przy wyższych modulacjach MCS}
 \label{subsec:sim_mcs_noise_enhancement}
@@ -120,12 +120,10 @@ W~drugiej części badań oceniono skuteczność detekcji w~warunkach zbliżonyc
 \subsubsection{Scenariusz badawczy}
 \label{subsec:sim_results_scenario}
 
-Otoczenie biurowo-mieszkalne zamodelowano profilem \texttt{Model-C} przy założeniach budżetu mocy z~tabeli~\ref{tab:sim_ref_params}. W~takim środowisku echa celów współistnieją z~silnym resztkowym przesłuchem DPI oraz rozbudowanym clutterem statycznym~\cite{falcone2012,malanowski2019}, który usunięto w~odbiorniku przez odjęcie średniej czasowej~\eqref{eq:mti_slow_time_mean}.
-
-Badania przeprowadzono dwuetapowo, zestawiając wszystkie parametry klas celów w~tabeli~\ref{tab:sim_results_scenario}:
+Otoczenie biurowo-mieszkalne zamodelowano profilem \texttt{Model-C} przy założeniach budżetu mocy z~tabeli~\ref{tab:sim_ref_params}. Badania przeprowadzono dwuetapowo, zestawiając wszystkie parametry klas celów w~tabeli~\ref{tab:sim_results_scenario}:
 \begin{itemize}
     \item \textbf{Eksperyment zasięgu granicznego:} wyznaczono granicę wykrywalności odizolowanego pojedynczego celu w~typowych nastawach sieci IEEE~802.11ax dla pasma $40~\mathrm{MHz}$ oraz indeksu MCS~5, odpowiadającego modulacji 64-QAM o~sprawności kodowania $r = 2/3$. Pomiar prowadzono dla sześciu profili ruchu na gęstej siatce odległości $R \in [1;\, 42]~\mathrm{m}$ z~krokiem $0{,}5~\mathrm{m}$, wykonując $N_{\mathrm{MC}} = 4$ realizacje kanału w~każdym punkcie.
-    \item \textbf{Symulacja wielocelowa Monte Carlo:} zweryfikowano skuteczność detekcji w~scenie wieloobiektowej dla $N = 600$ niezależnych prób losowych. W~każdej próbie losowano nową realizację kanału \texttt{Model-C} i~szumu termicznego, szerokość kanału z~zakresu $20$--$160~\mathrm{MHz}$ oraz indeks modulacji MCS~0--8, obejmujący konstelacje od BPSK do 256-QAM. Równocześnie losowano liczbę i~parametry ruchu obiektów z~sześciu klas w~zakresie do $50~\mathrm{m}$, prezentowanym na wykresie do $45~\mathrm{m}$. Na tych samych danych porównano wariant z~maskowaniem binarnym oraz wariant z~odejmowaniem koherentnym, określane w~literaturze odpowiednio jako \textit{Binary STC} oraz \textit{Coherent STC}.
+    \item \textbf{Symulacja wielocelowa Monte Carlo:} zweryfikowano skuteczność detekcji w~scenie wieloobiektowej dla $N = 600$ niezależnych prób losowych. W~każdej próbie losowano nową realizację kanału \texttt{Model-C} i~szumu termicznego, szerokość kanału z~zakresu $20$--$160~\mathrm{MHz}$ oraz indeks modulacji MCS~0--8, obejmujący konstelacje od BPSK do 256-QAM. Równocześnie losowano liczbę i~parametry ruchu obiektów z~sześciu klas w~zakresie do $50~\mathrm{m}$, prezentowanym na wykresie do $45~\mathrm{m}$. Na tych samych danych porównano wariant z~maskowaniem binarnym oraz wariant z~odejmowaniem koherentnym.
 \end{itemize}
 
 \input{tables/tab_sim_results_scenario}
@@ -135,7 +133,7 @@ W~symulacji Monte Carlo przyjęto kryterium asocjacji jeden do jednego w~pojedyn
 \subsubsection{Zasięg graniczny}
 \label{subsec:sim_range_limits}
 
-Krzywe średniego kontrastu $\mathrm{PNFR}(R)$~\eqref{eq:pnfr_metric} dla sześciu odizolowanych profili celów w~kanale \texttt{Model-C} przedstawiono na rysunku~\ref{fig:sim_range_limits}. Rzeczywisty próg detekcji CFAR~\eqref{eq:cfar_threshold} dla $p_{\mathrm{FA}} = 10^{-3}$ wyniósł $12{,}72~\mathrm{dB}$ ponad estymowany poziom tła szumowego. Przecięcie krzywych z~tym progiem wyznacza zasięg graniczny $R_{\max}$ dla każdej klasy obiektu: od $11{,}4~\mathrm{m}$ dla idącego zwierzęcia i~$15{,}3~\mathrm{m}$ dla pieszego aż do $37{,}3~\mathrm{m}$ dla szybkiego samochodu. Komplet wartości zestawiono w~tabeli~\ref{tab:sim_mc_summary}.
+Krzywe średniego kontrastu $\mathrm{PNFR}(R)$~\eqref{eq:pnfr_metric} dla sześciu odizolowanych profili celów w~kanale \texttt{Model-C} przedstawiono na rysunku~\ref{fig:sim_range_limits}. Rzeczywisty próg detekcji CFAR~\eqref{eq:cfar_threshold} dla $p_{\mathrm{FA}} = 10^{-3}$ wyniósł $12{,}72~\mathrm{dB}$ ponad estymowany poziom tła szumowego. Przecięcie krzywych z~tym progiem wyznacza zasięg graniczny $R_{\max}$ dla każdej klasy obiektu: od $11{,}4~\mathrm{m}$ dla idącego zwierzęcia i~$15{,}3~\mathrm{m}$ dla pieszego aż do $37{,}3~\mathrm{m}$ dla szybkiego samochodu.
 
 \begin{figure}[H]
     \centering
@@ -154,7 +152,7 @@ Analiza przebiegów z~rysunku~\ref{fig:sim_range_limits} prowadzi do trzech zasa
 \subsubsection{Skuteczność detekcji w~symulacji Monte Carlo}
 \label{subsec:sim_monte_carlo_results}
 
-Statystyczną ocenę obu wariantów ekstrakcji celów przeprowadzono w~ramach $N = 600$~prób Monte Carlo, przy czym wszystkie próby zakończono poprawnie. W~teście kontrolnym obejmującym $N = 10$~prób pustego kanału przy $K = 0$ celach oba detektory nie wygenerowały żadnego fałszywego alarmu, co potwierdza brak systematycznych przecieków resztkowego DPI i~clutteru statycznego. Krzywe prawdopodobieństwa detekcji $P_D(R)$ z~$95$-procentowymi przedziałami ufności Wilsona przedstawiono na rysunku~\ref{fig:sim_mc_environment}, a~zbiorcze metryki zestawiono w~tabeli~\ref{tab:sim_mc_summary}. Należy przy tym zauważyć, że zbiorcza kolumna $P_D$ w~tabeli uśrednia wykrywalność po całym zakresie losowania do $50~\mathrm{m}$, gdzie większość dystansu leży poza zasięgiem słabszych klas.
+Statystyczną ocenę obu wariantów ekstrakcji celów przeprowadzono w~ramach $N = 600$~prób Monte Carlo. Krzywe prawdopodobieństwa detekcji $P_D(R)$ z~$95$-procentowymi przedziałami ufności Wilsona przedstawiono na rysunku~\ref{fig:sim_mc_environment}, a~zbiorcze metryki zestawiono w~tabeli~\ref{tab:sim_mc_summary}. Należy przy tym zauważyć, że zbiorcza kolumna $P_D$ w~tabeli uśrednia wykrywalność po całym zakresie losowania do $50~\mathrm{m}$, gdzie większość dystansu leży poza zasięgiem słabszych klas.
 
 \begin{figure}[H]
     \centering
