@@ -1057,31 +1057,35 @@ FUNCTION {editor.organization.sort}
 }
 
 FUNCTION {presort}
-{ type$ "book" =
-  type$ "inbook" =
-  or
-    'author.editor.sort
-    { type$ "proceedings" =
-        'editor.organization.sort
-        { type$ "manual" =
-            'author.organization.sort
-            'author.sort
+{ cite$ "wozniak2026github" =
+    { "zzzz" 'sort.key$ := }
+    { type$ "book" =
+      type$ "inbook" =
+      or
+        'author.editor.sort
+        { type$ "proceedings" =
+            'editor.organization.sort
+            { type$ "manual" =
+                'author.organization.sort
+                'author.sort
+              if$
+            }
           if$
         }
       if$
+      "    "
+      *
+      year field.or.null sortify
+      *
+      "    "
+      *
+      title field.or.null
+      sort.format.title
+      *
+      #1 entry.max$ substring$
+      'sort.key$ :=
     }
   if$
-  "    "
-  *
-  year field.or.null sortify
-  *
-  "    "
-  *
-  title field.or.null
-  sort.format.title
-  *
-  #1 entry.max$ substring$
-  'sort.key$ :=
 }
 
 ITERATE {presort}
