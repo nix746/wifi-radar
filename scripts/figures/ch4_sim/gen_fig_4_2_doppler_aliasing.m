@@ -88,9 +88,9 @@ h_true = xline(v_true_ms, ':', 'Color', color_true, 'LineWidth', 1.6, ...
     'DisplayName', sprintf('Prędkość rzeczywista celu (+%s m/s)', strrep(sprintf('%.1f', v_true_ms), '.', ',')));
 
 p_a = plot(axes_v{1}, cuts_dB{1}, '-', 'Color', color_a, 'LineWidth', 1.4, ...
-    'DisplayName', 'IEEE 802.11a (T_sym = 4,0 µs)');
+    'DisplayName', 'IEEE 802.11a (T_{sym} = 4,0 µs)');
 p_ax = plot(axes_v{2}, cuts_dB{2}, '-', 'Color', color_ax, 'LineWidth', 1.4, ...
-    'DisplayName', 'IEEE 802.11ax (T_sym = 13,6 µs)');
+    'DisplayName', 'IEEE 802.11ax (T_{sym} = 13,6 µs)');
 hold off;
 
 xlim([-v_lim_a, v_lim_a]);
@@ -103,7 +103,7 @@ xlabel('Prędkość radialna [m/s]', 'FontSize', 11, 'Interpreter', 'none');
 ylabel('Moc profilu Dopplera [dB]', 'FontSize', 11, 'Interpreter', 'none');
 
 leg = legend([p_a, p_ax, h_true, h_bound], ...
-    'Location', 'southoutside', 'NumColumns', 2, 'FontSize', 9.5, 'Interpreter', 'none');
+    'Location', 'southoutside', 'NumColumns', 2, 'FontSize', 9.5, 'Interpreter', 'tex');
 leg.Box = 'on';
 
 set(gca, 'FontSize', 10.5, 'LineWidth', 1.0, 'Box', 'on');

@@ -120,6 +120,7 @@ for a = 1:n_alg
         xticks(ax, edges(edges >= x_lim(1) & edges <= x_lim(2)));
     end
     yticks(ax, 0:0.2:1);
+    yticklabels(ax, {'0', '0,2', '0,4', '0,6', '0,8', '1'});
     desc_pl = mc.alg_desc{a};
     if ~isempty(desc_pl)
         desc_pl = [upper(desc_pl(1)), desc_pl(2:end)];

@@ -27,7 +27,7 @@ Per_dB_base = 10 * log10(res.Per_before + 1e-12);
 Per_dB_bin  = 10 * log10(res.Per_after_bin + 1e-12);
 Per_dB_coh  = 10 * log10(res.Per_after_coh + 1e-12);
 
-c_lims = [max(Per_dB_base(:)) - 60, max(Per_dB_base(:))];
+c_lims = [-45, 0];
 v_lims = [-25, 25];
 r_lims = [0, 50];
 
@@ -39,7 +39,7 @@ tl_before = tiledlayout(fig_before, 1, 1, 'TileSpacing', 'compact', 'Padding', '
 ax1 = nexttile(tl_before, 1);
 plot_panel(ax1, res.axis_velocity, res.axis_range, Per_dB_base, [], ...
     c_lims, v_lims, r_lims, res.targets_true, [], '', ...
-    'Periodogram przed ekstrakcją (802.11ax, CBW40, MCS 5)', true);
+    sprintf('Mapa odległość%sprędkość przed ekstrakcją (802.11ax, CBW40, MCS 5, Model-C)', char(8211)), true);
 
 cb1 = colorbar(ax1);
 cb1.Layout.Tile = 'east';
