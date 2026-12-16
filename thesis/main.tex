@@ -17,17 +17,15 @@
 \pagestyle{empty}
 
 \maketitle
+\setcounter{page}{2}
 
 \pagestyle{plain}
 \linespread{1.3}
 \selectfont
 
 \newpage
-\pagenumbering{roman}
 \tableofcontents
 \clearpage
-
-\pagenumbering{arabic}
 
 \clearpage\input{tex/03_introduction}
 \clearpage\input{tex/10_wifi_signal}
@@ -40,7 +38,6 @@
 \phantomsection
 \addcontentsline{toc}{section}{Literatura}
 \bibliographystyle{plplain}
-\nocite{*}
 \bibliography{bibliography}
 
 \newpage
