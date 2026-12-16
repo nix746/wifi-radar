@@ -442,10 +442,31 @@ FUNCTION {format.thesis.type}
   if$
 }
 
+FUNCTION {is.standard.tr}
+{ number empty$
+    { #0 }
+    { number purify$ #1 #8 substring$ "IEEE Std" =
+      number purify$ #1 #7 substring$ "ETSI EN" = or
+      number purify$ #1 #7 substring$ "ETSI TS" = or
+      number purify$ #1 #4 substring$ "ISO " = or
+      number purify$ #1 #4 substring$ "IEC " = or
+      number purify$ #1 #3 substring$ "PN-" = or
+    }
+  if$
+}
+
 FUNCTION {format.tr.number}
 { type empty$
-    { "Raport techniczny" }
-    'type
+    { is.standard.tr
+        { "Standard" }
+        { "Raport techniczny" }
+      if$
+    }
+    { type purify$ "European Standard" =
+        { "Standard europejski" }
+        { type }
+      if$
+    }
   if$
   number empty$
     { "t" change.case$ }
@@ -599,13 +620,25 @@ FUNCTION {book}
   fin.entry
 }
 
+FUNCTION {format.howpublished}
+{ howpublished empty$
+    { "" }
+    { howpublished #1 #7 substring$ "http://" =
+      howpublished #1 #8 substring$ "https://" = or
+        { "\url{" howpublished * "}" * }
+        { howpublished }
+      if$
+    }
+  if$
+}
+
 FUNCTION {booklet}
 { output.bibitem
   format.authors output
   new.block
   format.title "title" output.check
   howpublished address new.block.checkb
-  howpublished output
+  format.howpublished output
   address output
   format.date output
   new.block
@@ -764,7 +797,7 @@ FUNCTION {misc}
   title howpublished new.block.checkb
   format.title output
   howpublished new.block.checka
-  howpublished output
+  format.howpublished output
   format.address output
   format.date output
   new.block
