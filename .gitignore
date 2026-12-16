@@ -75,3 +75,6 @@ results/
 !thesis/img/**/*.png
 scratch/
 docs/
+
+!presentation/img/**/*.png
+!thesis/img/agh_nzw_a_pl_1w_wbr_cmyk-eps-converted-to.pdf
