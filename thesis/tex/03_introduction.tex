@@ -4,13 +4,13 @@
 \addcontentsline{toc}{section}{Wstęp}
 \label{sec:introduction}
 
-Powszechność punktów dostępowych Wi-Fi w~budynkach i~przestrzeni miejskiej czyni z~nich dogodne źródła oświetlenia dla krótkozasięgowego radaru pasywnego~\cite{falcone2012,griffiths2022}. Układ tego typu nie emituje własnego sygnału sondującego, lecz wykorzystuje istniejące transmisje sieci bezprzewodowych do wykrywania i~lokalizacji obiektów ruchomych. Rozwój koncepcji zintegrowanej łączności i~detekcji przenosi funkcje radarowe wprost do warstwy fizycznej sieci bezprzewodowych~\cite{liu2022}, co potwierdza standard IEEE~802.11bf~\cite{ieee80211bf2025,du2025}.
+Powszechność punktów dostępowych Wi-Fi w~budynkach i~przestrzeni miejskiej czyni z~nich dogodne źródła oświetlenia dla krótkozasięgowego radaru pasywnego~\cite{falcone2012,griffiths2022}. Układ tego typu nie emituje własnego sygnału sondującego, lecz wykorzystuje istniejące transmisje sieci bezprzewodowych do wykrywania i~lokalizacji wyłącznie obiektów ruchomych. Rozwój koncepcji zintegrowanej łączności i~detekcji przenosi funkcje radarowe wprost do warstwy fizycznej sieci bezprzewodowych~\cite{liu2022}, co potwierdza standard IEEE~802.11bf~\cite{ieee80211bf2025,du2025}.
 
 Ewolucja od standardu IEEE~802.11a~\cite{1999} do powszechnego IEEE~802.11ax~\cite{2021} zmieniła kluczowe cechy sygnału. Szerokość pasma wzrosła z~$20$ do maksymalnie $160~\mathrm{MHz}$. Najwyższy rząd modulacji sięgnął 1024-QAM, czterokrotnie zmniejszono odstęp podnośnych, wydłużając symbol, oraz poszerzono centralne luki zerowych podnośnych. W~odbiorniku przetwarzającym odpowiedź częstotliwościową kanału parametry zoptymalizowane pod transmisję danych zmieniają potencjał radaru. Jednocześnie silne tło wielodrogowe w~pomieszczeniach wymusza skuteczne tłumienie ech stałych i~ekstrakcję słabych obiektów.
 
 \subsection*{Cel i~zakres pracy}
 
-Celem pracy jest zaprojektowanie, implementacja w~środowisku MATLAB oraz przetestowanie efektywności detekcji algorytmu radaru pasywnego wykorzystującego sygnał z~ortogonalnym zwielokrotnieniem częstotliwościowym sieci Wi-Fi (IEEE~802.11a oraz IEEE~802.11ax) w~układzie współlokowanym. Konfiguracja ta odpowiada układowi monostatycznemu z~dwiema odizolowanymi antenami nadawczą i~odbiorczą. Realizacja celu obejmuje ocenę kompromisów narzucanych przez warstwę fizyczną Wi-Fi oraz porównanie dwóch wariantów iteracyjnej ekstrakcji celów w~realistycznym środowisku wielocelowym.
+Celem pracy jest zaprojektowanie, implementacja w~środowisku MATLAB oraz przetestowanie efektywności detekcji celów ruchomych dla algorytmu radaru pasywnego wykorzystującego sygnał z~ortogonalnym zwielokrotnieniem częstotliwościowym sieci Wi-Fi (IEEE~802.11a oraz IEEE~802.11ax) w~układzie współlokowanym. Konfiguracja ta odpowiada układowi monostatycznemu z~dwiema odizolowanymi antenami nadawczą i~odbiorczą. Opracowany system wykrywa wyłącznie obiekty znajdujące się w~ruchu; odbicia od nieruchomych elementów otoczenia traktuje jako zakłócenie tła podlegające tłumieniu. Realizacja celu obejmuje ocenę kompromisów narzucanych przez warstwę fizyczną Wi-Fi oraz porównanie dwóch wariantów iteracyjnej ekstrakcji celów ruchomych w~realistycznym środowisku wielocelowym.
 
 Zastosowane metody przetwarzania sygnału oparto na literaturze, natomiast główną wartość inżynierską pracy stanowi ich samodzielna realizacja programistyczna, adaptacja do IEEE~802.11ax oraz weryfikacja symulacyjna. Indywidualny wkład dyplomanta obejmuje:
 \begin{itemize}
@@ -20,11 +20,13 @@ Zastosowane metody przetwarzania sygnału oparto na literaturze, natomiast głó
     \item \textbf{Otwarte repozytorium:} pełny kod symulatora i~skrypty badawcze udostępniono w~otwartym repozytorium projektu~\cite{wozniak2026github}.
 \end{itemize}
 
+W~trakcie prac redakcyjnych i~pomocniczych wykorzystano narzędzia oparte na dużych modelach językowych (LLM, ang.~\textit{Large Language Models}) do wsparcia formatowania dokumentu w~systemie \LaTeX{}, korekty językowej oraz porządkowania pomocniczych skryptów wizualizacyjnych i~testowych.
+
 Pozostała część pracy składa się z~czterech rozdziałów numerowanych oraz zakończenia:
 \begin{itemize}
     \item \textbf{Rozdział~\ref{sec:wifi_signal}} (\textit{Sygnał 802.11}) omawia warstwę fizyczną standardów IEEE~802.11a i~802.11ax oraz dyskretny model sygnału z~prefiksem cyklicznym.
     \item \textbf{Rozdział~\ref{sec:passive_radar}} (\textit{Radar pasywny}) przedstawia model matematyczny toru odbiorczego: geometrię i~bilans mocy, estymację odpowiedzi kanału, tłumienie ech stałych, interpolację luk podnośnych, mapę odległość--prędkość oraz ekstrakcję celów.
     \item \textbf{Rozdział~\ref{sec:radar_implementation}} (\textit{Implementacja}) dokumentuje architekturę modułowego symulatora w~środowisku MATLAB, uproszczenia kanału oraz realizację bloków od nadajnika po detektor.
     \item \textbf{Rozdział~\ref{sec:simulation_results}} (\textit{Badania symulacyjne}) analizuje ograniczenia fizyczne sygnału Wi-Fi, zasięg graniczny oraz wyniki statystyczne Monte Carlo w~scenie wielocelowej.
-    \item \textbf{Zakończenie} podsumowuje realizację celu i~dorobek własny, omawia obserwacje i~ograniczenia metody, wskazuje kierunki rozwoju oraz określa użycie narzędzi sztucznej inteligencji.
+    \item \textbf{Zakończenie} podsumowuje realizację celu i~dorobek własny, omawia obserwacje i~ograniczenia metody oraz wskazuje kierunki rozwoju.
 \end{itemize}
