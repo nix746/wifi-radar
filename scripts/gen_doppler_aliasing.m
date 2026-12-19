@@ -1,7 +1,6 @@
-function fig = gen_fig_4_2_doppler_aliasing(show_figure, save_png)
-% GEN_FIG_4_2_DOPPLER_ALIASING
-% Experiment SIM-2 (E2): Unambiguous velocity limit comparison (802.11a vs 802.11ax).
-% Figure 4.2 for Chapter 4 of the thesis:
+function fig = gen_doppler_aliasing(show_figure, save_png)
+% GEN_DOPPLER_ALIASING
+% Unambiguous velocity limit comparison (802.11a vs 802.11ax):
 %   1D Doppler velocity profile cut on a single plot for a fast moving vehicle target
 %   (v = +20.0 m/s = 72 km/h, R = 12.0 m) in a flat-fading channel (Model-A),
 %   comparing IEEE 802.11a (T_sym = 4.0 us, v_unamb = +/-56.8 m/s) against
@@ -15,11 +14,11 @@ if nargin < 1 || isempty(show_figure), show_figure = true; end
 if nargin < 2 || isempty(save_png),    save_png    = true; end
 
 fprintf('=================================================================\n');
-fprintf('  Generating Fig. 4.2: Doppler Velocity Aliasing (Exp. E2)\n');
+fprintf('  Generating Doppler Velocity Aliasing\n');
 fprintf('=================================================================\n');
 
 [script_path, ~, ~] = fileparts(mfilename('fullpath'));
-project_root = fullfile(script_path, '..', '..', '..');
+project_root = fullfile(script_path, '..');
 addpath(project_root);
 init_paths();
 

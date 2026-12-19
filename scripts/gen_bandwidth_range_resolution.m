@@ -1,7 +1,6 @@
-function fig = gen_fig_4_1_bandwidth_cut(show_figure, save_png)
-% GEN_FIG_4_1_BANDWIDTH_CUT
-% Experiment SIM-1 (E1): Range resolution limit vs. channel bandwidth.
-% Figure 4.1 for Chapter 4 of the thesis:
+function fig = gen_bandwidth_range_resolution(show_figure, save_png)
+% GEN_BANDWIDTH_RANGE_RESOLUTION
+% Range resolution limit vs. channel bandwidth:
 %   Unnormalized 1D range periodogram cuts Per_F [dB] for bandwidths B = 20, 40, 80, 160 MHz
 %   (IEEE 802.11ax, MCS 0, TGax Model-A) for two close targets separated
 %   by Delta_R = 3.75 m (R_1 = 7.50 m, R_2 = 11.25 m) under constant AP
@@ -13,10 +12,10 @@ if nargin < 1 || isempty(show_figure), show_figure = true; end
 if nargin < 2 || isempty(save_png),    save_png    = true; end
 
 fprintf('=================================================================\n');
-fprintf('  Generating Fig. 4.1: Bandwidth vs Range Resolution (Exp. E1)\n');
+fprintf('  Generating Bandwidth vs Range Resolution\n');
 fprintf('=================================================================\n');
 
-project_root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
+project_root = fullfile(fileparts(mfilename('fullpath')), '..');
 addpath(project_root);
 init_paths();
 

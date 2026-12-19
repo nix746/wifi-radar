@@ -1,13 +1,13 @@
-function figs = gen_fig_3_2_range_doppler(show_figure, save_png)
-% GEN_FIG_3_2_RANGE_DOPPLER
-% Experiment IMPL-2: Comparison of Baseline vs. Conditioned 2D Range-Doppler
-% periodograms for IEEE 802.11ax (CBW40, 40 MHz, MCS 5) in a multipath TGax
-% Model-C channel with two moving targets (pedestrian and vehicle), split
-% into two separate two-panel (1x2) figures on a unified unnormalized Per_F [dB] scale:
-%   Fig 3.2a (3D full unambiguous map):
+function figs = gen_range_doppler_maps(show_figure, save_png)
+% GEN_RANGE_DOPPLER_MAPS
+% Comparison of Baseline vs. Conditioned 2D Range-Doppler periodograms for
+% IEEE 802.11ax (CBW40, 40 MHz, MCS 5) in a multipath TGax Model-C channel
+% with two moving targets (pedestrian and vehicle), split into two separate
+% two-panel (1x2) figures on a unified unnormalized Per_F [dB] scale:
+%   3D full unambiguous map:
 %     (a) Baseline - 3D mesh (no static echo removal, rectangular window)
 %     (b) Conditioned - 3D mesh (slow-time mean subtraction + DC interpolation + 2D Blackman-Harris)
-%   Fig 3.2b (2D zoom on target zone: R: 0-30 m, v: +/-25 m/s):
+%   2D zoom on target zone (R: 0-30 m, v: +/-25 m/s):
 %     (a) Baseline - 2D zoom
 %     (b) Conditioned - 2D zoom with true target positions
 %
@@ -19,10 +19,10 @@ if nargin < 1 || isempty(show_figure), show_figure = true; end
 if nargin < 2 || isempty(save_png),    save_png    = true; end
 
 fprintf('=================================================================\n');
-fprintf('  Generating Fig. 3.2a-b: Range-Doppler Maps 3D & 2D (CBW40, MCS 5)\n');
+fprintf('  Generating Range-Doppler Maps 3D & 2D (CBW40, MCS 5)\n');
 fprintf('=================================================================\n');
 
-project_root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
+project_root = fullfile(fileparts(mfilename('fullpath')), '..');
 addpath(project_root);
 init_paths();
 

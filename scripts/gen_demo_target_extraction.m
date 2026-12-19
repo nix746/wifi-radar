@@ -1,10 +1,9 @@
-function figs = gen_fig_3_4_demo_extraction(show_figure, save_png)
-% GEN_FIG_3_4_DEMO_EXTRACTION
-% Figures 3.4a-b for Chapter 3 of the thesis:
-%   Split into two separate figures on a unified Per_F [dB] scale using a
-%   deterministic multi-target scenario from run_random_demo (seed 7):
-%     Fig 3.4a (1x1): Range-Doppler periodogram before target extraction
-%     Fig 3.4b (1x2): Extraction results — Binary STC vs. Coherent STC
+function figs = gen_demo_target_extraction(show_figure, save_png)
+% GEN_DEMO_TARGET_EXTRACTION
+% Multi-target extraction demo split into two separate figures on a unified
+% Per_F [dB] scale using a deterministic scenario from run_random_demo (seed 7):
+%   (1) 1x1: Range-Doppler periodogram before target extraction
+%   (2) 1x2: Extraction results — Binary STC vs. Coherent STC
 %
 % Output files:
 %   thesis/img/ch3_impl/rys_3_4a_demo_przed_ekstrakcja.png
@@ -13,12 +12,12 @@ function figs = gen_fig_3_4_demo_extraction(show_figure, save_png)
 if nargin < 1 || isempty(show_figure), show_figure = true; end
 if nargin < 2 || isempty(save_png),    save_png    = true; end
 
-project_root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
+project_root = fullfile(fileparts(mfilename('fullpath')), '..');
 addpath(project_root);
 init_paths();
 
 fprintf('=================================================================\n');
-fprintf('  Generating Fig. 3.4a-b: Multi-target extraction demo (seed 7)\n');
+fprintf('  Generating Multi-target extraction demo (seed 7)\n');
 fprintf('=================================================================\n');
 
 res = run_random_demo(3, 7, false);

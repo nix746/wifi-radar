@@ -1,11 +1,11 @@
-function figs = gen_fig_3_1_channel_matrix_h(show_figure, save_png)
-% GEN_FIG_3_1_CHANNEL_MATRIX_H
-% Experiment IMPL-1: Chained before/after visualization of the channel transfer
-% matrix H(k,l) across 3 two-panel figures on identical centered axes
-% k in [-256, +255] and unified [-42, 10] dB scale (IEEE 802.11ax, CBW40, MCS 5, TGax Model-C):
-%   Fig 3.1a: H_raw       -> H_no_static (slow-time mean removal)
-%   Fig 3.1b: H_no_static -> H_shifted   (DC null interpolation)
-%   Fig 3.1c: H_shifted   -> H_win       (2D Blackman-Harris window)
+function figs = gen_channel_matrix_h(show_figure, save_png)
+% GEN_CHANNEL_MATRIX_H
+% Chained before/after visualization of the channel transfer matrix H(k,l)
+% across 3 two-panel figures on identical centered axes k in [-256, +255]
+% and unified [-42, 10] dB scale (IEEE 802.11ax, CBW40, MCS 5, TGax Model-C):
+%   (a) H_raw       -> H_no_static (slow-time mean removal)
+%   (b) H_no_static -> H_shifted   (DC null interpolation)
+%   (c) H_shifted   -> H_win       (2D Blackman-Harris window)
 %
 % Output files:
 %   thesis/img/ch3_impl/rys_3_1a_macierz_h_tlumienie_ech.png
@@ -16,11 +16,11 @@ if nargin < 1 || isempty(show_figure), show_figure = true; end
 if nargin < 2 || isempty(save_png),    save_png    = true; end
 
 fprintf('=================================================================\n');
-fprintf('  Generating Fig. 3.1a-c: Chained Channel Matrix H (CBW40, MCS 5)\n');
+fprintf('  Generating Chained Channel Matrix H (CBW40, MCS 5)\n');
 fprintf('=================================================================\n');
 
 % 1. Initialize paths and deterministic seed
-project_root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
+project_root = fullfile(fileparts(mfilename('fullpath')), '..');
 addpath(project_root);
 init_paths();
 rng(42);

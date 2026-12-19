@@ -1,7 +1,6 @@
-function fig = gen_fig_4_3_noise_enhancement(show_figure, save_png)
-% GEN_FIG_4_3_NOISE_ENHANCEMENT
-% Experiment SIM-3 (E3): Modulation order (MCS) limit and subcarrier-division noise enhancement.
-% Figure 4.3 for Chapter 4 of the thesis:
+function fig = gen_mcs_noise_enhancement(show_figure, save_png)
+% GEN_MCS_NOISE_ENHANCEMENT
+% Modulation order (MCS) limit and subcarrier-division noise enhancement:
 %   Dual Y-axis comparison of the subcarrier-division noise enhancement factor
 %   zeta = E[|X|^2]*E[1/|X|^2] [dB] and target detection contrast PNFR [dB]
 %   across all available MCS 0-11 (BPSK to 1024-QAM) for IEEE 802.11ax
@@ -14,11 +13,11 @@ if nargin < 1 || isempty(show_figure), show_figure = true; end
 if nargin < 2 || isempty(save_png),    save_png    = true; end
 
 fprintf('=================================================================\n');
-fprintf('  Generating Fig. 4.3: MCS Noise Enhancement & PNFR (Exp. E3)\n');
+fprintf('  Generating MCS Noise Enhancement & PNFR\n');
 fprintf('=================================================================\n');
 
 [script_path, ~, ~] = fileparts(mfilename('fullpath'));
-project_root = fullfile(script_path, '..', '..', '..');
+project_root = fullfile(script_path, '..');
 addpath(project_root);
 init_paths();
 

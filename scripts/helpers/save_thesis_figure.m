@@ -23,7 +23,7 @@ if save_png
     if ~isempty(init_path)
         project_root = fileparts(init_path);
     else
-        project_root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
+        project_root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
     end
     out_dir = fullfile(project_root, 'thesis', 'img', chapter_dir);
     if ~exist(out_dir, 'dir')

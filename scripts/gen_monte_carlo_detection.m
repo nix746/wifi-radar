@@ -1,10 +1,10 @@
-function fig = gen_fig_4_7_stat_environment_equal_max_range(show_figure, save_png, force_recompute, shard_opts)
-% GEN_FIG_4_7_STAT_ENVIRONMENT_EQUAL_MAX_RANGE
-% Experiment SIM-7 variant (Monte Carlo, Realistic WLAN Environment - Model-C):
-% detection probability vs. range for Binary STC and Coherent STC in a random
-% suburban/residential property scenario with randomized channel bandwidth
-% (CBW20/40/80/160) and modulation order (MCS 0..8) in every trial, sampling
-% 6 target classes (including slow car and slow/fast animal) up to 50 m and plotting over 0..45 m.
+function fig = gen_monte_carlo_detection(show_figure, save_png, force_recompute, shard_opts)
+% GEN_MONTE_CARLO_DETECTION
+% Monte Carlo detection probability P_D(R) in a realistic WLAN environment
+% (TGax Model-C) for Binary STC and Coherent STC in a random suburban/residential
+% property scenario with randomized channel bandwidth (CBW20/40/80/160) and
+% modulation order (MCS 0..8) in every trial, sampling 6 target classes
+% (including slow car and slow/fast animal) up to 50 m and plotting over 0..45 m.
 %
 % Output file: thesis/img/ch4_sim/rys_4_7_statystyka_otoczenie_wlan_rowny_zasieg.png
 % Cache file:  results/exp7_mc_environment_equal_max_range.mat
@@ -14,12 +14,12 @@ if nargin < 2 || isempty(save_png),        save_png        = true;  end
 if nargin < 3 || isempty(force_recompute), force_recompute = false; end
 if nargin < 4,                           shard_opts      = [];    end
 
-project_root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
+project_root = fullfile(fileparts(mfilename('fullpath')), '..');
 addpath(project_root);
 project_root = init_paths();
 
 fprintf('=================================================================\n');
-fprintf('  Generating Fig. 4.7 (Equal Max Range 50 m, plot 0-45 m): MC P_D(R)\n');
+fprintf('  Generating Monte Carlo Detection P_D(R) (0-45 m)\n');
 fprintf('=================================================================\n');
 
 cfg = struct( ...
