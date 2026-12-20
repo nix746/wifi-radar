@@ -1,14 +1,14 @@
 \begin{table}[htbp]
     \centering
     \linespread{1.05}\selectfont
-    \caption{Zestawienie głównych plików symulatora w~podziale na etapy potoku i~warstwy oprogramowania}
+    \caption{Główne pliki symulatora w~podziale na etapy przetwarzania}
     \label{tab:software_modules}
     \footnotesize
     \renewcommand{\arraystretch}{1.15}
     \setlength{\tabcolsep}{8pt}
     \begin{tabular}{lll}
         \toprule
-        \textbf{Etap} & \textbf{Fasada w~\texttt{src/}} & \textbf{Funkcje w~\texttt{lib/}} \\
+        \textbf{Etap} & \textbf{Skrypt etapu w~\texttt{src/}} & \textbf{Funkcje w~\texttt{lib/}} \\
         \midrule
         1.~Nadajnik & \texttt{step1\_transmitter.m} & \texttt{get\_wifi\_params.m} \\
         \midrule
