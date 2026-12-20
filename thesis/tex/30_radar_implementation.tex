@@ -25,7 +25,7 @@ Program zorganizowano jako czteroetapowy potok przetwarzania (rysunek~\ref{fig:s
 
 \input{tables/tab_software_modules}
 
-Kod podzielono na główne skrypty etapów w~katalogu \texttt{src/} oraz niezależne funkcje pomocnicze w~\texttt{lib/} (tabela~\ref{tab:software_modules}). Dzięki temu każdy blok można testować osobno. W~\textbf{etapie~1} funkcja \texttt{get\_wifi\_\allowbreak params.m} skaluje długość ramki, wyznacza maskę aktywnych podnośnych oraz indeksy luk~DC. W~\textbf{etapie~2} funkcje pomocnicze dobierają częstotliwość nośną, parametry propagacji TGax i~przeliczają cechy fizyczne celów na opóźnienie ułamkowe oraz przesunięcie Dopplera przed dodaniem szumu. \textbf{Etap~3} wywołuje z~katalogu \texttt{lib/} synchronizację, demodulację OFDM, estymację kanału z~tłumieniem ech stałych, interpolację luk~DC, budowę mapy odległość--prędkość i~kalibrację osi. \textbf{Etap~4} obejmuje wybór algorytmu, wyznaczenie progu CFAR, iteracyjne usuwanie celów metodą maskowania binarnego lub odejmowania koherentnego oraz obliczenie metryki PNFR.
+Kod podzielono na główne skrypty etapów w~katalogu \texttt{src/} oraz niezależne funkcje pomocnicze w~\texttt{lib/} (tabela~\ref{tab:software_modules}), co umożliwia testowanie każdego bloku osobno.
 
 \subsection{Nadajnik sygnału IEEE 802.11}
 \label{subsec:transmitter_implementation}
@@ -115,7 +115,7 @@ Macierze \texttt{F\_rx} i~\texttt{F\_tx} przekazano do funkcji \texttt{estimate\
 
 Dzielenie podnośnych~\eqref{eq:cfr_zf_estimator} zabezpieczono regularyzacją $\varepsilon = 10^{-9}$, która chroni przed dzieleniem przez zero (linie~1 i~3). Wynik \texttt{fft} ma naturalną kolejność prążków, więc maskę \texttt{params.\allowbreak active\_\allowbreak mask} dopasowano przez \texttt{ifftshift} i~nałożono na \texttt{H} (linie~2 i~4). Zeruje to pasma ochronne oraz luki~DC i~zapobiega wzmacnianiu szumu poza aktywnym pasmem. Dla aktywnych symboli \texttt{X\_act} obliczono następnie współczynnik wzmocnienia szumu \texttt{zeta\_dB} ze wzoru~\eqref{eq:zf_noise_enhancement}, używany w~podrozdziale~\ref{subsec:sim_mcs_noise_enhancement} (linie~6--8). Oś częstotliwości wycentrowano funkcją \texttt{fftshift} wzdłuż wierszy (linia~10), co skupia luki~DC w~środku macierzy i~przenosi pasma ochronne na jej skraje. Odjęcie średniej z~każdego wiersza usunęło stacjonarne echa tła według~\eqref{eq:mti_slow_time_mean} (linia~11). Macierz \texttt{H\_no\_static\_shifted} przekazano następnie do uzupełniania luk~DC (podrozdział~\ref{subsubsec:rx_dc_interpolation}). Do \texttt{step3\_\allowbreak receiver.m} zwrócono trzy macierze pośrednie (\texttt{H\_raw}, \texttt{H\_no\_static} i~\texttt{H\_shifted}), co ułatwia sprawdzenie kolejnych kroków.
 
-Efekt estymacji kanału i~odjęcia średniej czasowej zilustrowano na rysunku~\ref{fig:impl_channel_matrix}. Ten oraz dwa kolejne rysunki (\ref{fig:impl_h_dc_interp} i~\ref{fig:impl_h_window}) pokazano na wspólnej osi $k \in [-256,\ +255]$ w~skali od $-42$ do $+10~\mathrm{dB}$. Każdy kolejny rysunek zaczyna się bezpośrednio od macierzy z~poprzedniego etapu.
+Efekt estymacji kanału i~odjęcia średniej czasowej zilustrowano na rysunku~\ref{fig:impl_channel_matrix}. Każdy z~kolejnych rysunków (\ref{fig:impl_h_dc_interp} i~\ref{fig:impl_h_window}) zaczyna się bezpośrednio od macierzy z~poprzedniego etapu.
 
 \begin{figure}[htbp]
     \centering
@@ -139,7 +139,7 @@ Uzupełnianie wewnętrznych luk~DC w~funkcji \texttt{interpolate\_\allowbreak dc
 
 W~posortowanym wektorze \texttt{dc} wykryto granice spójnych bloków pustych podnośnych warunkiem \texttt{diff > 1} (linie~1--2). Dla każdej luki znaleziono najbliższych aktywnych sąsiadów \texttt{idx\_left} i~\texttt{idx\_right}. Brakujące wiersze uzupełniono liniowo naraz dla wszystkich symboli (linie~5--11). Dzięki dynamicznym indeksom \texttt{params.\allowbreak dc\_\allowbreak indices} ten sam kod obsługuje luki o~szerokości 1, 3, 5 i~23~podnośnych oraz podwójne luki w~trybie \texttt{CBW160}.
 
-Działanie interpolacji na macierzy z~rysunku~\ref{fig:impl_channel_matrix}b pokazano na rysunku~\ref{fig:impl_h_dc_interp} w~tej samej skali od $-42$ do $+10~\mathrm{dB}$.
+Działanie interpolacji na macierzy z~rysunku~\ref{fig:impl_channel_matrix}b pokazano na rysunku~\ref{fig:impl_h_dc_interp}.
 
 \begin{figure}[htbp]
     \centering
@@ -163,7 +163,7 @@ Przed transformatą dwuwymiarową na macierz nałożono separowalne okno 2D Blac
 
 Na skrajach macierzy \texttt{H\_shifted} leżą wyzerowane pasma ochronne. Gdyby okno objęło pełną szerokość \texttt{Nfft}, jego wygaszane brzegi trafiłyby w~zera, a~krawędzie pasma aktywnego uległyby nagłemu ucięciu i~podniosły listki boczne. Okno \texttt{blackmanharris} dopasowano więc wyłącznie do szerokości \texttt{L\_active} między skrajnymi aktywnymi podnośnymi \texttt{idx} (linie~1--5). Oba wektory wag znormalizowano osobno do jednostkowej średniej energii i~złożono w~macierz \texttt{W} (linie~3, 8--9). Zapobiega to zaniżeniu szumu na mapie i~utrzymuje stałą skalę progu CFAR.
 
-Efekt oknowania macierzy z~rysunku~\ref{fig:impl_h_dc_interp}b przedstawiono na rysunku~\ref{fig:impl_h_window} w~tej samej skali od $-42$ do $+10~\mathrm{dB}$.
+Efekt oknowania macierzy z~rysunku~\ref{fig:impl_h_dc_interp}b przedstawiono na rysunku~\ref{fig:impl_h_window}.
 
 \begin{figure}[htbp]
     \centering
@@ -236,7 +236,7 @@ W~pętli STC (z~limitem \texttt{max\_iter = 200}) położenie maksimów powyżej
     \label{lst:rx_binary_stc}
 \end{listing}
 
-W~każdej iteracji pomijano komórki zablokowane w~masce \texttt{B} (linie~1--3). Po wykryciu celu wyłączano elipsę~\eqref{eq:binary_stc_ellipse} dopasowaną do listka głównego między pierwszymi zerami (linie~5--10). Zawijanie indeksów zapewnia poprawne maskowanie również na brzegach mapy. Metoda jest bardzo szybka, bo nie wymaga nowych transformat. Pozostawia jednak listki boczne i~tworzy strefę ślepą zasłaniającą słabsze obiekty obok.
+W~każdej iteracji pomijano komórki zablokowane w~masce \texttt{B} (linie~1--3). Po wykryciu celu wyłączano elipsę~\eqref{eq:binary_stc_ellipse} dopasowaną do listka głównego między pierwszymi zerami (linie~5--10), a~zawijanie indeksów zapewnia poprawne maskowanie również na brzegach mapy.
 
 Wariant koherentny (\textit{Coherent STC}, funkcja \texttt{coherent\_\allowbreak successive\_\allowbreak target\_\allowbreak cancellation.m}), realizujący wzór~\eqref{eq:coherent_stc_subtraction}, przedstawiono na listingu~\ref{lst:rx_coherent_stc}.
 

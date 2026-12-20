@@ -25,7 +25,7 @@ Rozdział podzielono na dwie części z~dwoma profilami kanału z~tabeli~\ref{ta
 \subsection{Ograniczenia technologii}
 \label{subsec:tech_limitations}
 
-Parametry warstwy fizycznej IEEE~802.11 dobrano pod przepływność i~odporność łącza radiowego, a~nie pod pomiar radarowy. Zmiana szerokości pasma, długości symbolu lub rzędu modulacji poprawiająca transmisję niemal zawsze pogarsza czułość, zakres jednoznaczności albo dynamikę mapy.
+Parametry warstwy fizycznej IEEE~802.11 dobrano pod przepływność łącza, a~nie pod pomiar radarowy, dlatego ich zmiana często wywołuje kompromis między rozdzielczością, czułością i~jednoznacznością.
 
 \subsubsection{Rozdzielczość odległościowa i~prędkościowa}
 \label{subsec:sim_bandwidth_resolution}
@@ -36,7 +36,7 @@ Rozdzielczość prędkościowa $\Delta v = c/(2 f_c T_{\mathrm{CPI}})$ (podrozdz
 
 Zdolność rozdzielania bliskich celów zbadano dla czterech pasm 802.11ax w~kanale \texttt{Model-A}. Wybrano MCS~0 (BPSK o~stałej amplitudzie), aby wyeliminować wzmocnienie szumu. W~scenie umieszczono dwa cele poruszające się z~prędkością $v = +6{,}0~\mathrm{m/s}$ w~odstępie $3{,}75~\mathrm{m}$: pieszego ($\sigma_{\mathrm{RCS}} = 1~\mathrm{m}^2$, $R_1 = 7{,}50~\mathrm{m}$) i~samochód ($\sigma_{\mathrm{RCS}} = 10~\mathrm{m}^2$, $R_2 = 11{,}25~\mathrm{m}$). Przekroje odległościowe mapy mocy pokazano na rysunku~\ref{fig:sim_bandwidth_cut}, a~wyniki zebrano w~tabeli~\ref{tab:sim_bandwidth_resolution}. Tabela podaje rozdzielczość nominalną $\Delta R$ i~efektywną $\Delta R_{\mathrm{act}}$, kontrast PNFR~\eqref{eq:pnfr_metric} dla silniejszego obiektu $\hat{R}_2$ oraz estymaty $\hat{R}_1$ i~$\hat{R}_2$ z~odejmowania koherentnego. Osobno podano poziom dalekiego tła $P_{\mathrm{floor,far}}$, zmierzony jako mediana mapy 2D w~strefie $60$--$300~\mathrm{m}$.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.82\textwidth]{img/ch4_sim/rys_4_1_przekroj_odleglosci_pasma.png}
     \caption{Wpływ szerokości pasma IEEE~802.11ax na rozdzielczość odległościową dwóch obiektów}
@@ -69,7 +69,7 @@ gdzie czynnik~$4$ w~mianowniku pochodzi ze złożenia połowy częstotliwości p
 
 Ograniczenie to ujawnia się przy rzadszym próbkowaniu czasu wolnego ($k_{\mathrm{PRI}} > 1$), np.~dla redukcji obliczeń albo przy przetwarzaniu oddzielnych pakietów. Przekroczenie $v_{\max}$ przetestowano dla samochodu jadącego z~prędkością $v = +20{,}0~\mathrm{m/s}$ ($72~\mathrm{km/h}$) w~odległości $R = 12{,}0~\mathrm{m}$. Użyto kanału $20~\mathrm{MHz}$, \texttt{Model-A}, MCS~0 oraz kroku $k_{\mathrm{PRI}} = 60$. Profile prędkości dla obu standardów pokazano na rysunku~\ref{fig:sim_doppler_aliasing}, a~granice jednoznaczności w~tabeli~\ref{tab:sim_unambiguous_limits}.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.82\textwidth]{img/ch4_sim/rys_4_2_aliasing_dopplera.png}
     \caption{Porównanie profili prędkości w~IEEE~802.11a i~802.11ax przy podpróbkowaniu $k_{\mathrm{PRI}} = 60$}
@@ -87,7 +87,7 @@ Na rysunku~\ref{fig:sim_doppler_aliasing} widać skutek tej różnicy. W~802.11a
 
 Wpływ rzędu modulacji QAM na dzielenie podnośnych~\eqref{eq:cfr_zf_estimator} sprawdzono w~kanale $40~\mathrm{MHz}$ (\texttt{Model-A}) dla indeksów MCS~0--11 (od BPSK i~QPSK do 1024-QAM). Celem był samochód w~odległości $R = 12{,}0~\mathrm{m}$ o~prędkości $v = +14{,}0~\mathrm{m/s}$. Utrzymano stałą długość $M = 281$~symboli i~uśredniono wyniki po $N_{\mathrm{MC}} = 10$~losowaniach na każdy MCS. Przebieg współczynnika $\zeta$~\eqref{eq:zf_noise_enhancement} i~kontrastu PNFR pokazano na rysunku~\ref{fig:sim_mcs_noise_enhancement}, a~średnie dla poszczególnych konstelacji zebrano w~tabeli~\ref{tab:sim_mcs_noise}.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.82\textwidth]{img/ch4_sim/rys_4_3_wzmocnienie_szumu_mcs.png}
     \caption{Wpływ indeksu MCS na wzmocnienie szumu~$\zeta$ i~kontrast PNFR (IEEE~802.11ax, $40~\mathrm{MHz}$)}
@@ -103,14 +103,14 @@ Wyniki dobrze zgadzają się z~literaturą. Zmierzona strata dla 16-QAM potwierd
 \subsubsection{Synteza kompromisu sygnał--rezultat}
 \label{subsec:sim_signal_radar_tradeoff}
 
-Zestawienie w~tabeli~\ref{tab:sim_signal_tradeoff} pokazuje, że poprawa jednej własności transmisji Wi-Fi niemal zawsze obciąża wybrane parametry detekcji. Szerokie pasmo pozwala lokalizować cele poniżej $1~\mathrm{m}$, ale podnosi tło od interpolacji szerokich luk~DC. Dłuższy symbol i~prefiks cykliczny w~802.11ax lepiej chronią przed wielodrogowością, lecz przy rzadkim próbkowaniu łatwo prowadzą do aliasingu prędkości pojazdów.
+Tabela~\ref{tab:sim_signal_tradeoff} podsumowuje wpływ głównych parametrów sygnału Wi-Fi na jakość detekcji.
 
 \input{tables/tab_sim_signal_tradeoff}
 
 \subsection{Wyniki detekcji}
 \label{subsec:sim_results}
 
-W~drugiej części badań oceniono wykrywalność w~warunkach zbliżonych do typowego otoczenia Wi-Fi. Zestawiono zasięg graniczny pojedynczego celu ze statystyką Monte Carlo dla sceny wielocelowej w~silnym tle wielodrogowym.
+Poniżej oceniono wykrywalność w~otoczeniu wielodrogowym, zestawiając zasięg graniczny pojedynczego celu ze statystyką Monte Carlo dla sceny wielocelowej.
 
 \subsubsection{Scenariusz badawczy}
 \label{subsec:sim_results_scenario}
@@ -130,7 +130,7 @@ W~symulacji Monte Carlo uznano wykrycie za poprawne, gdy można je powiązać je
 
 Krzywe średniego kontrastu $\mathrm{PNFR}(R)$~\eqref{eq:pnfr_metric} dla sześciu pojedynczych celów w~kanale \texttt{Model-C} pokazano na rysunku~\ref{fig:sim_range_limits}. Ponieważ trajektoria pojedynczego obiektu była znana, szczyt i~strefę ochronną wyznaczano wokół prawdziwej pozycji. Pozwoliło to prześledzić przebiegi także poniżej progu detekcji. Próg CFAR~\eqref{eq:cfar_threshold} dla $p_{\mathrm{FA}} = 10^{-3}$ wyniósł $12{,}72~\mathrm{dB}$ ponad poziom szumu. Przecięcie krzywej z~tym progiem wyznacza zasięg graniczny $R_{\max}$ (odpowiadający prawdopodobieństwu detekcji $P_D \approx 50\%$). Wartości $R_{\max}$ zebrano w~tabeli~\ref{tab:sim_range_limits}.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.85\textwidth]{img/ch4_sim/rys_4_6_zasieg_graniczny.png}
     \caption{Zasięg graniczny detekcji $\mathrm{PNFR}(R)$ dla sześciu typów obiektów w~kanale \texttt{Model-C}}
@@ -155,7 +155,7 @@ Oba warianty ekstrakcji porównano statystycznie w~$N_{\mathrm{MC}} = 600$ prób
 \end{itemize}
 Dolna część tabeli podaje średnią liczbę detekcji, fałszywych alarmów (FA), iteracji oraz odrzuconych pozostałości na jedną ramkę.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{img/ch4_sim/rys_4_7_statystyka_otoczenie_wlan_rowny_zasieg.png}
     \caption{Prawdopodobieństwo detekcji $P_D(R)$ w~symulacji Monte Carlo (\texttt{Model-C}): a)~maskowanie binarne, b)~odejmowanie koherentne}

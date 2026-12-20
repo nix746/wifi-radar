@@ -52,9 +52,17 @@
 \displaywidowpenalty=10000
 \emergencystretch=1.5em
 
+\usepackage{etoolbox}
 \pretocmd{\section}{\clearpage}{}{}
 \pretocmd{\subsection}{\FloatBarrier}{}{}
+\pretocmd{\subsubsection}{\FloatBarrier}{}{}
 
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.7}
+
+\captionsetup[table]{position=top, skip=6pt}
 \captionsetup[listing]{skip=4pt}
 
 \input{tex/01_title_page}
