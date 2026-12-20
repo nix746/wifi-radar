@@ -96,10 +96,10 @@ xlim([-v_lim_a, v_lim_a]);
 ylim([-62, 26]);
 
 v_lim_str = strrep(sprintf('%.1f', v_lim_a), '.', ',');
-title(sprintf('Profile Dopplera w przedziale jednoznaczności IEEE 802.11a (±%s m/s)', v_lim_str), ...
+title(sprintf('Porównanie profili prędkości IEEE 802.11a i 802.11ax (±%s m/s)', v_lim_str), ...
     'FontSize', 12, 'FontWeight', 'bold', 'Interpreter', 'none');
 xlabel('Prędkość radialna [m/s]', 'FontSize', 11, 'Interpreter', 'none');
-ylabel('Moc profilu Dopplera [dB]', 'FontSize', 11, 'Interpreter', 'none');
+ylabel('Moc profilu prędkości [dB]', 'FontSize', 11, 'Interpreter', 'none');
 
 leg = legend([p_a, p_ax, h_true, h_bound], ...
     'Location', 'southoutside', 'NumColumns', 2, 'FontSize', 9.5, 'Interpreter', 'tex');

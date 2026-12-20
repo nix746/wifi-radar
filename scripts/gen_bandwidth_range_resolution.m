@@ -52,7 +52,7 @@ for i = 1:numel(cbw_list)
     [rx_signal, fc, intrinsic_delay] = step2_channel(waveform, fs, channel_model, cfg, targets, [], [], nf_dB);
 
     radar_data = step3_receiver(rx_signal, waveform, fs, fc, params, [], [], intrinsic_delay);
-    [det, ~, pnfr, eta, ~, dg] = step4_interpreter(radar_data, fs, fc, 1e-3, 'coherent', [], false);
+    [det, ~, ~, eta, pnfr, dg] = step4_interpreter(radar_data, fs, fc, 1e-3, 'coherent', [], false);
 
     P_map = radar_data.Per_F;
     [~, max_idx] = max(P_map(:));
@@ -91,8 +91,16 @@ for i = 1:4
         'DisplayName', sprintf('%d MHz', bw_mhz(i)));
 end
 
-xline(r1_m, ':k', 'LineWidth', 1.4, 'DisplayName', 'Cel 1 (7,5 m)');
-xline(r2_m, '--k', 'LineWidth', 1.2, 'DisplayName', 'Cel 2 (11,25 m)');
+xline(r1_m, ':k', 'LineWidth', 1.4, 'HandleVisibility', 'off');
+xline(r2_m, '--k', 'LineWidth', 1.2, 'HandleVisibility', 'off');
+text(r1_m - 0.45, -45, 'Rowerzysta', ...
+    'HorizontalAlignment', 'right', 'VerticalAlignment', 'middle', ...
+    'FontSize', 9.5, 'Color', 'k', 'BackgroundColor', 'white', ...
+    'Margin', 1, 'Interpreter', 'none');
+text(r2_m + 0.45, -45, 'Samochód', ...
+    'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle', ...
+    'FontSize', 9.5, 'Color', 'k', 'BackgroundColor', 'white', ...
+    'Margin', 1, 'Interpreter', 'none');
 hold off;
 
 xlim([0, 45]);
