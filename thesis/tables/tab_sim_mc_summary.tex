@@ -1,5 +1,6 @@
 \begin{table}[htbp]
     \centering
+    \begin{threeparttable}
     \linespread{1.05}\selectfont
     \caption[Zestawienie statystyk detekcji oraz zasięgów praktycznych w~symulacji Monte Carlo]{Zestawienie statystyk detekcji oraz praktycznych zasięgów $R_{50}$ i~$R_{80}$ w~symulacji Monte Carlo}
     \label{tab:sim_mc_summary}
@@ -8,8 +9,8 @@
     \setlength{\tabcolsep}{6pt}
     \begin{tabular}{lcccccc}
         \toprule
-        \textbf{Klasa celu} & \textbf{$P_{D,\mathrm{in}}$} & \textbf{$P_{D,\mathrm{out}}$} & \textbf{$R_{50}$} & \textbf{$R_{80}$} & \textbf{$\mathrm{RMSE}_R$} & \textbf{$\mathrm{RMSE}_v$} \\
-        & \textbf{[\%]} & \textbf{[\%]} & \textbf{[m]} & \textbf{[m]} & \textbf{[m]} & \textbf{[m/s]} \\
+        Klasa celu & $P_{D,\mathrm{in}}$ & $P_{D,\mathrm{out}}$ & $R_{50}$ & $R_{80}$ & $\mathrm{RMSE}_R$ & $\mathrm{RMSE}_v$ \\
+        & {[\%]} & {[\%]} & {[m]} & {[m]} & {[m]} & {[m/s]} \\
         \midrule
         \multicolumn{7}{l}{\textit{a) Maskowanie binarne}} \\
         Samochód szybki & --- & $65$ & $37{,}5$ & $21{,}7$ & $1{,}2$ & $1{,}5$ \\
@@ -30,16 +31,19 @@
         \bottomrule
     \end{tabular}
     \par\vspace{8pt}
-    \setlength{\tabcolsep}{6pt}
+    {\centering\setlength{\tabcolsep}{6pt}%
     \begin{tabular}{lcccc}
         \toprule
-        \textbf{Metoda} & \textbf{Detekcje} & \textbf{FA} & \textbf{Iteracje} & \textbf{Odrzucone} \\
-        & \textbf{[/ramkę]} & \textbf{[/ramkę]} & \textbf{[/ramkę]} & \textbf{[/ramkę]} \\
+        Metoda & Detekcje & FA & Iteracje & Odrzucone \\
+        & {[/ramkę]} & {[/ramkę]} & {[/ramkę]} & {[/ramkę]} \\
         \midrule
         Maskowanie binarne & $2{,}5$ & $0{,}7$ & $2{,}5$ & $0{,}0$ \\
         Odejmowanie koherentne & $5{,}1$ & $2{,}6$ & $32{,}5$ & $27{,}4$ \\
         \bottomrule
-    \end{tabular}
-    \par\vspace{4pt}
-    {\footnotesize\raggedright Kolumna $P_{D,\mathrm{in}}$ obejmuje strefę wewnętrzną ($R \le 15~\mathrm{m}$; klasy szybkiego samochodu i~rowerzysty losowane są od $15~\mathrm{m}$), a~$P_{D,\mathrm{out}}$ strefę dalszą ($15 < R \le 45~\mathrm{m}$). Zapis ,,---'' w~kolumnie $R_{80}$ oznacza wykrywalność poniżej $80\%$ już w~pierwszym przedziale odległości danej klasy.\par}
+    \end{tabular}\par}
+    \begin{tablenotes}[flushleft]
+        \footnotesize
+        \item\relax Kolumna $P_{D,\mathrm{in}}$ obejmuje strefę wewnętrzną ($R \le 15~\mathrm{m}$; klasy szybkiego samochodu i~rowerzysty losowane są od $15~\mathrm{m}$), a~$P_{D,\mathrm{out}}$ strefę dalszą ($15 < R \le 45~\mathrm{m}$). Zapis ,,---'' w~kolumnie $R_{80}$ oznacza wykrywalność poniżej $80\%$ już w~pierwszym przedziale odległości danej klasy.
+    \end{tablenotes}
+    \end{threeparttable}
 \end{table}
